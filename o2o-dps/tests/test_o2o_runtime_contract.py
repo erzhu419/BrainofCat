@@ -86,7 +86,10 @@ class O2ORuntimeContractTests(unittest.TestCase):
         copied = source.split("local function CopyState(state)", 1)[1].split(
             "local function CopyArguments", 1
         )[0]
-        self.assertIn('UnitXP, "distanceBetween", "player", "target", "meleeAutoAttack"', build)
+        melee = source.split("local function ProbeMeleeDistance", 1)[1].split("\nend", 1)[0]
+        self.assertIn('UnitXP, "distanceBetween", "player", "target", "meleeAutoAttack"', melee)
+        self.assertGreaterEqual(build.count("ProbeMeleeDistance(context, temporary)"), 2)
+        self.assertLess(build.index("capturedAt = GetTime()"), build.index("ProbeMeleeDistance("))
         self.assertIn('UnitXP, "distanceBetween", "player", "target", "AOE"', build)
         self.assertIn("targetMeleeRange = melee == 0", build)
         self.assertIn("targetContraAOERange = aoe + 1.6", build)
@@ -157,7 +160,7 @@ class O2ORuntimeContractTests(unittest.TestCase):
         self.assertIn("decisionId, runtimeSessionId = brain.AllocateDecisionId()", card)
         self.assertIn("candidateProposal = candidateProposal", card)
         self.assertIn("candidateError = candidateError", card)
-        self.assertIn("brain.ExecuteProposal(context, proposal, decisionId)", card)
+        self.assertIn("brain.ExecuteProposal(context, proposal, decisionId, state)", card)
         self.assertNotIn("ExecuteProposal(context, candidateProposal", card)
         self.assertIn("executed = false", runtime)
         self.assertIn(

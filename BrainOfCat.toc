@@ -12,6 +12,8 @@ addon\O2OWarriorActionCards.lua
 addon\FuryWarriorBaseline.lua
 addon\GeneratedPolicy.lua
 addon\FuryCombinedCandidateShadowV1.lua
+addon\TrackAPolicyBrainV1.lua
+addon\GeneratedTrackAPolicyV1.lua
 addon\O2OPolicyBrainCard.lua
 addon\Cat2ZeroConfigBridge.lua
 addon\CalibrationLogger.lua

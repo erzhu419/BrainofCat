@@ -1,0 +1,45 @@
+{
+  "experiments": {
+    "v29": {
+      "gate1": "PASS",
+      "seed_count": 64,
+      "seeds_range": "3046120201..3046120264",
+      "summary_sha256": "df93f625bbd148c4561440644043e282be4d9fbeb7194e285efaeea6827e7b5d",
+      "technical_invalids": 0,
+      "title": "SplitD-2: Legacy Engine `v29` (64 Untouched Seeds, 6 Canonical Scenarios)"
+    },
+    "v30_B": {
+      "gate1": "PASS",
+      "seed_count": 64,
+      "seeds_range": "3046120201..3046120264",
+      "summary_sha256": "c87e65f3e8d95b51e5ae32c7694e30e443ce24489fece2b5ada0e278aff5c0a5",
+      "technical_invalids": 0,
+      "title": "SplitD-1: Calibrated Turtle 1.18.1 `v30_B` (64 Untouched Seeds + Unseen Route `R1-UNSEEN`)"
+    },
+    "v30_B_hist": {
+      "gate1": "PASS",
+      "seed_count": 16,
+      "seeds_range": "3046120201..3046120216",
+      "summary_sha256": "1430ed2768faa209bdc5d8e02b0bf49ebc32e23b04da75d0204c1d6718354ac0",
+      "technical_invalids": 0,
+      "title": "SplitD-3b: `v30_B` `historical_entry` Observed Berserker `2458` + Historical CDs (16 Untouched Seeds)"
+    },
+    "v30_full": {
+      "gate1": "PASS",
+      "seed_count": 16,
+      "seeds_range": "3046120201..3046120216",
+      "summary_sha256": "05f64ebc2c9385769b65a18d5d11674cedc8f5d425a8945836c753a8b8036b17",
+      "technical_invalids": 0,
+      "title": "SplitD-3a: `v30_full` Cross-Faction Buffs + Shieldrender 55131 (16 Untouched Seeds)"
+    }
+  },
+  "schema": "brainofcat_phase3_splitD_manifest/v1",
+  "seed_protocol": {
+    "split_a": "3046120001..3046120016 (16 seeds, M2 options)",
+    "split_b": "3046120017..3046120032 (16 seeds, M2 macro fits)",
+    "split_b2": "3046120033..3046120064 (32 seeds, Stage 3.1B ablations)",
+    "split_c": "3046120101..3046120164 (64 seeds, M2 confirmation)",
+    "split_d_promotion": "3046120201..3046120264 (64 completely untouched promotion seeds)",
+    "unseen_route": "R1-UNSEEN = S4 (5T trash) -> 10,000 ms gap -> S5 (65s 1T Boss), zero fitting/tuning"
+  }
+}

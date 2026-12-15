@@ -1,0 +1,5594 @@
+{
+  "env_tag": "v30_full",
+  "gate1": "PASS",
+  "panels": {
+    "boss": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 98702.7,
+        "mean_dps": 1652.48,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 838.6,
+            "ci95_high": 48.69,
+            "ci95_low": -38.5,
+            "losses": 9,
+            "mean_delta": 3.98,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.241,
+            "wins": 7
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4524.7,
+            "ci95_high": 90.29,
+            "ci95_low": 12.26,
+            "losses": 4,
+            "mean_delta": 53.64,
+            "p_value": 0.076812744140625,
+            "pct_delta": 3.355,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1953.9,
+            "ci95_high": 111.78,
+            "ci95_low": 30.76,
+            "losses": 4,
+            "mean_delta": 70.23,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.439,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2346.7,
+            "ci95_high": 119.97,
+            "ci95_low": -6.94,
+            "losses": 6,
+            "mean_delta": 54.66,
+            "p_value": 0.454498291015625,
+            "pct_delta": 3.421,
+            "wins": 10
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 97864.1,
+        "mean_dps": 1648.5,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -838.6,
+            "ci95_high": 38.5,
+            "ci95_low": -48.51,
+            "losses": 7,
+            "mean_delta": -3.98,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.241,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3686.2,
+            "ci95_high": 83.57,
+            "ci95_low": 17.8,
+            "losses": 5,
+            "mean_delta": 49.66,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.106,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1115.3,
+            "ci95_high": 103.17,
+            "ci95_low": 31.11,
+            "losses": 3,
+            "mean_delta": 66.25,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.187,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1508.2,
+            "ci95_high": 124.41,
+            "ci95_low": -16.66,
+            "losses": 8,
+            "mean_delta": 50.68,
+            "p_value": 1.0,
+            "pct_delta": 3.172,
+            "wins": 8
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 94178.0,
+        "mean_dps": 1598.84,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -4524.7,
+            "ci95_high": -12.25,
+            "ci95_low": -90.24,
+            "losses": 12,
+            "mean_delta": -53.64,
+            "p_value": 0.076812744140625,
+            "pct_delta": -3.246,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -3686.2,
+            "ci95_high": -17.8,
+            "ci95_low": -83.4,
+            "losses": 11,
+            "mean_delta": -49.66,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.012,
+            "wins": 5
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -2570.9,
+            "ci95_high": 52.1,
+            "ci95_low": -17.95,
+            "losses": 8,
+            "mean_delta": 16.59,
+            "p_value": 1.0,
+            "pct_delta": 1.049,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2178.0,
+            "ci95_high": 78.34,
+            "ci95_low": -67.56,
+            "losses": 10,
+            "mean_delta": 1.02,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.064,
+            "wins": 6
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 96703.8,
+        "mean_dps": 1576.17,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1998.9,
+            "ci95_high": -28.84,
+            "ci95_low": -125.84,
+            "losses": 13,
+            "mean_delta": -76.31,
+            "p_value": 0.021270751953125,
+            "pct_delta": -4.618,
+            "wins": 3
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -1160.3,
+            "ci95_high": -37.36,
+            "ci95_low": -108.36,
+            "losses": 14,
+            "mean_delta": -72.33,
+            "p_value": 0.004180908203125,
+            "pct_delta": -4.387,
+            "wins": 2
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2525.9,
+            "ci95_high": 21.31,
+            "ci95_low": -65.84,
+            "losses": 10,
+            "mean_delta": -22.67,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.418,
+            "wins": 6
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -45.0,
+            "ci95_high": 29.42,
+            "ci95_low": -41.98,
+            "losses": 9,
+            "mean_delta": -6.08,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.384,
+            "wins": 7
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 347.8,
+            "ci95_high": 42.98,
+            "ci95_low": -82.84,
+            "losses": 8,
+            "mean_delta": -21.65,
+            "p_value": 1.0,
+            "pct_delta": -1.355,
+            "wins": 8
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 96748.8,
+        "mean_dps": 1582.25,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1953.9,
+            "ci95_high": -30.73,
+            "ci95_low": -111.75,
+            "losses": 12,
+            "mean_delta": -70.23,
+            "p_value": 0.076812744140625,
+            "pct_delta": -4.25,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -1115.3,
+            "ci95_high": -31.09,
+            "ci95_low": -103.06,
+            "losses": 13,
+            "mean_delta": -66.25,
+            "p_value": 0.021270751953125,
+            "pct_delta": -4.019,
+            "wins": 3
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2570.9,
+            "ci95_high": 18.04,
+            "ci95_low": -52.07,
+            "losses": 8,
+            "mean_delta": -16.59,
+            "p_value": 1.0,
+            "pct_delta": -1.038,
+            "wins": 8
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 392.9,
+            "ci95_high": 66.1,
+            "ci95_low": -88.1,
+            "losses": 10,
+            "mean_delta": -15.57,
+            "p_value": 0.454498291015625,
+            "pct_delta": -0.974,
+            "wins": 6
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 96356.0,
+        "mean_dps": 1597.82,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2346.7,
+            "ci95_high": 7.46,
+            "ci95_low": -119.87,
+            "losses": 10,
+            "mean_delta": -54.66,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.308,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -1508.2,
+            "ci95_high": 16.81,
+            "ci95_low": -124.26,
+            "losses": 8,
+            "mean_delta": -50.68,
+            "p_value": 1.0,
+            "pct_delta": -3.074,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2178.0,
+            "ci95_high": 67.59,
+            "ci95_low": -78.06,
+            "losses": 6,
+            "mean_delta": -1.02,
+            "p_value": 0.454498291015625,
+            "pct_delta": -0.064,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -392.9,
+            "ci95_high": 88.24,
+            "ci95_low": -65.77,
+            "losses": 6,
+            "mean_delta": 15.57,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.984,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 98177.1,
+        "mean_dps": 1657.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -525.6,
+            "ci95_high": 33.5,
+            "ci95_low": -22.15,
+            "losses": 6,
+            "mean_delta": 4.81,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.291,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 312.9,
+            "ci95_high": 58.67,
+            "ci95_low": -43.05,
+            "losses": 6,
+            "mean_delta": 8.78,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.533,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3999.1,
+            "ci95_high": 102.39,
+            "ci95_low": 4.83,
+            "losses": 3,
+            "mean_delta": 58.44,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.655,
+            "wins": 13
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1428.3,
+            "ci95_high": 117.95,
+            "ci95_low": 28.31,
+            "losses": 3,
+            "mean_delta": 75.03,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.742,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1821.1,
+            "ci95_high": 130.06,
+            "ci95_low": -8.29,
+            "losses": 4,
+            "mean_delta": 59.47,
+            "p_value": 0.076812744140625,
+            "pct_delta": 3.722,
+            "wins": 12
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 99078.2,
+        "mean_dps": 1669.93,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 375.5,
+            "ci95_high": 68.42,
+            "ci95_low": -26.77,
+            "losses": 9,
+            "mean_delta": 17.45,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.056,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1214.0,
+            "ci95_high": 69.09,
+            "ci95_low": -23.86,
+            "losses": 8,
+            "mean_delta": 21.43,
+            "p_value": 1.0,
+            "pct_delta": 1.3,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4900.2,
+            "ci95_high": 118.21,
+            "ci95_low": 27.49,
+            "losses": 2,
+            "mean_delta": 71.08,
+            "p_value": 0.004180908203125,
+            "pct_delta": 4.446,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2329.3,
+            "ci95_high": 130.65,
+            "ci95_low": 48.32,
+            "losses": 1,
+            "mean_delta": 87.68,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.541,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2722.2,
+            "ci95_high": 149.54,
+            "ci95_low": -0.25,
+            "losses": 6,
+            "mean_delta": 72.11,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.513,
+            "wins": 10
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 98177.1,
+        "mean_dps": 1657.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -525.6,
+            "ci95_high": 33.5,
+            "ci95_low": -22.15,
+            "losses": 6,
+            "mean_delta": 4.81,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.291,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 312.9,
+            "ci95_high": 58.67,
+            "ci95_low": -43.05,
+            "losses": 6,
+            "mean_delta": 8.78,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.533,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3999.1,
+            "ci95_high": 102.39,
+            "ci95_low": 4.83,
+            "losses": 3,
+            "mean_delta": 58.44,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.655,
+            "wins": 13
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1428.3,
+            "ci95_high": 117.95,
+            "ci95_low": 28.31,
+            "losses": 3,
+            "mean_delta": 75.03,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.742,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1821.1,
+            "ci95_high": 130.06,
+            "ci95_low": -8.29,
+            "losses": 4,
+            "mean_delta": 59.47,
+            "p_value": 0.076812744140625,
+            "pct_delta": 3.722,
+            "wins": 12
+          }
+        }
+      }
+    },
+    "equal_5": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 80435.3,
+        "mean_dps": 1969.59,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2586.4,
+            "ci95_high": 114.23,
+            "ci95_low": 30.08,
+            "losses": 3,
+            "mean_delta": 74.12,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.911,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4223.1,
+            "ci95_high": 146.53,
+            "ci95_low": 76.07,
+            "losses": 1,
+            "mean_delta": 110.43,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.94,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1294.4,
+            "ci95_high": 123.33,
+            "ci95_low": 7.35,
+            "losses": 5,
+            "mean_delta": 64.96,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.411,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1438.9,
+            "ci95_high": 124.16,
+            "ci95_low": -35.44,
+            "losses": 6,
+            "mean_delta": 42.31,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.195,
+            "wins": 10
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 77848.9,
+        "mean_dps": 1895.47,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2586.4,
+            "ci95_high": -30.0,
+            "ci95_low": -114.09,
+            "losses": 13,
+            "mean_delta": -74.12,
+            "p_value": 0.021270751953125,
+            "pct_delta": -3.763,
+            "wins": 3
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 1636.7,
+            "ci95_high": 91.16,
+            "ci95_low": -15.69,
+            "losses": 5,
+            "mean_delta": 36.3,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.953,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1292.0,
+            "ci95_high": 40.83,
+            "ci95_low": -62.24,
+            "losses": 5,
+            "mean_delta": -9.16,
+            "p_value": 0.210113525390625,
+            "pct_delta": -0.481,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -1147.5,
+            "ci95_high": 43.56,
+            "ci95_low": -102.58,
+            "losses": 11,
+            "mean_delta": -31.81,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.651,
+            "wins": 5
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 76212.2,
+        "mean_dps": 1859.16,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -4223.1,
+            "ci95_high": -76.04,
+            "ci95_low": -146.5,
+            "losses": 15,
+            "mean_delta": -110.43,
+            "p_value": 0.000518798828125,
+            "pct_delta": -5.607,
+            "wins": 1
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -1636.7,
+            "ci95_high": 15.85,
+            "ci95_low": -91.16,
+            "losses": 11,
+            "mean_delta": -36.3,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.915,
+            "wins": 5
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -2928.7,
+            "ci95_high": 0.38,
+            "ci95_low": -93.85,
+            "losses": 10,
+            "mean_delta": -45.46,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.387,
+            "wins": 6
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2784.3,
+            "ci95_high": 23.62,
+            "ci95_low": -155.06,
+            "losses": 11,
+            "mean_delta": -68.12,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.534,
+            "wins": 5
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 80957.5,
+        "mean_dps": 1895.5,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 522.2,
+            "ci95_high": 1.44,
+            "ci95_low": -151.79,
+            "losses": 11,
+            "mean_delta": -74.09,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.762,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3108.6,
+            "ci95_high": 82.31,
+            "ci95_low": -80.85,
+            "losses": 9,
+            "mean_delta": 0.03,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.002,
+            "wins": 7
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4745.3,
+            "ci95_high": 105.82,
+            "ci95_low": -32.75,
+            "losses": 5,
+            "mean_delta": 36.34,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.954,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1816.6,
+            "ci95_high": 48.06,
+            "ci95_low": -61.54,
+            "losses": 8,
+            "mean_delta": -9.12,
+            "p_value": 1.0,
+            "pct_delta": -0.479,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1961.1,
+            "ci95_high": 41.32,
+            "ci95_low": -103.47,
+            "losses": 10,
+            "mean_delta": -31.78,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.649,
+            "wins": 6
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 79140.9,
+        "mean_dps": 1904.62,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1294.4,
+            "ci95_high": -7.21,
+            "ci95_low": -123.26,
+            "losses": 11,
+            "mean_delta": -64.96,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.298,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1292.0,
+            "ci95_high": 62.27,
+            "ci95_low": -40.72,
+            "losses": 11,
+            "mean_delta": 9.16,
+            "p_value": 0.210113525390625,
+            "pct_delta": 0.483,
+            "wins": 5
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2928.7,
+            "ci95_high": 93.89,
+            "ci95_low": -0.19,
+            "losses": 6,
+            "mean_delta": 45.46,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.445,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 144.5,
+            "ci95_high": 61.76,
+            "ci95_low": -104.99,
+            "losses": 10,
+            "mean_delta": -22.65,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.175,
+            "wins": 6
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 78996.4,
+        "mean_dps": 1927.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1438.9,
+            "ci95_high": 35.52,
+            "ci95_low": -124.1,
+            "losses": 10,
+            "mean_delta": -42.31,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.148,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1147.5,
+            "ci95_high": 102.69,
+            "ci95_low": -43.11,
+            "losses": 5,
+            "mean_delta": 31.81,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.678,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2784.3,
+            "ci95_high": 155.77,
+            "ci95_low": -23.61,
+            "losses": 5,
+            "mean_delta": 68.12,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.664,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -144.5,
+            "ci95_high": 105.05,
+            "ci95_low": -61.59,
+            "losses": 6,
+            "mean_delta": 22.65,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.189,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 81350.3,
+        "mean_dps": 1979.59,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 915.0,
+            "ci95_high": 42.94,
+            "ci95_low": -23.27,
+            "losses": 7,
+            "mean_delta": 10.0,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.508,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3501.4,
+            "ci95_high": 137.62,
+            "ci95_low": 30.1,
+            "losses": 4,
+            "mean_delta": 84.13,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.438,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5138.2,
+            "ci95_high": 162.99,
+            "ci95_low": 72.23,
+            "losses": 1,
+            "mean_delta": 120.43,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.478,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2209.4,
+            "ci95_high": 137.06,
+            "ci95_low": 7.67,
+            "losses": 4,
+            "mean_delta": 74.97,
+            "p_value": 0.076812744140625,
+            "pct_delta": 3.936,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2353.9,
+            "ci95_high": 125.07,
+            "ci95_low": -22.62,
+            "losses": 6,
+            "mean_delta": 52.31,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.714,
+            "wins": 10
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 81867.7,
+        "mean_dps": 1967.74,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1432.5,
+            "ci95_high": 39.02,
+            "ci95_low": -40.87,
+            "losses": 9,
+            "mean_delta": -1.85,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.094,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4018.8,
+            "ci95_high": 127.25,
+            "ci95_low": 14.3,
+            "losses": 3,
+            "mean_delta": 72.28,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.813,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5655.6,
+            "ci95_high": 150.99,
+            "ci95_low": 67.44,
+            "losses": 2,
+            "mean_delta": 108.58,
+            "p_value": 0.004180908203125,
+            "pct_delta": 5.84,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2726.9,
+            "ci95_high": 128.37,
+            "ci95_low": -0.24,
+            "losses": 5,
+            "mean_delta": 63.12,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.314,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2871.3,
+            "ci95_high": 130.72,
+            "ci95_low": -45.25,
+            "losses": 7,
+            "mean_delta": 40.46,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.1,
+            "wins": 9
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 82343.3,
+        "mean_dps": 1984.76,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1908.0,
+            "ci95_high": 43.45,
+            "ci95_low": -15.46,
+            "losses": 6,
+            "mean_delta": 15.17,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.77,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4494.4,
+            "ci95_high": 141.0,
+            "ci95_low": 36.23,
+            "losses": 4,
+            "mean_delta": 89.3,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.711,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 6131.2,
+            "ci95_high": 170.67,
+            "ci95_low": 75.43,
+            "losses": 1,
+            "mean_delta": 125.6,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.756,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 3202.4,
+            "ci95_high": 144.13,
+            "ci95_low": 9.76,
+            "losses": 4,
+            "mean_delta": 80.14,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.208,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3346.9,
+            "ci95_high": 128.08,
+            "ci95_low": -14.79,
+            "losses": 4,
+            "mean_delta": 57.48,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.983,
+            "wins": 12
+          }
+        }
+      }
+    },
+    "equal_6": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 84633.7,
+        "mean_dps": 1938.01,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2495.2,
+            "ci95_high": 93.03,
+            "ci95_low": 23.82,
+            "losses": 3,
+            "mean_delta": 58.69,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.123,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4123.6,
+            "ci95_high": 131.08,
+            "ci95_low": 71.15,
+            "losses": 1,
+            "mean_delta": 100.18,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.451,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1255.6,
+            "ci95_high": 107.59,
+            "ci95_low": 13.58,
+            "losses": 5,
+            "mean_delta": 60.02,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.196,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1965.2,
+            "ci95_high": 100.48,
+            "ci95_low": -32.12,
+            "losses": 5,
+            "mean_delta": 32.76,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.72,
+            "wins": 11
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 82138.5,
+        "mean_dps": 1879.33,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2495.2,
+            "ci95_high": -23.74,
+            "ci95_low": -93.0,
+            "losses": 13,
+            "mean_delta": -58.69,
+            "p_value": 0.021270751953125,
+            "pct_delta": -3.028,
+            "wins": 3
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 1628.3,
+            "ci95_high": 88.15,
+            "ci95_low": -3.59,
+            "losses": 6,
+            "mean_delta": 41.49,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.258,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1239.6,
+            "ci95_high": 46.5,
+            "ci95_low": -45.51,
+            "losses": 6,
+            "mean_delta": 1.34,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.071,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -530.1,
+            "ci95_high": 42.85,
+            "ci95_low": -87.2,
+            "losses": 11,
+            "mean_delta": -25.93,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.361,
+            "wins": 5
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 80510.2,
+        "mean_dps": 1837.83,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -4123.6,
+            "ci95_high": -71.15,
+            "ci95_low": -131.04,
+            "losses": 15,
+            "mean_delta": -100.18,
+            "p_value": 0.000518798828125,
+            "pct_delta": -5.169,
+            "wins": 1
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -1628.3,
+            "ci95_high": 3.72,
+            "ci95_low": -88.08,
+            "losses": 10,
+            "mean_delta": -41.49,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.208,
+            "wins": 6
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -2868.0,
+            "ci95_high": 0.19,
+            "ci95_low": -83.49,
+            "losses": 11,
+            "mean_delta": -40.16,
+            "p_value": 0.210113525390625,
+            "pct_delta": -2.138,
+            "wins": 5
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2158.4,
+            "ci95_high": 12.52,
+            "ci95_low": -142.93,
+            "losses": 10,
+            "mean_delta": -67.42,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.538,
+            "wins": 6
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 84178.2,
+        "mean_dps": 1871.15,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -455.5,
+            "ci95_high": -3.06,
+            "ci95_low": -133.58,
+            "losses": 10,
+            "mean_delta": -66.87,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.45,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2039.7,
+            "ci95_high": 64.18,
+            "ci95_low": -83.01,
+            "losses": 9,
+            "mean_delta": -8.18,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.435,
+            "wins": 7
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3668.0,
+            "ci95_high": 93.85,
+            "ci95_low": -29.07,
+            "losses": 6,
+            "mean_delta": 33.31,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.813,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 800.1,
+            "ci95_high": 39.86,
+            "ci95_low": -51.08,
+            "losses": 11,
+            "mean_delta": -6.84,
+            "p_value": 0.210113525390625,
+            "pct_delta": -0.364,
+            "wins": 5
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1509.6,
+            "ci95_high": 29.65,
+            "ci95_low": -95.54,
+            "losses": 10,
+            "mean_delta": -34.11,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.79,
+            "wins": 6
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 83378.1,
+        "mean_dps": 1877.99,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1255.6,
+            "ci95_high": -13.4,
+            "ci95_low": -107.2,
+            "losses": 11,
+            "mean_delta": -60.02,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.097,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1239.6,
+            "ci95_high": 45.62,
+            "ci95_low": -46.42,
+            "losses": 10,
+            "mean_delta": -1.34,
+            "p_value": 0.454498291015625,
+            "pct_delta": -0.071,
+            "wins": 6
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2868.0,
+            "ci95_high": 83.51,
+            "ci95_low": -0.17,
+            "losses": 5,
+            "mean_delta": 40.16,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.185,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 709.6,
+            "ci95_high": 42.12,
+            "ci95_low": -95.82,
+            "losses": 9,
+            "mean_delta": -27.26,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.431,
+            "wins": 7
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 82668.6,
+        "mean_dps": 1905.25,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1965.2,
+            "ci95_high": 32.24,
+            "ci95_low": -100.26,
+            "losses": 11,
+            "mean_delta": -32.76,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.691,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 530.1,
+            "ci95_high": 87.33,
+            "ci95_low": -42.73,
+            "losses": 5,
+            "mean_delta": 25.93,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.379,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2158.4,
+            "ci95_high": 142.96,
+            "ci95_low": -12.19,
+            "losses": 6,
+            "mean_delta": 67.42,
+            "p_value": 0.454498291015625,
+            "pct_delta": 3.668,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -709.6,
+            "ci95_high": 95.85,
+            "ci95_low": -41.98,
+            "losses": 7,
+            "mean_delta": 27.26,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.452,
+            "wins": 9
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 85130.8,
+        "mean_dps": 1952.46,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 497.1,
+            "ci95_high": 45.18,
+            "ci95_low": -17.36,
+            "losses": 7,
+            "mean_delta": 14.45,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.746,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2992.3,
+            "ci95_high": 121.0,
+            "ci95_low": 26.91,
+            "losses": 6,
+            "mean_delta": 73.14,
+            "p_value": 0.454498291015625,
+            "pct_delta": 3.892,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4620.6,
+            "ci95_high": 151.07,
+            "ci95_low": 72.27,
+            "losses": 1,
+            "mean_delta": 114.63,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.237,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1752.7,
+            "ci95_high": 124.76,
+            "ci95_low": 19.11,
+            "losses": 3,
+            "mean_delta": 74.47,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.966,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2462.3,
+            "ci95_high": 109.63,
+            "ci95_low": -17.31,
+            "losses": 5,
+            "mean_delta": 47.21,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.478,
+            "wins": 11
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 85432.3,
+        "mean_dps": 1942.88,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 798.6,
+            "ci95_high": 37.54,
+            "ci95_low": -27.95,
+            "losses": 7,
+            "mean_delta": 4.86,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.251,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3293.8,
+            "ci95_high": 107.46,
+            "ci95_low": 19.95,
+            "losses": 5,
+            "mean_delta": 63.55,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.382,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4922.1,
+            "ci95_high": 138.36,
+            "ci95_low": 70.18,
+            "losses": 1,
+            "mean_delta": 105.04,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.716,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2054.2,
+            "ci95_high": 117.13,
+            "ci95_low": 13.17,
+            "losses": 5,
+            "mean_delta": 64.89,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.455,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2763.8,
+            "ci95_high": 110.94,
+            "ci95_low": -33.35,
+            "losses": 7,
+            "mean_delta": 37.63,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.975,
+            "wins": 9
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 85958.3,
+        "mean_dps": 1956.77,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1324.6,
+            "ci95_high": 44.66,
+            "ci95_low": -10.3,
+            "losses": 6,
+            "mean_delta": 18.76,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.968,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3819.8,
+            "ci95_high": 122.69,
+            "ci95_low": 32.3,
+            "losses": 5,
+            "mean_delta": 77.45,
+            "p_value": 0.210113525390625,
+            "pct_delta": 4.121,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5448.1,
+            "ci95_high": 156.87,
+            "ci95_low": 75.96,
+            "losses": 1,
+            "mean_delta": 118.94,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.472,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2580.2,
+            "ci95_high": 130.4,
+            "ci95_low": 21.81,
+            "losses": 4,
+            "mean_delta": 78.78,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.195,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3289.8,
+            "ci95_high": 111.66,
+            "ci95_low": -9.56,
+            "losses": 4,
+            "mean_delta": 51.52,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.704,
+            "wins": 12
+          }
+        }
+      }
+    },
+    "ex_S4": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 100544.1,
+        "mean_dps": 1578.37,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3233.0,
+            "ci95_high": 75.14,
+            "ci95_low": 2.24,
+            "losses": 4,
+            "mean_delta": 38.86,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.524,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5278.9,
+            "ci95_high": 122.11,
+            "ci95_low": 68.92,
+            "losses": 1,
+            "mean_delta": 96.47,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.51,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1618.0,
+            "ci95_high": 109.67,
+            "ci95_low": 66.68,
+            "losses": 0,
+            "mean_delta": 87.12,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 5.842,
+            "wins": 16
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1798.6,
+            "ci95_high": 83.36,
+            "ci95_low": 5.75,
+            "losses": 4,
+            "mean_delta": 45.32,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.956,
+            "wins": 12
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 97311.1,
+        "mean_dps": 1539.51,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -3233.0,
+            "ci95_high": -2.23,
+            "ci95_low": -74.95,
+            "losses": 12,
+            "mean_delta": -38.86,
+            "p_value": 0.076812744140625,
+            "pct_delta": -2.462,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2045.9,
+            "ci95_high": 85.74,
+            "ci95_low": 30.44,
+            "losses": 1,
+            "mean_delta": 57.62,
+            "p_value": 0.000518798828125,
+            "pct_delta": 3.888,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1615.0,
+            "ci95_high": 80.93,
+            "ci95_low": 16.21,
+            "losses": 2,
+            "mean_delta": 48.26,
+            "p_value": 0.004180908203125,
+            "pct_delta": 3.236,
+            "wins": 14
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -1434.4,
+            "ci95_high": 56.47,
+            "ci95_low": -41.57,
+            "losses": 8,
+            "mean_delta": 6.46,
+            "p_value": 1.0,
+            "pct_delta": 0.421,
+            "wins": 8
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 95265.2,
+        "mean_dps": 1481.9,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -5278.9,
+            "ci95_high": -68.92,
+            "ci95_low": -122.08,
+            "losses": 15,
+            "mean_delta": -96.47,
+            "p_value": 0.000518798828125,
+            "pct_delta": -6.112,
+            "wins": 1
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -2045.9,
+            "ci95_high": -30.1,
+            "ci95_low": -85.73,
+            "losses": 15,
+            "mean_delta": -57.62,
+            "p_value": 0.000518798828125,
+            "pct_delta": -3.743,
+            "wins": 1
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -3660.9,
+            "ci95_high": 16.33,
+            "ci95_low": -35.22,
+            "losses": 8,
+            "mean_delta": -9.36,
+            "p_value": 1.0,
+            "pct_delta": -0.627,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -3480.3,
+            "ci95_high": -0.85,
+            "ci95_low": -95.74,
+            "losses": 13,
+            "mean_delta": -51.16,
+            "p_value": 0.021270751953125,
+            "pct_delta": -3.337,
+            "wins": 3
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 101196.8,
+        "mean_dps": 1508.88,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 652.7,
+            "ci95_high": -35.07,
+            "ci95_low": -99.39,
+            "losses": 14,
+            "mean_delta": -69.49,
+            "p_value": 0.004180908203125,
+            "pct_delta": -4.403,
+            "wins": 2
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3885.7,
+            "ci95_high": -5.36,
+            "ci95_low": -56.8,
+            "losses": 12,
+            "mean_delta": -30.63,
+            "p_value": 0.076812744140625,
+            "pct_delta": -1.99,
+            "wins": 4
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5931.6,
+            "ci95_high": 56.09,
+            "ci95_low": -0.43,
+            "losses": 4,
+            "mean_delta": 26.99,
+            "p_value": 0.076812744140625,
+            "pct_delta": 1.821,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2270.7,
+            "ci95_high": 50.92,
+            "ci95_low": -12.7,
+            "losses": 8,
+            "mean_delta": 17.63,
+            "p_value": 1.0,
+            "pct_delta": 1.182,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2451.3,
+            "ci95_high": 15.73,
+            "ci95_low": -62.7,
+            "losses": 10,
+            "mean_delta": -24.17,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.577,
+            "wins": 6
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 98926.1,
+        "mean_dps": 1491.25,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1618.0,
+            "ci95_high": -66.68,
+            "ci95_low": -109.61,
+            "losses": 16,
+            "mean_delta": -87.12,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": -5.519,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1615.0,
+            "ci95_high": -16.02,
+            "ci95_low": -80.79,
+            "losses": 14,
+            "mean_delta": -48.26,
+            "p_value": 0.004180908203125,
+            "pct_delta": -3.135,
+            "wins": 2
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3660.9,
+            "ci95_high": 35.37,
+            "ci95_low": -16.31,
+            "losses": 8,
+            "mean_delta": 9.36,
+            "p_value": 1.0,
+            "pct_delta": 0.631,
+            "wins": 8
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 180.6,
+            "ci95_high": 9.82,
+            "ci95_low": -89.31,
+            "losses": 10,
+            "mean_delta": -41.8,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.727,
+            "wins": 6
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 98745.5,
+        "mean_dps": 1533.05,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1798.6,
+            "ci95_high": -5.45,
+            "ci95_low": -83.08,
+            "losses": 12,
+            "mean_delta": -45.32,
+            "p_value": 0.076812744140625,
+            "pct_delta": -2.871,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1434.4,
+            "ci95_high": 41.58,
+            "ci95_low": -56.43,
+            "losses": 8,
+            "mean_delta": -6.46,
+            "p_value": 1.0,
+            "pct_delta": -0.42,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3480.3,
+            "ci95_high": 95.77,
+            "ci95_low": 1.19,
+            "losses": 3,
+            "mean_delta": 51.16,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.452,
+            "wins": 13
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -180.6,
+            "ci95_high": 89.67,
+            "ci95_low": -9.77,
+            "losses": 6,
+            "mean_delta": 41.8,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.803,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 101687.9,
+        "mean_dps": 1575.64,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1143.8,
+            "ci95_high": 22.72,
+            "ci95_low": -28.24,
+            "losses": 7,
+            "mean_delta": -2.73,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.173,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4376.8,
+            "ci95_high": 74.24,
+            "ci95_low": -0.51,
+            "losses": 6,
+            "mean_delta": 36.12,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.346,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 6422.7,
+            "ci95_high": 129.49,
+            "ci95_low": 55.45,
+            "losses": 1,
+            "mean_delta": 93.74,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.326,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2761.8,
+            "ci95_high": 106.63,
+            "ci95_low": 60.59,
+            "losses": 1,
+            "mean_delta": 84.38,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.659,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2942.4,
+            "ci95_high": 89.07,
+            "ci95_low": -4.65,
+            "losses": 5,
+            "mean_delta": 42.58,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.778,
+            "wins": 11
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 102334.7,
+        "mean_dps": 1572.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1790.6,
+            "ci95_high": 26.89,
+            "ci95_low": -36.31,
+            "losses": 8,
+            "mean_delta": -6.09,
+            "p_value": 1.0,
+            "pct_delta": -0.386,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 5023.6,
+            "ci95_high": 66.47,
+            "ci95_low": 0.4,
+            "losses": 6,
+            "mean_delta": 32.77,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.129,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 7069.5,
+            "ci95_high": 121.66,
+            "ci95_low": 60.12,
+            "losses": 1,
+            "mean_delta": 90.39,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.1,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 3408.6,
+            "ci95_high": 107.57,
+            "ci95_low": 54.03,
+            "losses": 1,
+            "mean_delta": 81.03,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.434,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3589.2,
+            "ci95_high": 91.1,
+            "ci95_low": -10.9,
+            "losses": 5,
+            "mean_delta": 39.23,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.559,
+            "wins": 11
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 102929.1,
+        "mean_dps": 1582.1,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 2385.0,
+            "ci95_high": 26.21,
+            "ci95_low": -18.27,
+            "losses": 9,
+            "mean_delta": 3.73,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.236,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 5618.0,
+            "ci95_high": 79.56,
+            "ci95_low": 7.82,
+            "losses": 5,
+            "mean_delta": 42.59,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.766,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 7663.9,
+            "ci95_high": 133.02,
+            "ci95_low": 61.82,
+            "losses": 1,
+            "mean_delta": 100.2,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.762,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 4003.0,
+            "ci95_high": 116.9,
+            "ci95_low": 64.1,
+            "losses": 1,
+            "mean_delta": 90.85,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.092,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 4183.6,
+            "ci95_high": 93.74,
+            "ci95_low": 3.92,
+            "losses": 3,
+            "mean_delta": 49.04,
+            "p_value": 0.021270751953125,
+            "pct_delta": 3.199,
+            "wins": 13
+          }
+        }
+      }
+    },
+    "route": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 103465.6,
+        "mean_dps": 1596.22,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4431.4,
+            "ci95_high": 79.04,
+            "ci95_low": 4.46,
+            "losses": 4,
+            "mean_delta": 43.0,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.768,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5230.6,
+            "ci95_high": 134.6,
+            "ci95_low": 83.61,
+            "losses": 0,
+            "mean_delta": 109.19,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 7.343,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1208.6,
+            "ci95_high": 109.19,
+            "ci95_low": 51.99,
+            "losses": 1,
+            "mean_delta": 81.11,
+            "p_value": 0.000518798828125,
+            "pct_delta": 5.354,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2365.8,
+            "ci95_high": 44.52,
+            "ci95_low": -8.19,
+            "losses": 5,
+            "mean_delta": 18.99,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.204,
+            "wins": 11
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 99034.2,
+        "mean_dps": 1553.22,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -4431.4,
+            "ci95_high": -4.44,
+            "ci95_low": -78.74,
+            "losses": 12,
+            "mean_delta": -43.0,
+            "p_value": 0.076812744140625,
+            "pct_delta": -2.694,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 799.2,
+            "ci95_high": 94.61,
+            "ci95_low": 39.6,
+            "losses": 1,
+            "mean_delta": 66.2,
+            "p_value": 0.000518798828125,
+            "pct_delta": 4.452,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -3222.8,
+            "ci95_high": 73.31,
+            "ci95_low": 3.21,
+            "losses": 3,
+            "mean_delta": 38.11,
+            "p_value": 0.021270751953125,
+            "pct_delta": 2.516,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2065.6,
+            "ci95_high": 14.0,
+            "ci95_low": -58.64,
+            "losses": 11,
+            "mean_delta": -24.01,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.522,
+            "wins": 5
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 98235.0,
+        "mean_dps": 1487.03,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -5230.6,
+            "ci95_high": -83.27,
+            "ci95_low": -134.55,
+            "losses": 16,
+            "mean_delta": -109.19,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": -6.841,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -799.2,
+            "ci95_high": -39.46,
+            "ci95_low": -94.56,
+            "losses": 15,
+            "mean_delta": -66.2,
+            "p_value": 0.000518798828125,
+            "pct_delta": -4.262,
+            "wins": 1
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -4022.0,
+            "ci95_high": -1.23,
+            "ci95_low": -54.94,
+            "losses": 11,
+            "mean_delta": -28.08,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.853,
+            "wins": 5
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2864.8,
+            "ci95_high": -65.37,
+            "ci95_low": -118.05,
+            "losses": 16,
+            "mean_delta": -90.2,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": -5.719,
+            "wins": 0
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 103887.1,
+        "mean_dps": 1544.18,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 421.5,
+            "ci95_high": -21.59,
+            "ci95_low": -84.03,
+            "losses": 12,
+            "mean_delta": -52.04,
+            "p_value": 0.076812744140625,
+            "pct_delta": -3.26,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4852.9,
+            "ci95_high": 23.07,
+            "ci95_low": -45.46,
+            "losses": 7,
+            "mean_delta": -9.04,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.582,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5652.1,
+            "ci95_high": 87.44,
+            "ci95_low": 26.82,
+            "losses": 2,
+            "mean_delta": 57.16,
+            "p_value": 0.004180908203125,
+            "pct_delta": 3.844,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1630.1,
+            "ci95_high": 60.71,
+            "ci95_low": -4.03,
+            "losses": 5,
+            "mean_delta": 29.08,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.919,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2787.3,
+            "ci95_high": -2.55,
+            "ci95_low": -66.41,
+            "losses": 10,
+            "mean_delta": -33.04,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.095,
+            "wins": 6
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 102257.0,
+        "mean_dps": 1515.11,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1208.6,
+            "ci95_high": -51.96,
+            "ci95_low": -109.19,
+            "losses": 15,
+            "mean_delta": -81.11,
+            "p_value": 0.000518798828125,
+            "pct_delta": -5.082,
+            "wins": 1
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 3222.8,
+            "ci95_high": -3.14,
+            "ci95_low": -73.31,
+            "losses": 13,
+            "mean_delta": -38.11,
+            "p_value": 0.021270751953125,
+            "pct_delta": -2.454,
+            "wins": 3
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4022.0,
+            "ci95_high": 54.99,
+            "ci95_low": 1.34,
+            "losses": 5,
+            "mean_delta": 28.08,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.888,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1157.2,
+            "ci95_high": -27.4,
+            "ci95_low": -93.99,
+            "losses": 12,
+            "mean_delta": -62.12,
+            "p_value": 0.076812744140625,
+            "pct_delta": -3.939,
+            "wins": 4
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 101099.8,
+        "mean_dps": 1577.23,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2365.8,
+            "ci95_high": 8.24,
+            "ci95_low": -44.49,
+            "losses": 11,
+            "mean_delta": -18.99,
+            "p_value": 0.210113525390625,
+            "pct_delta": -1.19,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2065.6,
+            "ci95_high": 58.66,
+            "ci95_low": -13.86,
+            "losses": 5,
+            "mean_delta": 24.01,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.546,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2864.8,
+            "ci95_high": 118.07,
+            "ci95_low": 65.49,
+            "losses": 0,
+            "mean_delta": 90.2,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 6.066,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1157.2,
+            "ci95_high": 94.0,
+            "ci95_low": 27.42,
+            "losses": 4,
+            "mean_delta": 62.12,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.1,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 104810.2,
+        "mean_dps": 1601.6,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1344.6,
+            "ci95_high": 37.43,
+            "ci95_low": -27.03,
+            "losses": 7,
+            "mean_delta": 5.38,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.337,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 5776.0,
+            "ci95_high": 83.58,
+            "ci95_low": 12.52,
+            "losses": 4,
+            "mean_delta": 48.37,
+            "p_value": 0.076812744140625,
+            "pct_delta": 3.114,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 6575.2,
+            "ci95_high": 139.75,
+            "ci95_low": 88.9,
+            "losses": 0,
+            "mean_delta": 114.57,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 7.705,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2553.2,
+            "ci95_high": 110.16,
+            "ci95_low": 65.51,
+            "losses": 0,
+            "mean_delta": 86.49,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 5.708,
+            "wins": 16
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3710.4,
+            "ci95_high": 58.13,
+            "ci95_low": -11.39,
+            "losses": 6,
+            "mean_delta": 24.37,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.545,
+            "wins": 10
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 104812.5,
+        "mean_dps": 1589.27,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1346.9,
+            "ci95_high": 28.85,
+            "ci95_low": -37.06,
+            "losses": 10,
+            "mean_delta": -6.95,
+            "p_value": 0.454498291015625,
+            "pct_delta": -0.435,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 5778.3,
+            "ci95_high": 74.6,
+            "ci95_low": -4.76,
+            "losses": 5,
+            "mean_delta": 36.05,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.321,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 6577.5,
+            "ci95_high": 131.71,
+            "ci95_low": 71.24,
+            "losses": 1,
+            "mean_delta": 102.25,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.876,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2555.5,
+            "ci95_high": 112.43,
+            "ci95_low": 32.91,
+            "losses": 3,
+            "mean_delta": 74.17,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.895,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3712.7,
+            "ci95_high": 45.43,
+            "ci95_low": -24.88,
+            "losses": 7,
+            "mean_delta": 12.05,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.764,
+            "wins": 9
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 106465.2,
+        "mean_dps": 1610.21,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 2999.6,
+            "ci95_high": 39.82,
+            "ci95_low": -12.15,
+            "losses": 6,
+            "mean_delta": 13.99,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.877,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 7431.0,
+            "ci95_high": 87.12,
+            "ci95_low": 26.25,
+            "losses": 2,
+            "mean_delta": 56.99,
+            "p_value": 0.004180908203125,
+            "pct_delta": 3.669,
+            "wins": 14
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 8230.2,
+            "ci95_high": 145.63,
+            "ci95_low": 98.39,
+            "losses": 0,
+            "mean_delta": 123.19,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 8.284,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 4208.2,
+            "ci95_high": 118.2,
+            "ci95_low": 70.12,
+            "losses": 1,
+            "mean_delta": 95.1,
+            "p_value": 0.000518798828125,
+            "pct_delta": 6.277,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 5365.4,
+            "ci95_high": 62.5,
+            "ci95_low": 3.23,
+            "losses": 4,
+            "mean_delta": 32.98,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.091,
+            "wins": 12
+          }
+        }
+      }
+    }
+  },
+  "scenarios": {
+    "R1-A": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 93056.5,
+        "mean_dps": 1445.17,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 9675.9,
+            "ci95_high": 173.33,
+            "ci95_low": 76.89,
+            "losses": 2,
+            "mean_delta": 125.57,
+            "p_value": 0.004180908203125,
+            "pct_delta": 9.516,
+            "wins": 14
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 8342.5,
+            "ci95_high": 207.38,
+            "ci95_low": 128.45,
+            "losses": 0,
+            "mean_delta": 167.06,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 13.071,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1075.7,
+            "ci95_high": 195.51,
+            "ci95_low": 87.05,
+            "losses": 2,
+            "mean_delta": 142.03,
+            "p_value": 0.004180908203125,
+            "pct_delta": 10.899,
+            "wins": 14
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 5558.7,
+            "ci95_high": 121.68,
+            "ci95_low": 5.61,
+            "losses": 4,
+            "mean_delta": 64.5,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.672,
+            "wins": 12
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 83380.6,
+        "mean_dps": 1319.61,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -9675.9,
+            "ci95_high": -76.75,
+            "ci95_low": -173.29,
+            "losses": 14,
+            "mean_delta": -125.57,
+            "p_value": 0.004180908203125,
+            "pct_delta": -8.689,
+            "wins": 2
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": -1333.4,
+            "ci95_high": 78.19,
+            "ci95_low": 6.48,
+            "losses": 8,
+            "mean_delta": 41.49,
+            "p_value": 1.0,
+            "pct_delta": 3.246,
+            "wins": 8
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -8600.2,
+            "ci95_high": 52.55,
+            "ci95_low": -16.45,
+            "losses": 7,
+            "mean_delta": 16.46,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.263,
+            "wins": 9
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -4117.2,
+            "ci95_high": -10.7,
+            "ci95_low": -108.5,
+            "losses": 12,
+            "mean_delta": -61.07,
+            "p_value": 0.076812744140625,
+            "pct_delta": -4.423,
+            "wins": 4
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 84713.9,
+        "mean_dps": 1278.12,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -8342.5,
+            "ci95_high": -128.43,
+            "ci95_low": -207.24,
+            "losses": 16,
+            "mean_delta": -167.06,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": -11.56,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1333.4,
+            "ci95_high": -6.46,
+            "ci95_low": -78.1,
+            "losses": 8,
+            "mean_delta": -41.49,
+            "p_value": 1.0,
+            "pct_delta": -3.144,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -7266.9,
+            "ci95_high": 9.97,
+            "ci95_low": -61.44,
+            "losses": 9,
+            "mean_delta": -25.02,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.92,
+            "wins": 7
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2783.8,
+            "ci95_high": -69.11,
+            "ci95_low": -139.82,
+            "losses": 16,
+            "mean_delta": -102.55,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": -7.428,
+            "wins": 0
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 90747.1,
+        "mean_dps": 1309.5,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2309.3,
+            "ci95_high": -83.46,
+            "ci95_low": -185.62,
+            "losses": 14,
+            "mean_delta": -135.68,
+            "p_value": 0.004180908203125,
+            "pct_delta": -9.388,
+            "wins": 2
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 7366.6,
+            "ci95_high": 32.39,
+            "ci95_low": -52.89,
+            "losses": 8,
+            "mean_delta": -10.11,
+            "p_value": 1.0,
+            "pct_delta": -0.766,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 6033.2,
+            "ci95_high": 76.9,
+            "ci95_low": -10.82,
+            "losses": 6,
+            "mean_delta": 31.38,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.455,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1233.7,
+            "ci95_high": 49.83,
+            "ci95_low": -37.71,
+            "losses": 7,
+            "mean_delta": 6.35,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.488,
+            "wins": 9
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3249.4,
+            "ci95_high": -21.48,
+            "ci95_low": -115.84,
+            "losses": 12,
+            "mean_delta": -71.18,
+            "p_value": 0.076812744140625,
+            "pct_delta": -5.155,
+            "wins": 4
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 91980.8,
+        "mean_dps": 1303.14,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1075.7,
+            "ci95_high": -87.01,
+            "ci95_low": -195.36,
+            "losses": 14,
+            "mean_delta": -142.03,
+            "p_value": 0.004180908203125,
+            "pct_delta": -9.828,
+            "wins": 2
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 8600.2,
+            "ci95_high": 16.49,
+            "ci95_low": -52.42,
+            "losses": 9,
+            "mean_delta": -16.46,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.248,
+            "wins": 7
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 7266.9,
+            "ci95_high": 61.45,
+            "ci95_low": -9.9,
+            "losses": 7,
+            "mean_delta": 25.02,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.958,
+            "wins": 9
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 4483.0,
+            "ci95_high": -37.45,
+            "ci95_low": -114.77,
+            "losses": 14,
+            "mean_delta": -77.53,
+            "p_value": 0.004180908203125,
+            "pct_delta": -5.615,
+            "wins": 2
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 87497.8,
+        "mean_dps": 1380.67,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -5558.7,
+            "ci95_high": -5.16,
+            "ci95_low": -121.61,
+            "losses": 12,
+            "mean_delta": -64.5,
+            "p_value": 0.076812744140625,
+            "pct_delta": -4.463,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4117.2,
+            "ci95_high": 108.52,
+            "ci95_low": 10.73,
+            "losses": 4,
+            "mean_delta": 61.07,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.628,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2783.8,
+            "ci95_high": 139.94,
+            "ci95_low": 69.22,
+            "losses": 0,
+            "mean_delta": 102.55,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 8.024,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -4483.0,
+            "ci95_high": 114.78,
+            "ci95_low": 37.7,
+            "losses": 2,
+            "mean_delta": 77.53,
+            "p_value": 0.004180908203125,
+            "pct_delta": 5.949,
+            "wins": 14
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 94017.9,
+        "mean_dps": 1412.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 961.5,
+            "ci95_high": 30.33,
+            "ci95_low": -93.63,
+            "losses": 10,
+            "mean_delta": -32.89,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.276,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 10637.4,
+            "ci95_high": 141.46,
+            "ci95_low": 44.87,
+            "losses": 2,
+            "mean_delta": 92.68,
+            "p_value": 0.004180908203125,
+            "pct_delta": 7.023,
+            "wins": 14
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 9304.0,
+            "ci95_high": 166.26,
+            "ci95_low": 104.17,
+            "losses": 0,
+            "mean_delta": 134.17,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 10.497,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2037.1,
+            "ci95_high": 148.56,
+            "ci95_low": 67.69,
+            "losses": 1,
+            "mean_delta": 109.14,
+            "p_value": 0.000518798828125,
+            "pct_delta": 8.375,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 6520.2,
+            "ci95_high": 76.28,
+            "ci95_low": -15.32,
+            "losses": 6,
+            "mean_delta": 31.61,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.29,
+            "wins": 10
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 95892.3,
+        "mean_dps": 1416.7,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 2835.9,
+            "ci95_high": 22.06,
+            "ci95_low": -81.65,
+            "losses": 9,
+            "mean_delta": -28.47,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.97,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 12511.8,
+            "ci95_high": 147.93,
+            "ci95_low": 48.71,
+            "losses": 3,
+            "mean_delta": 97.1,
+            "p_value": 0.021270751953125,
+            "pct_delta": 7.358,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 11178.4,
+            "ci95_high": 184.03,
+            "ci95_low": 94.99,
+            "losses": 0,
+            "mean_delta": 138.58,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 10.843,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 3911.5,
+            "ci95_high": 164.46,
+            "ci95_low": 67.89,
+            "losses": 1,
+            "mean_delta": 113.56,
+            "p_value": 0.000518798828125,
+            "pct_delta": 8.714,
+            "wins": 15
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 8394.6,
+            "ci95_high": 84.81,
+            "ci95_low": -12.22,
+            "losses": 5,
+            "mean_delta": 36.03,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.61,
+            "wins": 11
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 94122.1,
+        "mean_dps": 1438.69,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 1065.7,
+            "ci95_high": 44.05,
+            "ci95_low": -53.81,
+            "losses": 8,
+            "mean_delta": -6.48,
+            "p_value": 1.0,
+            "pct_delta": -0.449,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 10741.6,
+            "ci95_high": 167.29,
+            "ci95_low": 68.94,
+            "losses": 2,
+            "mean_delta": 119.09,
+            "p_value": 0.004180908203125,
+            "pct_delta": 9.024,
+            "wins": 14
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 9408.2,
+            "ci95_high": 194.78,
+            "ci95_low": 127.19,
+            "losses": 0,
+            "mean_delta": 160.57,
+            "p_value": 3.0517578125e-05,
+            "pct_delta": 12.563,
+            "wins": 16
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2141.4,
+            "ci95_high": 180.57,
+            "ci95_low": 88.59,
+            "losses": 3,
+            "mean_delta": 135.55,
+            "p_value": 0.021270751953125,
+            "pct_delta": 10.402,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 6624.4,
+            "ci95_high": 105.98,
+            "ci95_low": 5.18,
+            "losses": 3,
+            "mean_delta": 58.02,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.202,
+            "wins": 13
+          }
+        }
+      }
+    },
+    "R1-B": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 111714.5,
+        "mean_dps": 1563.35,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1578.9,
+            "ci95_high": 100.51,
+            "ci95_low": -59.58,
+            "losses": 6,
+            "mean_delta": 21.91,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.421,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3723.6,
+            "ci95_high": 166.65,
+            "ci95_low": 57.26,
+            "losses": 4,
+            "mean_delta": 111.57,
+            "p_value": 0.076812744140625,
+            "pct_delta": 7.685,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1488.6,
+            "ci95_high": 136.06,
+            "ci95_low": -1.22,
+            "losses": 5,
+            "mean_delta": 65.98,
+            "p_value": 0.210113525390625,
+            "pct_delta": 4.406,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -3057.8,
+            "ci95_high": 66.71,
+            "ci95_low": -49.79,
+            "losses": 7,
+            "mean_delta": 7.44,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.478,
+            "wins": 9
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 110135.6,
+        "mean_dps": 1541.44,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1578.9,
+            "ci95_high": 59.8,
+            "ci95_low": -100.47,
+            "losses": 10,
+            "mean_delta": -21.91,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.401,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2144.7,
+            "ci95_high": 156.64,
+            "ci95_low": 22.54,
+            "losses": 6,
+            "mean_delta": 89.66,
+            "p_value": 0.454498291015625,
+            "pct_delta": 6.176,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -90.3,
+            "ci95_high": 105.77,
+            "ci95_low": -22.78,
+            "losses": 5,
+            "mean_delta": 44.07,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.943,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -4636.7,
+            "ci95_high": 69.84,
+            "ci95_low": -99.05,
+            "losses": 9,
+            "mean_delta": -14.46,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.93,
+            "wins": 7
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 107990.9,
+        "mean_dps": 1451.78,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -3723.6,
+            "ci95_high": -57.22,
+            "ci95_low": -166.47,
+            "losses": 12,
+            "mean_delta": -111.57,
+            "p_value": 0.076812744140625,
+            "pct_delta": -7.136,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -2144.7,
+            "ci95_high": -22.17,
+            "ci95_low": -156.63,
+            "losses": 10,
+            "mean_delta": -89.66,
+            "p_value": 0.454498291015625,
+            "pct_delta": -5.817,
+            "wins": 6
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -2235.0,
+            "ci95_high": 21.24,
+            "ci95_low": -115.24,
+            "losses": 8,
+            "mean_delta": -45.59,
+            "p_value": 1.0,
+            "pct_delta": -3.045,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -6781.4,
+            "ci95_high": -47.31,
+            "ci95_low": -162.39,
+            "losses": 14,
+            "mean_delta": -104.13,
+            "p_value": 0.004180908203125,
+            "pct_delta": -6.692,
+            "wins": 2
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 120632.6,
+        "mean_dps": 1573.68,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 8918.0,
+            "ci95_high": 84.54,
+            "ci95_low": -63.87,
+            "losses": 6,
+            "mean_delta": 10.34,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.661,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 10497.0,
+            "ci95_high": 87.86,
+            "ci95_low": -23.11,
+            "losses": 6,
+            "mean_delta": 32.24,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.092,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 12641.7,
+            "ci95_high": 173.19,
+            "ci95_low": 67.23,
+            "losses": 2,
+            "mean_delta": 121.9,
+            "p_value": 0.004180908203125,
+            "pct_delta": 8.397,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 10406.7,
+            "ci95_high": 145.83,
+            "ci95_low": 11.65,
+            "losses": 6,
+            "mean_delta": 76.32,
+            "p_value": 0.454498291015625,
+            "pct_delta": 5.097,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 5860.2,
+            "ci95_high": 74.42,
+            "ci95_low": -41.83,
+            "losses": 7,
+            "mean_delta": 17.78,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.143,
+            "wins": 9
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 110225.9,
+        "mean_dps": 1497.37,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1488.6,
+            "ci95_high": 1.25,
+            "ci95_low": -135.83,
+            "losses": 11,
+            "mean_delta": -65.98,
+            "p_value": 0.210113525390625,
+            "pct_delta": -4.22,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 90.3,
+            "ci95_high": 22.96,
+            "ci95_low": -105.76,
+            "losses": 11,
+            "mean_delta": -44.07,
+            "p_value": 0.210113525390625,
+            "pct_delta": -2.859,
+            "wins": 5
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2235.0,
+            "ci95_high": 115.48,
+            "ci95_low": -21.16,
+            "losses": 8,
+            "mean_delta": 45.59,
+            "p_value": 1.0,
+            "pct_delta": 3.14,
+            "wins": 8
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -4546.5,
+            "ci95_high": 7.2,
+            "ci95_low": -123.93,
+            "losses": 11,
+            "mean_delta": -58.54,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.762,
+            "wins": 5
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 114772.4,
+        "mean_dps": 1555.9,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 3057.8,
+            "ci95_high": 50.0,
+            "ci95_low": -66.38,
+            "losses": 9,
+            "mean_delta": -7.44,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.476,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 4636.7,
+            "ci95_high": 99.13,
+            "ci95_low": -69.75,
+            "losses": 7,
+            "mean_delta": 14.46,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.938,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 6781.4,
+            "ci95_high": 162.44,
+            "ci95_low": 47.33,
+            "losses": 2,
+            "mean_delta": 104.13,
+            "p_value": 0.004180908203125,
+            "pct_delta": 7.172,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 4546.5,
+            "ci95_high": 124.0,
+            "ci95_low": -7.08,
+            "losses": 5,
+            "mean_delta": 58.54,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.909,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 116379.4,
+        "mean_dps": 1575.69,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 4664.9,
+            "ci95_high": 53.26,
+            "ci95_low": -33.12,
+            "losses": 6,
+            "mean_delta": 12.35,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.79,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 6243.8,
+            "ci95_high": 102.49,
+            "ci95_low": -32.55,
+            "losses": 5,
+            "mean_delta": 34.25,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.222,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 8388.5,
+            "ci95_high": 169.38,
+            "ci95_low": 78.33,
+            "losses": 1,
+            "mean_delta": 123.91,
+            "p_value": 0.000518798828125,
+            "pct_delta": 8.535,
+            "wins": 15
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 6153.5,
+            "ci95_high": 136.22,
+            "ci95_low": 23.96,
+            "losses": 5,
+            "mean_delta": 78.32,
+            "p_value": 0.210113525390625,
+            "pct_delta": 5.231,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1607.1,
+            "ci95_high": 72.52,
+            "ci95_low": -35.41,
+            "losses": 7,
+            "mean_delta": 19.79,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.272,
+            "wins": 9
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 115290.0,
+        "mean_dps": 1532.58,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 3575.5,
+            "ci95_high": 27.94,
+            "ci95_low": -83.92,
+            "losses": 12,
+            "mean_delta": -30.77,
+            "p_value": 0.076812744140625,
+            "pct_delta": -1.968,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 5154.4,
+            "ci95_high": 60.87,
+            "ci95_low": -82.68,
+            "losses": 7,
+            "mean_delta": -8.86,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.575,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 7299.1,
+            "ci95_high": 120.41,
+            "ci95_low": 35.76,
+            "losses": 2,
+            "mean_delta": 80.8,
+            "p_value": 0.004180908203125,
+            "pct_delta": 5.566,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 5064.1,
+            "ci95_high": 99.28,
+            "ci95_low": -32.59,
+            "losses": 6,
+            "mean_delta": 35.21,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.352,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 517.7,
+            "ci95_high": 51.46,
+            "ci95_low": -105.43,
+            "losses": 8,
+            "mean_delta": -23.33,
+            "p_value": 1.0,
+            "pct_delta": -1.499,
+            "wins": 8
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 121240.2,
+        "mean_dps": 1575.13,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 9525.7,
+            "ci95_high": 68.58,
+            "ci95_low": -43.56,
+            "losses": 10,
+            "mean_delta": 11.78,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.754,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 11104.6,
+            "ci95_high": 91.93,
+            "ci95_low": -26.74,
+            "losses": 7,
+            "mean_delta": 33.69,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.186,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 13249.3,
+            "ci95_high": 163.58,
+            "ci95_low": 83.17,
+            "losses": 2,
+            "mean_delta": 123.35,
+            "p_value": 0.004180908203125,
+            "pct_delta": 8.497,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 11014.3,
+            "ci95_high": 141.52,
+            "ci95_low": 14.78,
+            "losses": 4,
+            "mean_delta": 77.76,
+            "p_value": 0.076812744140625,
+            "pct_delta": 5.193,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 6467.8,
+            "ci95_high": 68.06,
+            "ci95_low": -33.47,
+            "losses": 5,
+            "mean_delta": 19.23,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.236,
+            "wins": 11
+          }
+        }
+      }
+    },
+    "R1-C": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 105625.9,
+        "mean_dps": 1780.14,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2039.4,
+            "ci95_high": 43.2,
+            "ci95_low": -85.61,
+            "losses": 7,
+            "mean_delta": -18.48,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.027,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3625.7,
+            "ci95_high": 92.63,
+            "ci95_low": 0.01,
+            "losses": 5,
+            "mean_delta": 48.96,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.828,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1061.6,
+            "ci95_high": 72.57,
+            "ci95_low": -6.08,
+            "losses": 6,
+            "mean_delta": 35.33,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.025,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 4596.7,
+            "ci95_high": 40.2,
+            "ci95_low": -66.48,
+            "losses": 11,
+            "mean_delta": -14.97,
+            "p_value": 0.210113525390625,
+            "pct_delta": -0.834,
+            "wins": 5
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 103586.6,
+        "mean_dps": 1798.62,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2039.4,
+            "ci95_high": 85.79,
+            "ci95_low": -43.04,
+            "losses": 9,
+            "mean_delta": 18.48,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.038,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 1586.3,
+            "ci95_high": 125.29,
+            "ci95_low": 12.38,
+            "losses": 6,
+            "mean_delta": 67.44,
+            "p_value": 0.454498291015625,
+            "pct_delta": 3.895,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -977.8,
+            "ci95_high": 129.42,
+            "ci95_low": -12.92,
+            "losses": 5,
+            "mean_delta": 53.8,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.084,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2557.3,
+            "ci95_high": 83.56,
+            "ci95_low": -67.96,
+            "losses": 9,
+            "mean_delta": 3.51,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.196,
+            "wins": 7
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 102000.2,
+        "mean_dps": 1731.18,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -3625.7,
+            "ci95_high": -0.0,
+            "ci95_low": -92.61,
+            "losses": 11,
+            "mean_delta": -48.96,
+            "p_value": 0.210113525390625,
+            "pct_delta": -2.75,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -1586.3,
+            "ci95_high": -12.35,
+            "ci95_low": -125.24,
+            "losses": 10,
+            "mean_delta": -67.44,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.749,
+            "wins": 6
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -2564.1,
+            "ci95_high": 36.13,
+            "ci95_low": -57.67,
+            "losses": 10,
+            "mean_delta": -13.63,
+            "p_value": 0.454498291015625,
+            "pct_delta": -0.781,
+            "wins": 6
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 971.0,
+            "ci95_high": 2.24,
+            "ci95_low": -124.93,
+            "losses": 11,
+            "mean_delta": -63.92,
+            "p_value": 0.210113525390625,
+            "pct_delta": -3.561,
+            "wins": 5
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 100281.7,
+        "mean_dps": 1749.37,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -5344.2,
+            "ci95_high": 55.47,
+            "ci95_low": -112.24,
+            "losses": 9,
+            "mean_delta": -30.77,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.729,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -3304.8,
+            "ci95_high": 36.73,
+            "ci95_low": -141.04,
+            "losses": 10,
+            "mean_delta": -49.25,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.738,
+            "wins": 6
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": -1718.5,
+            "ci95_high": 98.51,
+            "ci95_low": -64.21,
+            "losses": 7,
+            "mean_delta": 18.19,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.051,
+            "wins": 9
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -4282.7,
+            "ci95_high": 82.79,
+            "ci95_low": -75.1,
+            "losses": 6,
+            "mean_delta": 4.56,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.261,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -747.6,
+            "ci95_high": 54.07,
+            "ci95_low": -139.42,
+            "losses": 9,
+            "mean_delta": -45.74,
+            "p_value": 0.803619384765625,
+            "pct_delta": -2.548,
+            "wins": 7
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 104564.4,
+        "mean_dps": 1744.81,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1061.6,
+            "ci95_high": 6.23,
+            "ci95_low": -72.54,
+            "losses": 10,
+            "mean_delta": -35.33,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.984,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 977.8,
+            "ci95_high": 12.95,
+            "ci95_low": -129.24,
+            "losses": 11,
+            "mean_delta": -53.8,
+            "p_value": 0.210113525390625,
+            "pct_delta": -2.991,
+            "wins": 5
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2564.1,
+            "ci95_high": 57.7,
+            "ci95_low": -36.1,
+            "losses": 6,
+            "mean_delta": 13.63,
+            "p_value": 0.454498291015625,
+            "pct_delta": 0.787,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3535.1,
+            "ci95_high": 16.46,
+            "ci95_low": -112.55,
+            "losses": 11,
+            "mean_delta": -50.29,
+            "p_value": 0.210113525390625,
+            "pct_delta": -2.802,
+            "wins": 5
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 101029.3,
+        "mean_dps": 1795.11,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -4596.7,
+            "ci95_high": 66.65,
+            "ci95_low": -40.09,
+            "losses": 5,
+            "mean_delta": 14.97,
+            "p_value": 0.210113525390625,
+            "pct_delta": 0.841,
+            "wins": 11
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -2557.3,
+            "ci95_high": 67.97,
+            "ci95_low": -83.38,
+            "losses": 7,
+            "mean_delta": -3.51,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.195,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": -971.0,
+            "ci95_high": 125.01,
+            "ci95_low": -1.78,
+            "losses": 5,
+            "mean_delta": 63.92,
+            "p_value": 0.210113525390625,
+            "pct_delta": 3.692,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -3535.1,
+            "ci95_high": 112.82,
+            "ci95_low": -16.42,
+            "losses": 5,
+            "mean_delta": 50.29,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.882,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 104033.3,
+        "mean_dps": 1816.81,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1592.6,
+            "ci95_high": 72.3,
+            "ci95_low": -2.36,
+            "losses": 4,
+            "mean_delta": 36.67,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.06,
+            "wins": 12
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 446.8,
+            "ci95_high": 83.25,
+            "ci95_low": -51.76,
+            "losses": 8,
+            "mean_delta": 18.19,
+            "p_value": 1.0,
+            "pct_delta": 1.012,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2033.1,
+            "ci95_high": 126.84,
+            "ci95_low": 43.96,
+            "losses": 2,
+            "mean_delta": 85.63,
+            "p_value": 0.004180908203125,
+            "pct_delta": 4.946,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -531.0,
+            "ci95_high": 111.6,
+            "ci95_low": 33.54,
+            "losses": 3,
+            "mean_delta": 72.0,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.126,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3004.1,
+            "ci95_high": 92.09,
+            "ci95_low": -46.44,
+            "losses": 6,
+            "mean_delta": 21.71,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.209,
+            "wins": 10
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 103255.2,
+        "mean_dps": 1818.54,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2370.8,
+            "ci95_high": 86.88,
+            "ci95_low": -8.95,
+            "losses": 6,
+            "mean_delta": 38.4,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.157,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -331.4,
+            "ci95_high": 115.25,
+            "ci95_low": -68.6,
+            "losses": 7,
+            "mean_delta": 19.92,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.108,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 1254.9,
+            "ci95_high": 163.3,
+            "ci95_low": 10.07,
+            "losses": 4,
+            "mean_delta": 87.36,
+            "p_value": 0.076812744140625,
+            "pct_delta": 5.046,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1309.2,
+            "ci95_high": 145.84,
+            "ci95_low": 5.86,
+            "losses": 6,
+            "mean_delta": 73.73,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.225,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2225.9,
+            "ci95_high": 99.11,
+            "ci95_low": -51.67,
+            "losses": 6,
+            "mean_delta": 23.44,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.306,
+            "wins": 10
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 104033.3,
+        "mean_dps": 1816.81,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1592.6,
+            "ci95_high": 72.3,
+            "ci95_low": -2.36,
+            "losses": 4,
+            "mean_delta": 36.67,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.06,
+            "wins": 12
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 446.8,
+            "ci95_high": 83.25,
+            "ci95_low": -51.76,
+            "losses": 8,
+            "mean_delta": 18.19,
+            "p_value": 1.0,
+            "pct_delta": 1.012,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2033.1,
+            "ci95_high": 126.84,
+            "ci95_low": 43.96,
+            "losses": 2,
+            "mean_delta": 85.63,
+            "p_value": 0.004180908203125,
+            "pct_delta": 4.946,
+            "wins": 14
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -531.0,
+            "ci95_high": 111.6,
+            "ci95_low": 33.54,
+            "losses": 3,
+            "mean_delta": 72.0,
+            "p_value": 0.021270751953125,
+            "pct_delta": 4.126,
+            "wins": 13
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3004.1,
+            "ci95_high": 92.09,
+            "ci95_low": -46.44,
+            "losses": 6,
+            "mean_delta": 21.71,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.209,
+            "wins": 10
+          }
+        }
+      }
+    },
+    "S4": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3534.47,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 363.63,
+            "ci95_low": 77.8,
+            "losses": 3,
+            "mean_delta": 215.18,
+            "p_value": 0.021270751953125,
+            "pct_delta": 6.483,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 335.31,
+            "ci95_low": 13.51,
+            "losses": 6,
+            "mean_delta": 166.23,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.935,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 258.04,
+            "ci95_low": -292.21,
+            "losses": 8,
+            "mean_delta": -23.65,
+            "p_value": 1.0,
+            "pct_delta": -0.665,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 348.22,
+            "ci95_low": -266.98,
+            "losses": 7,
+            "mean_delta": 30.29,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.864,
+            "wins": 9
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3319.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": -77.67,
+            "ci95_low": -363.53,
+            "losses": 13,
+            "mean_delta": -215.18,
+            "p_value": 0.021270751953125,
+            "pct_delta": -6.088,
+            "wins": 3
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 153.36,
+            "ci95_low": -236.1,
+            "losses": 10,
+            "mean_delta": -48.96,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.453,
+            "wins": 6
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 6.32,
+            "ci95_low": -495.74,
+            "losses": 13,
+            "mean_delta": -238.83,
+            "p_value": 0.021270751953125,
+            "pct_delta": -6.712,
+            "wins": 3
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 36.34,
+            "ci95_low": -405.53,
+            "losses": 10,
+            "mean_delta": -184.9,
+            "p_value": 0.454498291015625,
+            "pct_delta": -5.277,
+            "wins": 6
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3368.24,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": -13.13,
+            "ci95_low": -335.13,
+            "losses": 10,
+            "mean_delta": -166.23,
+            "p_value": 0.454498291015625,
+            "pct_delta": -4.703,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 236.2,
+            "ci95_low": -153.13,
+            "losses": 6,
+            "mean_delta": 48.96,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.475,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 51.22,
+            "ci95_low": -448.11,
+            "losses": 10,
+            "mean_delta": -189.88,
+            "p_value": 0.454498291015625,
+            "pct_delta": -5.336,
+            "wins": 6
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 171.22,
+            "ci95_low": -439.31,
+            "losses": 10,
+            "mean_delta": -135.94,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.879,
+            "wins": 6
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3441.98,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 261.3,
+            "ci95_low": -461.12,
+            "losses": 8,
+            "mean_delta": -92.49,
+            "p_value": 1.0,
+            "pct_delta": -2.617,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 464.01,
+            "ci95_low": -217.11,
+            "losses": 7,
+            "mean_delta": 122.69,
+            "p_value": 0.803619384765625,
+            "pct_delta": 3.696,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 360.06,
+            "ci95_low": -233.08,
+            "losses": 7,
+            "mean_delta": 73.74,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.189,
+            "wins": 9
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 158.38,
+            "ci95_low": -408.02,
+            "losses": 9,
+            "mean_delta": -116.14,
+            "p_value": 0.803619384765625,
+            "pct_delta": -3.264,
+            "wins": 7
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 227.5,
+            "ci95_low": -351.76,
+            "losses": 10,
+            "mean_delta": -62.21,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.775,
+            "wins": 6
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3558.12,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 292.38,
+            "ci95_low": -257.58,
+            "losses": 8,
+            "mean_delta": 23.65,
+            "p_value": 1.0,
+            "pct_delta": 0.669,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 495.87,
+            "ci95_low": -5.32,
+            "losses": 3,
+            "mean_delta": 238.83,
+            "p_value": 0.021270751953125,
+            "pct_delta": 7.195,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 448.32,
+            "ci95_low": -51.2,
+            "losses": 6,
+            "mean_delta": 189.88,
+            "p_value": 0.454498291015625,
+            "pct_delta": 5.637,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 354.85,
+            "ci95_low": -254.47,
+            "losses": 7,
+            "mean_delta": 53.93,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.539,
+            "wins": 9
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3504.18,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 266.99,
+            "ci95_low": -347.46,
+            "losses": 9,
+            "mean_delta": -30.29,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.857,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 405.56,
+            "ci95_low": -36.25,
+            "losses": 6,
+            "mean_delta": 184.9,
+            "p_value": 0.454498291015625,
+            "pct_delta": 5.57,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 439.37,
+            "ci95_low": -169.77,
+            "losses": 6,
+            "mean_delta": 135.94,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.036,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 254.51,
+            "ci95_low": -354.8,
+            "losses": 9,
+            "mean_delta": -53.93,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.516,
+            "wins": 7
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3595.42,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 177.13,
+            "ci95_low": -59.64,
+            "losses": 5,
+            "mean_delta": 60.95,
+            "p_value": 0.3017578125,
+            "pct_delta": 1.725,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 449.66,
+            "ci95_low": 113.21,
+            "losses": 3,
+            "mean_delta": 276.14,
+            "p_value": 0.021270751953125,
+            "pct_delta": 8.319,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 384.12,
+            "ci95_low": 83.19,
+            "losses": 4,
+            "mean_delta": 227.18,
+            "p_value": 0.076812744140625,
+            "pct_delta": 6.745,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 301.79,
+            "ci95_low": -242.2,
+            "losses": 5,
+            "mean_delta": 37.31,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.049,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 352.04,
+            "ci95_low": -158.07,
+            "losses": 7,
+            "mean_delta": 91.24,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.604,
+            "wins": 9
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3549.58,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 180.25,
+            "ci95_low": -158.68,
+            "losses": 8,
+            "mean_delta": 15.11,
+            "p_value": 1.0,
+            "pct_delta": 0.428,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 444.66,
+            "ci95_low": 13.29,
+            "losses": 6,
+            "mean_delta": 230.3,
+            "p_value": 0.454498291015625,
+            "pct_delta": 6.938,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 338.64,
+            "ci95_low": 29.46,
+            "losses": 5,
+            "mean_delta": 181.34,
+            "p_value": 0.210113525390625,
+            "pct_delta": 5.384,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 251.21,
+            "ci95_low": -279.83,
+            "losses": 8,
+            "mean_delta": -8.54,
+            "p_value": 1.0,
+            "pct_delta": -0.24,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 343.98,
+            "ci95_low": -248.74,
+            "losses": 8,
+            "mean_delta": 45.4,
+            "p_value": 1.0,
+            "pct_delta": 1.296,
+            "wins": 8
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 0.0,
+        "mean_dps": 3595.42,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 177.13,
+            "ci95_low": -59.64,
+            "losses": 5,
+            "mean_delta": 60.95,
+            "p_value": 0.3017578125,
+            "pct_delta": 1.725,
+            "wins": 10
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 449.66,
+            "ci95_low": 113.21,
+            "losses": 3,
+            "mean_delta": 276.14,
+            "p_value": 0.021270751953125,
+            "pct_delta": 8.319,
+            "wins": 13
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 384.12,
+            "ci95_low": 83.19,
+            "losses": 4,
+            "mean_delta": 227.18,
+            "p_value": 0.076812744140625,
+            "pct_delta": 6.745,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 301.79,
+            "ci95_low": -242.2,
+            "losses": 5,
+            "mean_delta": 37.31,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.049,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 352.04,
+            "ci95_low": -158.07,
+            "losses": 7,
+            "mean_delta": 91.24,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.604,
+            "wins": 9
+          }
+        }
+      }
+    },
+    "S5": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 87940.0,
+        "mean_dps": 1351.01,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -981.8,
+            "ci95_high": 65.27,
+            "ci95_low": -98.67,
+            "losses": 8,
+            "mean_delta": -16.2,
+            "p_value": 1.0,
+            "pct_delta": -1.185,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3259.4,
+            "ci95_high": 116.81,
+            "ci95_low": -20.08,
+            "losses": 6,
+            "mean_delta": 50.99,
+            "p_value": 0.454498291015625,
+            "pct_delta": 3.923,
+            "wins": 10
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 3718.3,
+            "ci95_high": 119.54,
+            "ci95_low": -9.57,
+            "losses": 5,
+            "mean_delta": 57.82,
+            "p_value": 0.210113525390625,
+            "pct_delta": 4.471,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1239.6,
+            "ci95_high": 91.62,
+            "ci95_low": -54.17,
+            "losses": 7,
+            "mean_delta": 19.6,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.472,
+            "wins": 9
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 88921.8,
+        "mean_dps": 1367.21,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 981.8,
+            "ci95_high": 98.92,
+            "ci95_low": -65.04,
+            "losses": 8,
+            "mean_delta": 16.2,
+            "p_value": 1.0,
+            "pct_delta": 1.199,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4241.2,
+            "ci95_high": 109.99,
+            "ci95_low": 19.77,
+            "losses": 3,
+            "mean_delta": 67.19,
+            "p_value": 0.021270751953125,
+            "pct_delta": 5.169,
+            "wins": 13
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 4700.1,
+            "ci95_high": 127.48,
+            "ci95_low": 18.62,
+            "losses": 4,
+            "mean_delta": 74.02,
+            "p_value": 0.076812744140625,
+            "pct_delta": 5.724,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2221.4,
+            "ci95_high": 105.57,
+            "ci95_low": -35.36,
+            "losses": 5,
+            "mean_delta": 35.8,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.689,
+            "wins": 11
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 84680.6,
+        "mean_dps": 1300.02,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -3259.4,
+            "ci95_high": 20.16,
+            "ci95_low": -116.61,
+            "losses": 10,
+            "mean_delta": -50.99,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.774,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -4241.2,
+            "ci95_high": -19.72,
+            "ci95_low": -109.89,
+            "losses": 13,
+            "mean_delta": -67.19,
+            "p_value": 0.021270751953125,
+            "pct_delta": -4.915,
+            "wins": 3
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 458.9,
+            "ci95_high": 32.22,
+            "ci95_low": -18.8,
+            "losses": 5,
+            "mean_delta": 6.83,
+            "p_value": 0.3017578125,
+            "pct_delta": 0.528,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2019.8,
+            "ci95_high": 35.41,
+            "ci95_low": -98.17,
+            "losses": 9,
+            "mean_delta": -31.4,
+            "p_value": 0.803619384765625,
+            "pct_delta": -2.358,
+            "wins": 7
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 85813.1,
+        "mean_dps": 1319.2,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2126.9,
+            "ci95_high": 41.65,
+            "ci95_low": -105.44,
+            "losses": 10,
+            "mean_delta": -31.82,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.355,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -3108.7,
+            "ci95_high": -6.12,
+            "ci95_low": -91.15,
+            "losses": 13,
+            "mean_delta": -48.01,
+            "p_value": 0.021270751953125,
+            "pct_delta": -3.512,
+            "wins": 3
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 1132.5,
+            "ci95_high": 66.36,
+            "ci95_low": -28.94,
+            "losses": 8,
+            "mean_delta": 19.18,
+            "p_value": 1.0,
+            "pct_delta": 1.475,
+            "wins": 8
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 1591.4,
+            "ci95_high": 71.77,
+            "ci95_low": -24.87,
+            "losses": 5,
+            "mean_delta": 26.01,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.011,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -887.3,
+            "ci95_high": 39.68,
+            "ci95_low": -63.07,
+            "losses": 9,
+            "mean_delta": -12.22,
+            "p_value": 0.803619384765625,
+            "pct_delta": -0.918,
+            "wins": 7
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 84221.7,
+        "mean_dps": 1293.19,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -3718.3,
+            "ci95_high": 9.9,
+            "ci95_low": -119.28,
+            "losses": 11,
+            "mean_delta": -57.82,
+            "p_value": 0.210113525390625,
+            "pct_delta": -4.28,
+            "wins": 5
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -4700.1,
+            "ci95_high": -18.62,
+            "ci95_low": -127.43,
+            "losses": 12,
+            "mean_delta": -74.02,
+            "p_value": 0.076812744140625,
+            "pct_delta": -5.414,
+            "wins": 4
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": -458.9,
+            "ci95_high": 18.82,
+            "ci95_low": -32.14,
+            "losses": 10,
+            "mean_delta": -6.83,
+            "p_value": 0.3017578125,
+            "pct_delta": -0.525,
+            "wins": 5
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2478.7,
+            "ci95_high": 24.59,
+            "ci95_low": -98.67,
+            "losses": 10,
+            "mean_delta": -38.22,
+            "p_value": 0.454498291015625,
+            "pct_delta": -2.871,
+            "wins": 6
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 86700.4,
+        "mean_dps": 1331.41,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1239.6,
+            "ci95_high": 54.23,
+            "ci95_low": -91.58,
+            "losses": 9,
+            "mean_delta": -19.6,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.451,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -2221.4,
+            "ci95_high": 35.43,
+            "ci95_low": -105.38,
+            "losses": 11,
+            "mean_delta": -35.8,
+            "p_value": 0.210113525390625,
+            "pct_delta": -2.618,
+            "wins": 5
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2019.8,
+            "ci95_high": 98.64,
+            "ci95_low": -35.39,
+            "losses": 7,
+            "mean_delta": 31.4,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.415,
+            "wins": 9
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 2478.7,
+            "ci95_high": 98.77,
+            "ci95_low": -24.55,
+            "losses": 6,
+            "mean_delta": 38.22,
+            "p_value": 0.454498291015625,
+            "pct_delta": 2.956,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 88932.3,
+        "mean_dps": 1368.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 992.3,
+            "ci95_high": 92.16,
+            "ci95_low": -56.65,
+            "losses": 8,
+            "mean_delta": 17.27,
+            "p_value": 1.0,
+            "pct_delta": 1.278,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 10.5,
+            "ci95_high": 76.91,
+            "ci95_low": -79.34,
+            "losses": 7,
+            "mean_delta": 1.07,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.078,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4251.7,
+            "ci95_high": 145.39,
+            "ci95_low": -12.03,
+            "losses": 7,
+            "mean_delta": 68.26,
+            "p_value": 0.803619384765625,
+            "pct_delta": 5.251,
+            "wins": 9
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 4710.6,
+            "ci95_high": 137.41,
+            "ci95_low": 4.54,
+            "losses": 5,
+            "mean_delta": 75.09,
+            "p_value": 0.210113525390625,
+            "pct_delta": 5.807,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2231.9,
+            "ci95_high": 108.32,
+            "ci95_low": -42.84,
+            "losses": 4,
+            "mean_delta": 36.87,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.769,
+            "wins": 12
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 90080.1,
+        "mean_dps": 1387.18,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 2140.1,
+            "ci95_high": 114.45,
+            "ci95_low": -40.63,
+            "losses": 7,
+            "mean_delta": 36.16,
+            "p_value": 0.803619384765625,
+            "pct_delta": 2.677,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1158.3,
+            "ci95_high": 90.27,
+            "ci95_low": -46.41,
+            "losses": 8,
+            "mean_delta": 19.97,
+            "p_value": 1.0,
+            "pct_delta": 1.46,
+            "wins": 8
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5399.5,
+            "ci95_high": 153.83,
+            "ci95_low": 19.25,
+            "losses": 4,
+            "mean_delta": 87.16,
+            "p_value": 0.076812744140625,
+            "pct_delta": 6.704,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 5858.4,
+            "ci95_high": 151.37,
+            "ci95_low": 30.66,
+            "losses": 4,
+            "mean_delta": 93.99,
+            "p_value": 0.076812744140625,
+            "pct_delta": 7.268,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3379.7,
+            "ci95_high": 129.76,
+            "ci95_low": -28.69,
+            "losses": 4,
+            "mean_delta": 55.76,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.188,
+            "wins": 12
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 88932.3,
+        "mean_dps": 1368.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 992.3,
+            "ci95_high": 92.16,
+            "ci95_low": -56.65,
+            "losses": 8,
+            "mean_delta": 17.27,
+            "p_value": 1.0,
+            "pct_delta": 1.278,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 10.5,
+            "ci95_high": 76.91,
+            "ci95_low": -79.34,
+            "losses": 7,
+            "mean_delta": 1.07,
+            "p_value": 0.803619384765625,
+            "pct_delta": 0.078,
+            "wins": 9
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4251.7,
+            "ci95_high": 145.39,
+            "ci95_low": -12.03,
+            "losses": 7,
+            "mean_delta": 68.26,
+            "p_value": 0.803619384765625,
+            "pct_delta": 5.251,
+            "wins": 9
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 4710.6,
+            "ci95_high": 137.41,
+            "ci95_low": 4.54,
+            "losses": 5,
+            "mean_delta": 75.09,
+            "p_value": 0.210113525390625,
+            "pct_delta": 5.807,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2231.9,
+            "ci95_high": 108.32,
+            "ci95_low": -42.84,
+            "losses": 4,
+            "mean_delta": 36.87,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.769,
+            "wins": 12
+          }
+        }
+      }
+    },
+    "S6": {
+      "Conf1_frozen_cat": {
+        "mean_boss_damage": 109465.4,
+        "mean_dps": 1953.94,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2658.9,
+            "ci95_high": 100.31,
+            "ci95_low": -54.68,
+            "losses": 6,
+            "mean_delta": 24.15,
+            "p_value": 0.454498291015625,
+            "pct_delta": 1.252,
+            "wins": 10
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5790.1,
+            "ci95_high": 114.0,
+            "ci95_low": -3.65,
+            "losses": 4,
+            "mean_delta": 56.28,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.966,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 189.4,
+            "ci95_high": 153.39,
+            "ci95_low": 13.46,
+            "losses": 4,
+            "mean_delta": 82.64,
+            "p_value": 0.076812744140625,
+            "pct_delta": 4.416,
+            "wins": 12
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3453.9,
+            "ci95_high": 200.97,
+            "ci95_low": -20.53,
+            "losses": 7,
+            "mean_delta": 89.72,
+            "p_value": 0.803619384765625,
+            "pct_delta": 4.813,
+            "wins": 9
+          }
+        }
+      },
+      "L1_native_cat": {
+        "mean_boss_damage": 106806.5,
+        "mean_dps": 1929.79,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2658.9,
+            "ci95_high": 54.82,
+            "ci95_low": -100.16,
+            "losses": 10,
+            "mean_delta": -24.15,
+            "p_value": 0.454498291015625,
+            "pct_delta": -1.236,
+            "wins": 6
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3131.2,
+            "ci95_high": 75.49,
+            "ci95_low": -13.36,
+            "losses": 4,
+            "mean_delta": 32.12,
+            "p_value": 0.076812744140625,
+            "pct_delta": 1.693,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -2469.5,
+            "ci95_high": 133.53,
+            "ci95_low": -11.01,
+            "losses": 7,
+            "mean_delta": 58.48,
+            "p_value": 0.803619384765625,
+            "pct_delta": 3.125,
+            "wins": 9
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 795.0,
+            "ci95_high": 191.8,
+            "ci95_low": -55.48,
+            "losses": 6,
+            "mean_delta": 65.57,
+            "p_value": 0.454498291015625,
+            "pct_delta": 3.517,
+            "wins": 10
+          }
+        }
+      },
+      "L2_native_contra": {
+        "mean_boss_damage": 103675.3,
+        "mean_dps": 1897.67,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -5790.1,
+            "ci95_high": 3.75,
+            "ci95_low": -113.95,
+            "losses": 12,
+            "mean_delta": -56.28,
+            "p_value": 0.076812744140625,
+            "pct_delta": -2.88,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -3131.2,
+            "ci95_high": 13.37,
+            "ci95_low": -75.47,
+            "losses": 12,
+            "mean_delta": -32.12,
+            "p_value": 0.076812744140625,
+            "pct_delta": -1.665,
+            "wins": 4
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -5600.6,
+            "ci95_high": 91.67,
+            "ci95_low": -44.09,
+            "losses": 8,
+            "mean_delta": 26.36,
+            "p_value": 1.0,
+            "pct_delta": 1.408,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": -2336.2,
+            "ci95_high": 155.88,
+            "ci95_low": -80.87,
+            "losses": 7,
+            "mean_delta": 33.44,
+            "p_value": 0.803619384765625,
+            "pct_delta": 1.794,
+            "wins": 9
+          }
+        }
+      },
+      "L3_me_cat": {
+        "mean_boss_damage": 107594.6,
+        "mean_dps": 1833.15,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1870.8,
+            "ci95_high": -46.13,
+            "ci95_low": -206.8,
+            "losses": 13,
+            "mean_delta": -120.8,
+            "p_value": 0.021270751953125,
+            "pct_delta": -6.182,
+            "wins": 3
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 788.1,
+            "ci95_high": -22.11,
+            "ci95_low": -167.97,
+            "losses": 12,
+            "mean_delta": -96.64,
+            "p_value": 0.076812744140625,
+            "pct_delta": -5.008,
+            "wins": 4
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3919.2,
+            "ci95_high": 5.46,
+            "ci95_low": -132.36,
+            "losses": 12,
+            "mean_delta": -64.52,
+            "p_value": 0.076812744140625,
+            "pct_delta": -3.4,
+            "wins": 4
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1681.4,
+            "ci95_high": 27.34,
+            "ci95_low": -107.14,
+            "losses": 9,
+            "mean_delta": -38.16,
+            "p_value": 0.803619384765625,
+            "pct_delta": -2.039,
+            "wins": 7
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1583.0,
+            "ci95_high": 94.84,
+            "ci95_low": -149.99,
+            "losses": 9,
+            "mean_delta": -31.07,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.667,
+            "wins": 7
+          }
+        }
+      },
+      "L4_me_contra": {
+        "mean_boss_damage": 109276.0,
+        "mean_dps": 1871.31,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -189.4,
+            "ci95_high": -13.45,
+            "ci95_low": -152.89,
+            "losses": 12,
+            "mean_delta": -82.64,
+            "p_value": 0.076812744140625,
+            "pct_delta": -4.229,
+            "wins": 4
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 2469.5,
+            "ci95_high": 11.19,
+            "ci95_low": -133.38,
+            "losses": 9,
+            "mean_delta": -58.48,
+            "p_value": 0.803619384765625,
+            "pct_delta": -3.03,
+            "wins": 7
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 5600.6,
+            "ci95_high": 44.13,
+            "ci95_low": -91.64,
+            "losses": 8,
+            "mean_delta": -26.36,
+            "p_value": 1.0,
+            "pct_delta": -1.389,
+            "wins": 8
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 3264.4,
+            "ci95_high": 133.92,
+            "ci95_low": -113.58,
+            "losses": 8,
+            "mean_delta": 7.09,
+            "p_value": 1.0,
+            "pct_delta": 0.38,
+            "wins": 8
+          }
+        }
+      },
+      "L8_m1_probe_contra": {
+        "mean_boss_damage": 106011.5,
+        "mean_dps": 1864.22,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -3453.9,
+            "ci95_high": 21.16,
+            "ci95_low": -200.73,
+            "losses": 9,
+            "mean_delta": -89.72,
+            "p_value": 0.803619384765625,
+            "pct_delta": -4.592,
+            "wins": 7
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": -795.0,
+            "ci95_high": 55.94,
+            "ci95_low": -191.17,
+            "losses": 10,
+            "mean_delta": -65.57,
+            "p_value": 0.454498291015625,
+            "pct_delta": -3.398,
+            "wins": 6
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 2336.2,
+            "ci95_high": 81.26,
+            "ci95_low": -155.39,
+            "losses": 9,
+            "mean_delta": -33.44,
+            "p_value": 0.803619384765625,
+            "pct_delta": -1.762,
+            "wins": 7
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -3264.4,
+            "ci95_high": 113.58,
+            "ci95_low": -133.42,
+            "losses": 8,
+            "mean_delta": -7.09,
+            "p_value": 1.0,
+            "pct_delta": -0.379,
+            "wins": 8
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 0.0,
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "losses": 0,
+            "mean_delta": 0.0,
+            "p_value": 1.0,
+            "pct_delta": 0.0,
+            "wins": 0
+          }
+        }
+      },
+      "P3_causal_universal_noO4": {
+        "mean_boss_damage": 107421.9,
+        "mean_dps": 1946.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2043.5,
+            "ci95_high": 47.14,
+            "ci95_low": -67.07,
+            "losses": 6,
+            "mean_delta": -7.66,
+            "p_value": 0.60723876953125,
+            "pct_delta": -0.392,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 615.4,
+            "ci95_high": 91.86,
+            "ci95_low": -70.86,
+            "losses": 4,
+            "mean_delta": 16.49,
+            "p_value": 0.076812744140625,
+            "pct_delta": 0.855,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3746.6,
+            "ci95_high": 116.77,
+            "ci95_low": -22.34,
+            "losses": 5,
+            "mean_delta": 48.62,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.562,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1854.1,
+            "ci95_high": 152.47,
+            "ci95_low": 2.01,
+            "losses": 6,
+            "mean_delta": 74.98,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.007,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1410.4,
+            "ci95_high": 202.89,
+            "ci95_low": -44.36,
+            "losses": 6,
+            "mean_delta": 82.06,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.402,
+            "wins": 10
+          }
+        }
+      },
+      "P3_client_obs_jitter_noO4": {
+        "mean_boss_damage": 108076.2,
+        "mean_dps": 1952.68,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -1389.2,
+            "ci95_high": 70.89,
+            "ci95_low": -68.5,
+            "losses": 8,
+            "mean_delta": -1.27,
+            "p_value": 1.0,
+            "pct_delta": -0.065,
+            "wins": 8
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 1269.7,
+            "ci95_high": 103.81,
+            "ci95_low": -67.87,
+            "losses": 5,
+            "mean_delta": 22.89,
+            "p_value": 0.210113525390625,
+            "pct_delta": 1.186,
+            "wins": 11
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 4400.9,
+            "ci95_high": 129.95,
+            "ci95_low": -19.39,
+            "losses": 4,
+            "mean_delta": 55.01,
+            "p_value": 0.076812744140625,
+            "pct_delta": 2.899,
+            "wins": 12
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1199.8,
+            "ci95_high": 162.41,
+            "ci95_low": 7.45,
+            "losses": 5,
+            "mean_delta": 81.37,
+            "p_value": 0.210113525390625,
+            "pct_delta": 4.348,
+            "wins": 11
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 2064.7,
+            "ci95_high": 215.81,
+            "ci95_low": -38.52,
+            "losses": 5,
+            "mean_delta": 88.45,
+            "p_value": 0.210113525390625,
+            "pct_delta": 4.745,
+            "wins": 11
+          }
+        }
+      },
+      "P3_declared_route_noO4": {
+        "mean_boss_damage": 107421.9,
+        "mean_dps": 1946.28,
+        "paired": {
+          "Conf1_frozen_cat": {
+            "boss_dmg_delta": -2043.5,
+            "ci95_high": 47.14,
+            "ci95_low": -67.07,
+            "losses": 6,
+            "mean_delta": -7.66,
+            "p_value": 0.60723876953125,
+            "pct_delta": -0.392,
+            "wins": 9
+          },
+          "L1_native_cat": {
+            "boss_dmg_delta": 615.4,
+            "ci95_high": 91.86,
+            "ci95_low": -70.86,
+            "losses": 4,
+            "mean_delta": 16.49,
+            "p_value": 0.076812744140625,
+            "pct_delta": 0.855,
+            "wins": 12
+          },
+          "L2_native_contra": {
+            "boss_dmg_delta": 3746.6,
+            "ci95_high": 116.77,
+            "ci95_low": -22.34,
+            "losses": 5,
+            "mean_delta": 48.62,
+            "p_value": 0.210113525390625,
+            "pct_delta": 2.562,
+            "wins": 11
+          },
+          "L4_me_contra": {
+            "boss_dmg_delta": -1854.1,
+            "ci95_high": 152.47,
+            "ci95_low": 2.01,
+            "losses": 6,
+            "mean_delta": 74.98,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.007,
+            "wins": 10
+          },
+          "L8_m1_probe_contra": {
+            "boss_dmg_delta": 1410.4,
+            "ci95_high": 202.89,
+            "ci95_low": -44.36,
+            "losses": 6,
+            "mean_delta": 82.06,
+            "p_value": 0.454498291015625,
+            "pct_delta": 4.402,
+            "wins": 10
+          }
+        }
+      }
+    }
+  },
+  "seed_count": 16,
+  "seeds": [
+    3046120201,
+    3046120202,
+    3046120203,
+    3046120204,
+    3046120205,
+    3046120206,
+    3046120207,
+    3046120208,
+    3046120209,
+    3046120210,
+    3046120211,
+    3046120212,
+    3046120213,
+    3046120214,
+    3046120215,
+    3046120216
+  ],
+  "technical_invalids": 0
+}

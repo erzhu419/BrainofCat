@@ -163,6 +163,9 @@ def compile_policy(document: dict[str, Any], *, source_name: str = "policy.json"
     activate = document.get("activate", False)
     if not isinstance(activate, bool):
         raise PolicyCompileError("activate must be boolean")
+    fresh_fury = document.get("require_fresh_fury_observations", False)
+    if not isinstance(fresh_fury, bool):
+        raise PolicyCompileError("require_fresh_fury_observations must be boolean")
 
     guards = _conditions(document.get("guards", []), "guards")
     raw_prelude = document.get("prelude", {})
@@ -222,6 +225,12 @@ def compile_policy(document: dict[str, Any], *, source_name: str = "policy.json"
         "        return proposal",
         "    end",
     ]
+    if fresh_fury:
+        lines.extend([
+            "    if not brain.FuryObservationsReady(state) then",
+            '        return nil, "invalid_fury_observation"',
+            "    end",
+        ])
     if guards:
         lines.extend(
             [

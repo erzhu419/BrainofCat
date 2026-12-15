@@ -57,6 +57,7 @@ class ShadowPairExportAddonContractTests(unittest.TestCase):
         record = source.split("function exporter.Record", 1)[1].split(
             "local loginFrame", 1
         )[0]
+        self.assertLess(record.index('entry.state.track ~= "track_b"'), record.index("AppendEnvelope("))
         self.assertLess(
             record.index("sample.exportSessionId = exporter.SessionID"),
             record.index('AppendEnvelope(\n        "shadow_pair"'),

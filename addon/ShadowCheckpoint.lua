@@ -175,7 +175,8 @@ local function CaptureFields(state, target)
         and Field("EXACT", "GetShapeshiftForm()", stance)
         or Field("MISSING", "GetShapeshiftForm()")
 
-    local gcd = state and Milliseconds(state.gcd)
+    local gcd = state and state.gcdKnown == true
+        and BrainOfCat.PolicyBrain.IsFreshObservation(state, "gcd") and Milliseconds(state.gcd) or nil
     if not gcd and type(Cat2) == "table"
         and type(Cat2.GetLeftGCD) == "function" then
         local ok, value = pcall(Cat2.GetLeftGCD)

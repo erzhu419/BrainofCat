@@ -136,6 +136,7 @@ class Cat2ZeroConfigurationBridgeTests(unittest.TestCase):
         self.assertIn('tonumber(entry.schemaVersion) ~= 2', record)
         self.assertIn('type(candidate) ~= "table"', record)
         self.assertIn('candidate.requestedPolicyId ~= bridge.ShadowPolicyId', record)
+        self.assertIn('entry.state.track ~= "track_b"', record)
         self.assertIn('candidate.policyId ~= bridge.ShadowPolicyId', record)
         self.assertIn('candidate.proposalAvailable ~= true', record)
         self.assertIn('candidate.executed ~= false', record)
@@ -145,7 +146,7 @@ class Cat2ZeroConfigurationBridgeTests(unittest.TestCase):
         self.assertIn('tonumber(sample.contractVersion) ~= 4', record)
         self.assertIn('actual.attribution ~= "expert_sink_causal_v4"', record)
         self.assertIn("table.getn(actual.sinkActions or {}) == 0", record)
-        self.assertIn("not bridge.OutcomeSequenceIsCausal(outcome)", record)
+        self.assertIn("not bridge.OutcomeSequenceIsCausal(outcome, decisionId)", record)
         self.assertIn("outcome.telemetry.available ~= true", record)
         self.assertIn('decisionId == smoke.lastDecisionId', record)
         self.assertIn('smoke.lastDecisionId = decisionId', record)
@@ -276,6 +277,7 @@ class Cat2ZeroConfigurationBridgeTests(unittest.TestCase):
             "outcome.materializedActionCount",
             "outcome.unsupportedSinkCount",
             "type(action.decisionId)",
+            "action.decisionId ~= decisionId",
             "tonumber(action.sinkSeq)",
             "type(action.generation)",
             "tonumber(action.issuedOrdinal)",

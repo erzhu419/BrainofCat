@@ -1,11 +1,36 @@
 -- Internal Cat2 action cards used by compiled O2O warrior proposals.
 -- They are registered through Cat2's public API; Cat2 source remains unchanged.
 
+local brain = BrainOfCat.PolicyBrain
+
+-- Use Cat2's clear/restore sequence only for a currently bound HS or Cleave.
+-- ProbeQueuedSwing rechecks cached identities and recognizes every rank.
+function brain.CancelQueuedSwing(expectedKind, expectedGUID)
+    local before, known = brain.ProbeQueuedSwing()
+    if not known or (before ~= "HEROIC_STRIKE" and before ~= "CLEAVE")
+        or (expectedKind and before ~= expectedKind)
+        or type(UnitExists) ~= "function" or type(ClearTarget) ~= "function"
+        or type(TargetUnit) ~= "function" then
+        return false, before
+    end
+    local exists, guid = UnitExists("target")
+    if not exists or exists == 0 or not guid or guid == "" or (expectedGUID and expectedGUID ~= guid) then
+        return false, before
+    end
+    ClearTarget()
+    TargetUnit(guid)
+    local after, observed = brain.ProbeQueuedSwing()
+    if not observed or after ~= "KEEP" then return false, after end
+    local _, restored = UnitExists("target")
+    if restored == guid and type(Cat2.StartAttack) == "function" then Cat2.StartAttack() end
+    return true, after
+end
+
 local cancelQueueCard = {
     id = "warrior_o2o_cancel_queue",
     name = "O2O 取消下一次挥击技能",
     description = "供 O2O 策略取消当前英勇打击/顺劈斩队列",
-    details = "调用 Cat2 的下一次挥击取消接口。由 O2O PolicyBrain 的 Off-GCD 阶段直接使用。",
+    details = "按缓存动作栏确认英勇打击或顺劈斩后取消队列，并恢复原目标。",
     sort = 93,
     category = "class",
     classes = {
@@ -20,7 +45,10 @@ function cancelQueueCard.RefreshRuntimeData()
 end
 
 function cancelQueueCard.Execute()
-    if type(Cat2.WarriorCancelHeroic) == "function" then
+    if type(brain.ProbeQueuedSwing) == "function" then
+        brain.CancelQueuedSwing()
+    elseif type(Cat2.WarriorCancelHeroic) == "function" then
+        -- Legacy Runtime without an action-bar cache.
         Cat2.WarriorCancelHeroic()
     end
     return false

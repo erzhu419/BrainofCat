@@ -13,6 +13,9 @@ local function Resolve(state)
     if type(state) ~= "table" then
         return proposal
     end
+    if not brain.FuryObservationsReady(state) then
+        return nil, "invalid_fury_observation"
+    end
     if not (state.classFile == "WARRIOR" and state.inCombat == true and state.targetExists == true and state.targetCanAttack == true and state.targetIsDead == false and state.powerType == 1) then
         return proposal
     end

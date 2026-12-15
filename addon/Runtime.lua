@@ -1,7 +1,7 @@
 -- BrainOfCat O2O PolicyBrain runtime.
 -- Execution is reachable only through the registered Cat2 configuration card below.
--- Apart from one PLAYER_LOGIN data-compaction frame, this module creates no
--- timer or background casting path.
+-- Event handlers only maintain observations and compact saved data. There is
+-- no timer or background casting path.
 BrainOfCat = BrainOfCat or {}
 BrainOfCat.Name = "BrainOfCat"
 BrainOfCat.Version = "0.1.0"
@@ -128,10 +128,14 @@ end)
 local bloodrageSpellNames = { "血性狂暴", "Bloodrage" }
 local bloodthirstSpellNames = { "嗜血", "Bloodthirst" }
 local whirlwindSpellNames = { "旋风斩", "Whirlwind" }
+local sweepingSpellNames = { "横扫攻击", "Sweeping Strikes" }
+local deathWishSpellNames = { "死亡之愿", "Death Wish" }
+local recklessnessSpellNames = { "鲁莽", "Recklessness" }
+local berserkerRageSpellNames = { "狂暴之怒", "Berserker Rage" }
 
 -- These aliases come from the Turtle calibration contracts.  They are used
 -- only to associate an already submitted expert action with later telemetry;
--- they never select or execute an action.
+-- they never choose or execute an action.
 local warriorOutcomeSpellFamilies = {
     {
         family = "bloodthirst",
@@ -168,6 +172,11 @@ local warriorOutcomeSpellFamilies = {
         names = { "血性狂暴", "Bloodrage" },
         ids = { 2687 },
     },
+    {
+        family = "sweeping_strikes",
+        names = { "横扫攻击", "Sweeping Strikes" },
+        ids = { 12292 },
+    },
 }
 
 local function ProbeSpellCooldown(spellNames)
@@ -197,6 +206,9 @@ local function ProbeSpellCooldown(spellNames)
     return nil, false
 end
 
+local equipmentChangedAt, playerGUID
+local mainHandEvent, offhandEvent
+
 local function ProbeMainHandSwingRemaining(inCombat)
     if not inCombat
         or type(Cat2) ~= "table"
@@ -206,6 +218,7 @@ local function ProbeMainHandSwingRemaining(inCombat)
         return nil, false
     end
 
+    local now = type(GetTime) == "function" and GetTime()
     local remainingSucceeded, rawRemaining = pcall(Cat2.GetMainHandLeft)
     local elapsedSucceeded, rawElapsed = pcall(Cat2.GetMainHandTime)
     local speedSucceeded, rawMainSpeed = pcall(UnitAttackSpeed, "player")
@@ -219,6 +232,16 @@ local function ProbeMainHandSwingRemaining(inCombat)
         return nil, false
     end
 
+    -- Cat2.GetMainHandTime measures elapsed time since BeginHit. A weapon
+    -- change leaves that private anchor intact. In the same clock tick only
+    -- an actual player MAINHAND event can establish event order.
+    if equipmentChangedAt then
+        if not now or elapsed > now - equipmentChangedAt
+            or (elapsed == now - equipmentChangedAt and not mainHandEvent) then
+            return nil, false
+        end
+    end
+
     -- Cat2 initializes its private swing anchor to zero. A positive remainder,
     -- or an elapsed value close to the equipped weapon speed, proves that a
     -- real main-hand event has initialized it. Otherwise zero is ambiguous.
@@ -228,87 +251,162 @@ local function ProbeMainHandSwingRemaining(inCombat)
     return nil, false
 end
 
-local function ProbeTargetLevel(targetExists)
-    if not targetExists or type(UnitLevel) ~= "function" then
-        return nil, false
+local function ProbeTargetLevel(targetExists, cachedLevel)
+    if targetExists then
+        local level = tonumber(cachedLevel)
+        if type(UnitLevel) == "function" then
+            local succeeded, rawLevel = pcall(UnitLevel, "target")
+            if succeeded and tonumber(rawLevel) then level = tonumber(rawLevel) end
+        end
+        if level and (level > 0 or level == -1) then return level, true end
     end
-    local succeeded, rawLevel = pcall(UnitLevel, "target")
-    local level = tonumber(rawLevel)
-    if succeeded and level and level > 0 then
-        return level, true
-    end
-    -- Vanilla reports skull/unknown target levels as a negative sentinel.
     return nil, false
 end
 
-local function ClassifyQueuedSwingAction(actionText, rawSpellId)
-    local spellId = tonumber(rawSpellId)
-    if spellId == 25286 or actionText == "英勇打击"
-        or actionText == "Heroic Strike" then
-        return "HEROIC_STRIKE"
+-- Only cast ranks can identify a client receipt. Result IDs also identify
+-- Slam for swing exclusion and the subsequent cast observations.
+brain.SlamSpellIds = {
+    [1464] = true, [8820] = true, [11604] = true, [11605] = true,
+    [45961] = true,
+}
+local slamIds = {
+    [45963] = true, [45964] = true, [45599] = true, [45960] = true, [53214] = true,
+}
+for id in pairs(brain.SlamSpellIds) do slamIds[id] = true end
+
+-- Only action identities are cached. No IsCurrentAction result is retained
+-- between decisions. A macro label alone is not a spell binding.
+local swingKinds = {}
+for _, family in ipairs(warriorOutcomeSpellFamilies) do
+    if family.family == "heroic_strike" or family.family == "cleave" then
+        for _, id in ipairs(family.ids) do
+            swingKinds[id] = string.upper(family.family)
+        end
     end
-    if spellId == 20569 or actionText == "顺劈斩"
-        or actionText == "Cleave" then
-        return "CLEAVE"
-    end
-    if spellId == 45961 or actionText == "猛击"
-        or actionText == "Slam" then
-        return "UNKNOWN"
-    end
-    return nil
 end
+for id in pairs(slamIds) do swingKinds[id] = "UNKNOWN" end
+local swingNames = {
+    ["英勇打击"] = "HEROIC_STRIKE", ["Heroic Strike"] = "HEROIC_STRIKE",
+    ["顺劈斩"] = "CLEAVE", ["Cleave"] = "CLEAVE",
+    ["猛击"] = "UNKNOWN", ["Slam"] = "UNKNOWN",
+}
+local actionBarCache = { dirty = true, presses = 0 }
+brain.actionBarCacheGeneration = 0
+brain.actionBarCacheMismatchCount = 0
+brain.actionBarCacheVerifyEvery = 0
+
+local function SlotIdentity(slot, page)
+    local ok, actionText, rank, rawSpellId = pcall(GetActionText, slot)
+    local spellId = tonumber(rawSpellId)
+    local kind = swingKinds[spellId]
+    local label = swingNames[actionText]
+    if ok and not kind and not label then return nil end
+    if label and label ~= kind then kind = "UNKNOWN" end
+    return {
+        slot = slot, page = page, bindingGeneration = brain.actionBarCacheGeneration,
+        actionText = actionText, spellId = spellId, rank = rank,
+        queueKind = kind or "UNKNOWN", readable = ok,
+    }
+end
+
+local function SameBinding(left, right)
+    if not left or not right then return left == right end
+    return left.actionText == right.actionText and left.rank == right.rank
+        and left.spellId == right.spellId and left.readable == right.readable
+end
+
+local function ScanActionBar(page, verify)
+    local slots, mismatch = {}, false
+    brain.actionBarCacheGeneration = brain.actionBarCacheGeneration + 1
+    for slot = 1, 172 do
+        slots[slot] = SlotIdentity(slot, page)
+        if verify and not SameBinding(slots[slot], actionBarCache.slots[slot]) then
+            mismatch = true
+        end
+    end
+    if mismatch then
+        brain.actionBarCacheMismatchCount = brain.actionBarCacheMismatchCount + 1
+    end
+    actionBarCache.slots = slots
+    actionBarCache.page = page
+    actionBarCache.dirty = false
+end
+
+function brain.InvalidateActionBarCache(reason)
+    brain.actionBarCacheGeneration = brain.actionBarCacheGeneration + 1
+    actionBarCache.dirty = true
+    actionBarCache.reason = reason
+end
+
+local actionBarFrame = CreateFrame("Frame")
+for _, name in ipairs({
+    "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR",
+    "UPDATE_SHAPESHIFT_FORMS", "UPDATE_SHAPESHIFT_FORM", "SPELLS_CHANGED",
+    "UPDATE_MACROS", "PLAYER_ENTERING_WORLD", "UPDATE_BINDINGS",
+}) do
+    pcall(actionBarFrame.RegisterEvent, actionBarFrame, name)
+end
+actionBarFrame:SetScript("OnEvent", function()
+    local slot = tonumber(arg1)
+    if event == "ACTIONBAR_SLOT_CHANGED" and slot and slot >= 1
+        and slot <= 172 and slot == math.floor(slot) and not actionBarCache.dirty
+        and type(GetActionText) == "function" then
+        brain.actionBarCacheGeneration = brain.actionBarCacheGeneration + 1
+        actionBarCache.slots[slot] = SlotIdentity(slot, actionBarCache.page)
+    else
+        -- Coalesce a burst of invalidations into one scan at the next press.
+        brain.InvalidateActionBarCache(event)
+    end
+end)
 
 local function ProbeQueuedSwing()
-    if type(GetActionText) ~= "function"
-        or type(IsCurrentAction) ~= "function" then
+    if type(GetActionText) ~= "function" or type(IsCurrentAction) ~= "function" then
         return "UNKNOWN", false
     end
+    local page
+    if type(GetActionBarPage) == "function" then
+        local ok, value = pcall(GetActionBarPage)
+        if ok then page = value end
+    end
+    local refresh = actionBarCache.dirty or actionBarCache.page ~= page
+    local every = tonumber(brain.actionBarCacheVerifyEvery) or 0
+    actionBarCache.presses = actionBarCache.presses + 1
+    local verify = not refresh and every >= 1 and math.mod(actionBarCache.presses, every) == 0
+    if refresh or verify then ScanActionBar(page, verify) end
 
-    local sawHeroicStrike = false
-    local sawCleave = false
-    local currentQueue = nil
-    local slot = 1
-    while slot <= 172 do
-        local textSucceeded, actionText, _, rawSpellId =
-            pcall(GetActionText, slot)
-        if not textSucceeded then
-            return "UNKNOWN", false
+    local sawHeroicStrike, sawCleave, ambiguous = false, false, false
+    local currentQueue
+    for slot, identity in pairs(actionBarCache.slots) do
+        if not refresh and not verify then
+            local latest = SlotIdentity(slot, page)
+            if not SameBinding(latest, identity) then
+                -- A missed event may also mean a new binding elsewhere.
+                brain.InvalidateActionBarCache("identity_changed")
+                ambiguous = true
+            end
         end
-        local queueKind = ClassifyQueuedSwingAction(actionText, rawSpellId)
-        if queueKind then
-            if queueKind == "HEROIC_STRIKE" then
-                sawHeroicStrike = true
-            elseif queueKind == "CLEAVE" then
-                sawCleave = true
-            end
-
-            local currentSucceeded, currentValue = pcall(IsCurrentAction, slot)
-            if not currentSucceeded then
-                return "UNKNOWN", false
-            end
-            local isCurrent = currentValue == true or currentValue == 1
-            if isCurrent then
-                if queueKind == "UNKNOWN"
-                    or currentQueue and currentQueue ~= queueKind then
-                    return "UNKNOWN", false
-                end
+        local queueKind = identity.queueKind
+        if queueKind == "HEROIC_STRIKE" then sawHeroicStrike = true end
+        if queueKind == "CLEAVE" then sawCleave = true end
+        local ok, value = pcall(IsCurrentAction, slot)
+        if not ok or not identity.readable then
+            ambiguous = true
+        elseif value == true or value == 1 then
+            if queueKind == "UNKNOWN" or currentQueue and currentQueue ~= queueKind then
+                ambiguous = true
+            else
                 currentQueue = queueKind
             end
+        elseif value and value ~= 0 then
+            ambiguous = true
         end
-        slot = slot + 1
     end
-
-    if currentQueue then
-        return currentQueue, true
-    end
-    -- KEEP means no next-swing replacement is active. Only claim it when both
-    -- supported replacements are observable on the action bar; otherwise a
-    -- queued spell could be invisible to this read-only probe.
-    if sawHeroicStrike and sawCleave then
-        return "KEEP", true
-    end
+    if ambiguous then return "UNKNOWN", false end
+    if currentQueue then return currentQueue, true end
+    if sawHeroicStrike and sawCleave then return "KEEP", true end
     return "UNKNOWN", false
 end
+brain.ProbeQueuedSwing = ProbeQueuedSwing
 
 local function CountTableEntries(values)
     if type(values) ~= "table" then
@@ -389,9 +487,16 @@ local function CopyProposal(proposal)
     }
 end
 
+local function CopyObservation(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for name, child in pairs(value) do copy[name] = CopyObservation(child) end
+    return copy
+end
+
 local function CopyState(state)
     state = type(state) == "table" and state or {}
-    return {
+    local result = {
         classFile = state.classFile,
         level = state.level,
         inCombat = state.inCombat,
@@ -441,7 +546,14 @@ local function CopyState(state)
         nearbyEnemies = state.nearbyEnemies,
         nearbyEnemiesKnown = state.nearbyEnemiesKnown,
     }
+    -- Keep the legacy projection and detach the extended observation, including
+    -- nested field metadata, from both the controller and the persisted log.
+    for name, value in pairs(state) do
+        if result[name] == nil then result[name] = CopyObservation(value) end
+    end
+    return result
 end
+brain.CopyState = CopyState
 
 local function CopyArguments(arguments)
     local result = {}
@@ -756,13 +868,713 @@ function brain.RegisterPolicy(policyId, resolver)
     return true
 end
 
+-- All event times and fieldMeta observations use GetTime seconds. Only
+-- fields named *Ms are converted to integer milliseconds.
+local function ObservationTime()
+    if type(GetTime) == "function" then return GetTime() or 0 end
+    return 0
+end
+
+local function Milliseconds(seconds)
+    return math.floor(seconds * 1000 + 0.5)
+end
+
+local targetEpoch, equipmentEpoch = 0, 0
+local targetObserved, lastTargetGUID, combatStartedAt, targetAcquiredAt
+local recentLivingEnemies, lastScanAt, scanUncertaintyUntil = {}
+brain.slamEventGeneration = 0
+local slam = { state = "idle" }
+
+local function ResetMeleeScan()
+    recentLivingEnemies, lastScanAt, scanUncertaintyUntil = {}, nil, nil
+end
+
+local function ChangeEpoch(target)
+    if target then
+        targetEpoch = targetEpoch + 1
+        targetAcquiredAt = ObservationTime()
+        targetObserved, lastTargetGUID = false, nil
+    else
+        equipmentEpoch = equipmentEpoch + 1
+        equipmentChangedAt, mainHandEvent, offhandEvent = ObservationTime(), false, false
+    end
+    -- Never associate an old cast with a new target or weapon.
+    if slam.active then
+        slam = { state = "unknown", expires = ObservationTime() + 1.5 }
+    else
+        slam = { state = "idle" }
+    end
+end
+
+local function ExpireSlam(now)
+    if slam.expires and now > slam.expires then
+        if slam.active and slam.state ~= "unknown" then
+            slam = { state = "unknown", expires = now + 1.5 }
+        else
+            slam = { state = "idle" }
+        end
+    end
+end
+
+-- Vanilla cast events are local to the player. Extension events must also
+-- match a Slam identity, target and bounded receipt window. A stop by itself
+-- does not prove completion. No transition starts the GCD or a swing timer.
+function brain.OnSlamCastEvent(name, spell, durationMs, targetGUID, sourceUnit)
+    local now = ObservationTime()
+    ExpireSlam(now)
+    if sourceUnit and sourceUnit ~= "player" then return end
+    if targetGUID == "" then targetGUID = nil end
+    if targetGUID and lastTargetGUID and targetGUID ~= lastTargetGUID then return end
+    if name == "SPELLCAST_DELAYED" and durationMs == nil then
+        durationMs, spell = spell, nil
+    end
+    if name == "SPELLCAST_FAILED" and spell == "" then spell = nil end
+    local identified = spell == "Slam" or spell == "猛击" or slamIds[tonumber(spell)]
+    if spell and not identified then
+        if name == "SPELLCAST_START" and slam.active then
+            slam = { state = "unknown", expires = now + 1.5 }
+        end
+        return
+    end
+    if identified or slam.active then brain.slamEventGeneration = brain.slamEventGeneration + 1 end
+    if name == "PENDING" or name == "SPELLCAST_START" then
+        if not identified then return end
+        if name == "PENDING" and slam.active then return end
+        slam = {
+            state = name == "PENDING" and "pending" or "started",
+            targetGUID = targetGUID or lastTargetGUID, active = true,
+            expires = now + 1.5,
+        }
+        local ms = tonumber(durationMs)
+        if name == "SPELLCAST_START" and ms and ms > 0 then
+            slam.endsAt = now + ms / 1000
+            slam.expires = slam.endsAt + 1.5
+        end
+    elseif targetGUID and slam.targetGUID and targetGUID ~= slam.targetGUID then
+        return
+    elseif (name == "SPELLCAST_FAILED" or name == "SPELL_FAILED_SELF") and (identified or slam.active) then
+        slam = { state = "failed", expires = now + 1.5 }
+    elseif not slam.active then
+        return
+    elseif name == "SPELLCAST_DELAYED" and slam.endsAt then
+        local ms = tonumber(durationMs)
+        if ms and ms >= 0 then
+            slam.state = "delayed"
+            slam.endsAt = slam.endsAt + ms / 1000
+            slam.expires = slam.endsAt + 1.5
+        end
+    elseif name == "SPELLCAST_STOP" then
+        slam.state, slam.endsAt, slam.expires = "unknown", nil, now + 1.5
+    elseif name == "SPELL_GO_SELF" and identified then
+        slam = { state = "completed", expires = now + 1.5 }
+    elseif name == "SPELLCAST_INTERRUPTED" then
+        slam = { state = "canceled", expires = now + 1.5 }
+    end
+end
+
+local function ObserveSlam(state)
+    ExpireSlam(state.observedAt)
+    state.slamCastState = slam.state
+    state.slamEventGeneration = brain.slamEventGeneration
+    state.slamCastStateKnown = slam.state ~= "unknown"
+    state.slamRemainingMsKnown = false
+    if slam.endsAt and slam.endsAt > state.observedAt then
+        state.slamRemainingMs = math.max(1, Milliseconds(slam.endsAt - state.observedAt))
+        state.slamRemainingMsKnown = true
+    elseif not slam.active and slam.state ~= "unknown" then
+        state.slamRemainingMs = 0
+        state.slamRemainingMsKnown = true
+    end
+end
+brain.ObserveSlam = ObserveSlam
+
+local observationFrame = CreateFrame("Frame")
+for _, name in ipairs({
+    "PLAYER_TARGET_CHANGED", "UNIT_INVENTORY_CHANGED", "PLAYER_EQUIPMENT_CHANGED",
+    "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "UNIT_CASTEVENT",
+    "SPELLCAST_START", "SPELLCAST_DELAYED", "SPELLCAST_STOP", "SPELLCAST_FAILED",
+    "SPELLCAST_INTERRUPTED", "SPELL_CAST_EVENT", "SPELL_GO_SELF", "SPELL_FAILED_SELF",
+}) do
+    -- Some clients lack the equipment and typed spell events.
+    pcall(observationFrame.RegisterEvent, observationFrame, name)
+end
+observationFrame:SetScript("OnEvent", function()
+    if event == "PLAYER_TARGET_CHANGED" then
+        ChangeEpoch(true)
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+        ChangeEpoch(false)
+    elseif event == "UNIT_INVENTORY_CHANGED" then
+        if arg1 == "player" then ChangeEpoch(false) end
+    elseif event == "UNIT_CASTEVENT" then
+        if playerGUID and arg1 == playerGUID then
+            if arg3 == "MAINHAND" then mainHandEvent = true end
+            if arg3 == "OFFHAND" then offhandEvent = true end
+        end
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        combatStartedAt = ObservationTime()
+    elseif event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
+        combatStartedAt = nil
+        ResetMeleeScan()
+        if event == "PLAYER_ENTERING_WORLD" then targetAcquiredAt = nil end
+        slam = { state = "idle" }
+    elseif event == "SPELL_CAST_EVENT" then
+        if not brain.SlamSpellIds[tonumber(arg2)] then return end
+        if arg1 == 1 then
+            brain.OnSlamCastEvent("PENDING", arg2, nil, arg4, "player")
+        elseif arg1 == 0 then
+            -- Even a failure before START advances the generation, preventing
+            -- the synchronous caller from installing synthetic pending state.
+            brain.OnSlamCastEvent("SPELLCAST_FAILED", arg2, nil, arg4, "player")
+        end
+    elseif event == "SPELL_GO_SELF" then
+        brain.OnSlamCastEvent(event, arg2, nil, arg4, "player")
+    elseif event == "SPELL_FAILED_SELF" then
+        if brain.SlamSpellIds[tonumber(arg1)] then brain.OnSlamCastEvent(event, arg1, arg2) end
+    else
+        brain.OnSlamCastEvent(event, arg1, arg2)
+    end
+end)
+
+local function LearnedSpell(names)
+    if not Cat2 or type(Cat2.GetSpellID) ~= "function" then return nil end
+    local observed = false
+    for _, name in ipairs(names) do
+        local ok, id = pcall(Cat2.GetSpellID, name)
+        if ok and tonumber(id) then
+            if tonumber(id) > 0 then return true end
+            observed = true
+        end
+    end
+    if observed then return false end
+    return nil
+end
+
+local function EquipLocation(link)
+    if type(link) ~= "string" or type(GetItemInfo) ~= "function" then return nil end
+    local _, _, id = string.find(link, "item:([0-9]+)")
+    local ok, name, item, quality, level, class, subclass, stack, equip, alternate =
+        pcall(GetItemInfo, tonumber(id) or link)
+    if ok then
+        if type(equip) == "string" then return equip end
+        if type(alternate) == "string" then return alternate end
+    end
+    return nil
+end
+
+local function EquippedWeaponMode()
+    -- Empty slot 17 does not establish a two-hander. A shield or a
+    -- missing main hand does not establish dual wield.
+    if type(GetInventoryItemLink) ~= "function" then return "unknown" end
+    local mainOk, main = pcall(GetInventoryItemLink, "player", 16)
+    local offOk, off = pcall(GetInventoryItemLink, "player", 17)
+    if not mainOk or not offOk or not main then return "unknown" end
+    local mh, oh = EquipLocation(main), EquipLocation(off)
+    if mh == "INVTYPE_2HWEAPON" and not off then return "2h" end
+    if (mh == "INVTYPE_WEAPON" or mh == "INVTYPE_WEAPONMAINHAND")
+        and (oh == "INVTYPE_WEAPON" or oh == "INVTYPE_WEAPONOFFHAND") then
+        return "dw"
+    end
+    return "unknown"
+end
+
+local function FirstValue(primary, secondary, key)
+    if primary and primary[key] ~= nil then return primary[key] end
+    if secondary then return secondary[key] end
+    return nil
+end
+
+local function TalentPoints(tab)
+    if type(GetTalentTabInfo) == "function" then
+        local ok, name, icon, spent = pcall(GetTalentTabInfo, tab)
+        if ok and type(spent) == "number" and spent >= 0 then return spent end
+    end
+    if type(GetTalentInfo) ~= "function" then return nil end
+    local count
+    if type(GetNumTalents) == "function" then
+        local ok, total = pcall(GetNumTalents, tab)
+        if not ok or type(total) ~= "number" or total < 0 or total ~= math.floor(total) then return nil end
+        count = total
+    end
+    local points = 0
+    for i = 1, count or 64 do
+        local ok, name, icon, tier, column, rank = pcall(GetTalentInfo, tab, i)
+        if not ok then return nil end
+        if not count and i > 1 and not name and rank == nil then return points end
+        if type(rank) ~= "number" or rank < 0 then return nil end
+        points = points + rank
+    end
+    if count then return points end
+    return nil
+end
+
+local function TalentAllocation(context)
+    local arms, fury, protection = TalentPoints(1), TalentPoints(2), TalentPoints(3)
+    local conflict = false
+    local function include(a, f, p)
+        if type(a) == "table" then
+            a, f, p = a.arms or a[1], a.fury or a[2], a.protection or a[3]
+        elseif type(a) == "string" and string.find(a, "/") then
+            local _, _, first, second, third = string.find(a, "^([^/]*)/([^/]*)/([^/]*)$")
+            a, f, p = first, second, third
+        end
+        a, f, p = tonumber(a), tonumber(f), tonumber(p)
+        if (a and arms and arms ~= a) or (f and fury and fury ~= f)
+            or (p and protection and protection ~= p) then conflict = true end
+        arms, fury, protection = arms or a, fury or f, protection or p
+    end
+    if not (arms and fury and protection) then
+        local info = context and context.playerInformation or Cat2 and Cat2.PlayerInformation
+        include(info and info.basic and info.basic.talentSummary)
+        if Cat2 and type(Cat2.GetTalentSummary) == "function" then
+            local ok, a, f, p = pcall(Cat2.GetTalentSummary)
+            if ok then include(a, f, p) end
+        end
+    end
+    -- Unknown tabs leave the spell signature usable. Every measured tab
+    -- must fit the same build, even when the total cannot be reconstructed.
+    local function fits(a, f)
+        return not conflict and (not arms or arms == a) and (not fury or fury == f)
+            and (not protection or protection == 0)
+    end
+    local allocation
+    if arms and fury and protection and not conflict then
+        allocation = arms .. "/" .. fury .. "/" .. protection
+    end
+    return allocation, fits(21, 30), fits(17, 34)
+end
+
+function brain.GetTrackFingerprint(state, context)
+    state = state or {}
+    local sweep = FirstValue(state, context, "hasSweepingStrikes")
+    local thirst = FirstValue(state, context, "hasBloodthirst")
+    local mode = FirstValue(state, context, "weaponMode") or EquippedWeaponMode()
+    if sweep == nil then sweep = LearnedSpell(sweepingSpellNames) end
+    if thirst == nil then thirst = LearnedSpell(bloodthirstSpellNames) end
+    local sweepKnown = type(sweep) == "boolean" and FirstValue(state, context, "hasSweepingStrikesKnown") ~= false
+    local thirstKnown = type(thirst) == "boolean" and FirstValue(state, context, "hasBloodthirstKnown") ~= false
+    local track = "unknown"
+    local allocation, fitsA, fitsB = TalentAllocation(context)
+    if (mode ~= "dw" and mode ~= "2h") or FirstValue(state, context, "weaponModeKnown") == false then
+        mode = "unknown"
+    end
+    if (not state.classFile or state.classFile == "WARRIOR")
+        and sweepKnown and thirstKnown then
+        if mode == "2h" and sweep == true and thirst == false and fitsA then
+            track = "track_a"
+        elseif mode == "dw" and thirst == true and sweep == false and fitsB then
+            track = "track_b"
+        end
+    end
+    return {
+        track = track, weaponMode = mode,
+        talentAllocation = allocation, talentAllocationKnown = allocation ~= nil,
+        hasSweepingStrikes = sweep == true, hasSweepingStrikesKnown = sweepKnown,
+        hasBloodthirst = thirst == true, hasBloodthirstKnown = thirstKnown,
+        weaponModeKnown = mode ~= "unknown",
+        offhandSwingKnown = mode == "dw" and FirstValue(state, context, "offhandSwingKnown") == true,
+        equipmentEpoch = FirstValue(state, context, "equipmentEpoch") or equipmentEpoch,
+    }
+end
+
+local candidateSpells = {
+    ["warrior.battle_stance"] = { "战斗姿态", "Battle Stance" },
+    ["warrior.berserker_stance"] = { "狂暴姿态", "Berserker Stance" },
+    ["warrior.execute"] = { "斩杀", "Execute" },
+    ["warrior.slam"] = { "猛击", "Slam" },
+    ["warrior.battle_shout"] = { "战斗怒吼", "Battle Shout" },
+    ["warrior.hamstring"] = { "断筋", "Hamstring" },
+    ["warrior.cleave"] = { "顺劈斩", "Cleave" },
+    ["warrior.heroic_strike"] = { "英勇打击", "Heroic Strike" },
+    ["warrior.overpower"] = { "压制", "Overpower" },
+}
+
+local targetedMeleeActions = {
+    "warrior.execute", "warrior.slam", "warrior.cleave", "warrior.heroic_strike",
+    "warrior.hamstring", "warrior.sunder", "warrior.sunder_armor", "warrior.overpower",
+}
+
+local function ObserveReadiness(state, supplied)
+    local ready = {}
+    if state.classFile == "WARRIOR" then
+        if state.berserkerRageCooldownKnown then
+            ready["warrior.berserker_rage"] = state.berserkerRageCooldown == 0
+        end
+        for key, names in pairs(candidateSpells) do
+            local remaining, known = ProbeSpellCooldown(names)
+            if known then ready[key] = remaining == 0 end
+        end
+        if ready["warrior.overpower"] then
+            ready["warrior.overpower"] = nil
+            if type(Cat2.WarriorOverpower) == "function" then
+                local ok, active = pcall(Cat2.WarriorOverpower)
+                if ok then ready["warrior.overpower"] = active == true end
+            end
+        end
+    end
+    if type(supplied) == "table" then
+        for key, value in pairs(supplied) do
+            if type(value) == "boolean" then ready[key] = value end
+        end
+    end
+    -- Cooldown and injected readiness cannot authorize an illegal hit.
+    local physical = state.targetExists and state.targetCanAttack
+        and not state.targetIsDead and not state.targetPhysicalImmune
+    local close = state.targetMeleeRangeKnown and state.targetMeleeRange == true
+    if not physical or not close then
+        for _, key in ipairs(targetedMeleeActions) do ready[key] = false end
+    end
+    if not physical or not (close or (state.meleeCountLowerKnown and state.meleeCountLower >= 1)) then
+        ready["warrior.whirlwind"], ready["warrior.sweeping_strikes"] = false, false
+    end
+    state.actionReady = ready
+end
+
+local stanceIds = { [1] = 2457, [2] = 71, [3] = 2458, [2457] = 2457, [71] = 71, [2458] = 2458 }
+local function ObserveStance(value)
+    if value == nil and type(GetShapeshiftFormInfo) == "function" then
+        for i = 1, 3 do
+            local ok, texture, name, active = pcall(GetShapeshiftFormInfo, i)
+            if ok and (active == 1 or active == true) then return stanceIds[i] end
+        end
+    end
+    if value == nil and type(GetShapeshiftForm) == "function" then
+        local ok, index = pcall(GetShapeshiftForm)
+        if ok then value = index end
+    end
+    return stanceIds[tonumber(value)]
+end
+
+local function Nonnegative(value)
+    return type(value) == "number" and value >= 0 and value - value == 0
+end
+
+local function ProbeMeleeDistance(context, temporary)
+    if type(UnitXP) ~= "function" or temporary.targetMeleeRangeKnown == false
+        or temporary.targetMeleeDistanceKnown == false
+        or (context and (context.targetMeleeRangeKnown == false
+            or context.targetMeleeDistanceKnown == false)) then return nil end
+    local ok, distance = pcall(UnitXP, "distanceBetween", "player", "target", "meleeAutoAttack")
+    if ok and Nonnegative(distance) then return distance end
+    return nil
+end
+
+-- Installed Cat2's damage-school library has no physical school. For a
+-- different unit require affirmative evidence keyed by its live GUID.
+local function PhysicalImmunity(context, temporary, guid)
+    local supplied = context and context.physicalImmuneByGUID
+    local observed = temporary.physicalImmuneByGUID
+    local a, b
+    if type(supplied) == "table" then a = supplied[guid] end
+    if type(observed) == "table" then b = observed[guid] end
+    if a == true or a == 1 or b == true or b == 1 then return true end
+    if a == false or a == 0 or b == false or b == 0 then return false end
+    return nil
+end
+
+local function TargetPhysicalImmune(context, temporary)
+    local immune = context and context.targetPhysicalImmune
+    return immune == true or immune == 1 or temporary.targetPhysicalImmune == true
+        or temporary.targetPhysicalImmune == 1
+        or PhysicalImmunity(context, temporary, temporary.targetGUID) == true
+end
+
+function brain.CanRetarget(context, unit, expectedGUID)
+    if type(UnitExists) ~= "function" or type(UnitCanAttack) ~= "function"
+        or type(UnitIsDead) ~= "function" then return false end
+    local current, currentGUID = UnitExists("target")
+    local exists, guid = UnitExists(unit)
+    if not current or current == 0 or not currentGUID or currentGUID == "" or currentGUID ~= expectedGUID
+        or not exists or exists == 0 or not guid or guid == "" or guid == currentGUID then return false end
+    local info = context.playerInformation or Cat2.PlayerInformation
+    local attackable = UnitCanAttack("player", unit)
+    return attackable and attackable ~= 0 and not UnitIsDead(unit)
+        and info and info.temporary and PhysicalImmunity(context, info.temporary, guid) == false
+end
+
+local catBossNames = { ["克尔苏加德"] = true, ["拉格纳罗斯"] = true }
+
+local function ObserveTarget(state, context, temporary)
+    local observed = state.targetExists and temporary.initialized ~= false
+    local maximum = FirstValue(context, temporary, "targetMaxHealth")
+    local validated = FirstValue(context, temporary, "targetMaxHealthKnown")
+    local source = "context.targetMaxHealth"
+    if observed and maximum == nil and type(UnitHealthMax) == "function" then
+        local ok, raw = pcall(UnitHealthMax, "target")
+        if ok then
+            source = "UnitHealthMax"
+            maximum = tonumber(raw)
+            validated = validated ~= false and Nonnegative(temporary.targetHealth)
+                and maximum ~= nil and temporary.targetHealth <= maximum
+        end
+    end
+    -- An unvalidated estimate or a percent denominator cannot qualify for
+    -- an absolute HP threshold.
+    state.targetMaxHealthKnown = observed and validated == true and Nonnegative(maximum)
+        and maximum > 100 and FirstValue(context, temporary, "targetHealthUnits") ~= "percent"
+        and FirstValue(context, temporary, "targetMaxHealthEstimated") ~= true
+    state.targetMaxHealth = state.targetMaxHealthKnown and maximum or 0
+    state.targetHealthKnown = observed and Nonnegative(temporary.targetHealth)
+        and state.targetMaxHealthKnown and temporary.targetHealth <= maximum
+        and temporary.targetHealthKnown ~= false
+    state.targetPercentHealthKnown = observed and Nonnegative(temporary.targetPercentHealth)
+        and temporary.targetPercentHealth <= 100 and temporary.targetPercentHealthKnown ~= false
+    if state.targetHealthKnown and temporary.targetPercentHealth == nil
+        and temporary.targetPercentHealthKnown ~= false then
+        state.targetPercentHealth = state.targetHealth / maximum * 100
+        state.targetPercentHealthKnown = true
+    end
+    local ids = FirstValue(context, temporary, "confirmedBossIds") or brain.ConfirmedBossIds
+    local npc = FirstValue(context, temporary, "targetId")
+    local listed = type(ids) == "table" and (ids[state.targetGUID] or ids[npc]) == true
+    local classification = type(state.targetClassification) == "string"
+        and string.upper(state.targetClassification) or ""
+    state.targetIsConfirmedBoss = observed and (classification == "WORLDBOSS"
+        or state.targetLevel == -1 or listed
+        or FirstValue(context, temporary, "targetIsConfirmedBoss") == true)
+    state.targetIsConfirmedBossKnown = observed and (state.targetIsConfirmedBoss
+        or (state.targetClassification ~= nil and state.targetLevelKnown))
+    state.targetIsCatBossLike = state.targetIsConfirmedBoss
+        or (observed and (classification == "RAREELITE" or catBossNames[state.targetName] == true))
+        or (state.targetMaxHealthKnown and state.targetMaxHealth > 300000)
+    state.targetIsCatBossLikeKnown = state.targetIsCatBossLike
+        or (state.targetIsConfirmedBossKnown and state.targetMaxHealthKnown)
+    local active = FirstValue(context, temporary, "activeBossPresent")
+    state.activeBossPresent = active == true or (state.targetIsConfirmedBoss
+        and state.targetCanAttack and not state.targetIsDead)
+    state.activeBossPresentKnown = state.activeBossPresent or type(active) == "boolean"
+    state.targetPhysicalImmune = TargetPhysicalImmune(context, temporary)
+    state.physicalRetarget = FirstValue(context, temporary, "physicalRetarget")
+    state.physicalRetargetKnown = (type(state.physicalRetarget) == "string"
+        and string.find(state.physicalRetarget, "^target:.+") ~= nil)
+        or (observed and state.targetCanAttack and not state.targetIsDead
+        and not state.targetPhysicalImmune)
+    return source
+end
+
+local function InactiveEnemy(guid)
+    local ok, dead = pcall(UnitIsDead, guid)
+    if ok and (dead == true or dead == 1) then return true end
+    local found, exists = pcall(UnitExists, guid)
+    if not found or not exists or exists == 0 then return false end
+    local checked, attackable = pcall(UnitCanAttack, "player", guid)
+    return checked and (attackable == false or attackable == 0)
+end
+
+local function DistantEnemy(guid, missing)
+    local ok, distance = pcall(UnitXP, "distanceBetween", "player", guid)
+    if not ok or not Nonnegative(distance) or distance < 7 then return false end
+    if not missing then return true end
+    local measured, melee = pcall(UnitXP, "distanceBetween", "player", guid, "meleeAutoAttack")
+    return measured and Nonnegative(melee) and melee > 0
+end
+
+-- Cat2 counts a GUID on eviction, then omits it until the next 200 ms
+-- nameplate poll. Remember adds even on scans that already prove a pack.
+local function SingleTargetScan(state, units, total, living)
+    local now, guid = state.observedAt, state.targetGUID
+    if lastScanAt and now < lastScanAt then ResetMeleeScan() end
+    if not state.nearbyEnemiesKnown then return false end
+    local single = units == nil or (type(units) == "table" and units[guid]
+        and CountTableEntries(units) == 1)
+    local accounted = state.nearbyEnemies
+    if type(living) == "table" then
+        accounted = 0
+        single = single and living[guid]
+        for other, alive in pairs(living) do
+            if alive then
+                accounted = accounted + 1
+                if other ~= guid then
+                    recentLivingEnemies[other] = now
+                    single = single and DistantEnemy(other, false)
+                end
+            end
+        end
+        single = single and (total == nil or total == accounted)
+    else
+        single = single and living == nil and (total == nil or total == 1)
+        living = nil
+    end
+
+    local missing, uncertain = 0, false
+    for other, seen in pairs(recentLivingEnemies) do
+        if other == guid or now - seen > 0.50 then
+            recentLivingEnemies[other] = nil
+        elseif not living or not living[other] then
+            -- Only a newly missing GUID can explain this scan's eviction.
+            if seen == lastScanAt and now - seen <= 0.20 then missing = missing + 1 end
+            if InactiveEnemy(other) then
+                recentLivingEnemies[other] = nil
+            elseif not DistantEnemy(other, true) then
+                uncertain = true
+            end
+        end
+    end
+    -- Unidentified evictions cannot be resolved by probing a known GUID.
+    if total and total > accounted + missing then scanUncertaintyUntil = now + 0.30 end
+    lastScanAt = now
+    return single, uncertain or (scanUncertaintyUntil and now < scanUncertaintyUntil)
+end
+
+local function ObserveMelee(state, context, temporary, units, total, living)
+    local lower = FirstValue(context, temporary, "meleeCountLower")
+    local upper = FirstValue(context, temporary, "meleeCountUpper")
+    if Nonnegative(lower) and lower == math.floor(lower)
+        and (upper == nil or (Nonnegative(upper) and upper == math.floor(upper) and upper >= lower)) then
+        state.meleeCountSource = FirstValue(context, temporary, "meleeCountSource") or "supplied_bounds"
+    else
+        -- Recheck candidates from Cat2's seven-yard scan in melee mode.
+        upper = nil
+        lower = 0
+        local source = "unknown"
+        if state.targetMeleeRange and state.targetCanAttack and not state.targetIsDead
+            and not state.targetPhysicalImmune then
+            lower, source = 1, "target_melee"
+        end
+        if type(units) == "table" and type(UnitXP) == "function" then
+            local count = 0
+            for guid, included in pairs(units) do
+                if included and (guid ~= state.targetGUID or not state.targetPhysicalImmune) then
+                    local ok, distance = pcall(UnitXP, "distanceBetween", "player", guid, "meleeAutoAttack")
+                    if ok and distance == 0 then count = count + 1 end
+                end
+            end
+            lower, source = math.max(count, lower), "Cat2.ScanNearbyEnemies+UnitXP"
+        end
+        state.meleeCountSource = source
+    end
+    -- Current contradictions invalidate even supplied bounds. Only inferred
+    -- bounds depend on the scan history.
+    local single, uncertain = SingleTargetScan(state, units, total, living)
+    if upper == 1 and state.nearbyEnemiesKnown and not single then
+        upper = nil
+    elseif upper == nil and lower <= 1 and single and not uncertain and state.nearbyEnemies == 1
+        and FirstValue(context, temporary, "nearbyEnemiesKnown") ~= false
+        and FirstValue(context, temporary, "meleeCountUpperKnown") ~= false
+        and temporary.initialized ~= false and state.targetExists and state.targetCanAttack
+        and not state.targetIsDead and not state.targetPhysicalImmune then
+        upper = 1
+    end
+    state.meleeCountLower, state.meleeCountUpper = lower, upper
+    state.meleeCountLowerKnown = state.meleeCountSource ~= "unknown"
+    state.meleeCountUpperKnown = upper ~= nil
+end
+
+local observationSources = {
+    nowMs = "GetTime", weaponMode = "equipped_hands",
+    targetLevel = "UnitLevel", targetMeleeRange = "UnitXP", stance = "GetShapeshiftForm",
+    targetEpoch = "PLAYER_TARGET_CHANGED+GUID", equipmentEpoch = "inventory_events",
+    mainHandSwingRemaining = "Cat2.GetMainHandLeft+GetMainHandTime",
+    offhandSwingRemaining = "offhand_clock", offhandSwing = "offhand_clock",
+    queuedSwing = "GetActionText+IsCurrentAction", nearbyEnemies = "Cat2.ScanNearbyEnemies",
+    slamCastState = "cast_events", slamRemainingMs = "cast_events",
+    combatAgeMs = "combat_entry+target_epoch", targetCombatAgeMs = "combat_entry+target_epoch",
+    sweepingCost = "policy_configuration", talentAllocation = "talent_summary",
+    hasSweepingStrikes = "Cat2.GetSpellID", hasBloodthirst = "Cat2.GetSpellID",
+    targetIsConfirmedBoss = "classification+level+boss_list",
+    targetIsCatBossLike = "confirmed_boss+classification+name+absolute_hp", activeBossPresent = "visible_boss",
+}
+
+local function FieldMetadata(state, temporary, context, hpSource)
+    local metadata = {}
+    local refreshed = tonumber(temporary.lastRefreshTime) or state.observedAt
+    for flag, value in pairs(state) do
+        if string.sub(flag, -5) == "Known" then
+            local key = string.sub(flag, 1, -6)
+            local source = observationSources[key]
+            if key == "stance" and temporary.stance ~= nil then source = nil end
+            if string.sub(key, -8) == "Cooldown" then source = "Cat2.GetSpellCooldown" end
+            if key == "targetMaxHealth" then source = hpSource end
+            if key == "meleeCountLower" or key == "meleeCountUpper" then source = state.meleeCountSource end
+            if context and context[key] ~= nil and key ~= "gcd" and key ~= "rage"
+                and key ~= "targetPercentHealth" then source = "context" end
+            if FirstValue(context, temporary, flag) == false then
+                value = false
+                state[flag] = false
+            end
+            metadata[key] = {
+                known = value == true,
+                observedAt = source and state.observedAt or refreshed,
+                source = source or "Cat2.PlayerInformation",
+            }
+        end
+    end
+    state.fieldMeta = metadata
+end
+
+local function ObserveWarrior(state, context, temporary)
+    state.stance = ObserveStance(FirstValue(context, temporary, "stance"))
+    state.stanceKnown = state.stance ~= nil
+    state.combatAgeMs = FirstValue(context, temporary, "combatAgeMs")
+    if state.inCombat and combatStartedAt then
+        state.combatAgeMs = Milliseconds(state.observedAt - combatStartedAt)
+    elseif state.inCombatKnown and not state.inCombat then
+        state.combatAgeMs = 0
+    end
+    -- Cat measures time in combat with this target. A GUID change without a
+    -- PLAYER_TARGET_CHANGED event also advances the epoch in BuildState.
+    state.targetAcquiredAt = targetAcquiredAt
+    if state.inCombat and targetAcquiredAt then
+        local age = Milliseconds(state.observedAt - targetAcquiredAt)
+        state.combatAgeMs = math.min(age, tonumber(state.combatAgeMs) or age)
+    end
+    state.combatAgeMsKnown = Nonnegative(state.combatAgeMs)
+    state.targetCombatAgeMs, state.targetCombatAgeMsKnown = state.combatAgeMs, state.combatAgeMsKnown
+    state.sweepingStrikesCooldown, state.sweepingStrikesCooldownKnown = ProbeSpellCooldown(sweepingSpellNames)
+    state.deathWishCooldown, state.deathWishCooldownKnown = ProbeSpellCooldown(deathWishSpellNames)
+    state.recklessnessCooldown, state.recklessnessCooldownKnown = ProbeSpellCooldown(recklessnessSpellNames)
+    state.berserkerRageCooldown, state.berserkerRageCooldownKnown = ProbeSpellCooldown(berserkerRageSpellNames)
+    local cost = FirstValue(context, temporary, "sweepingCost")
+    if cost == nil then cost = brain.CalibratedSweepingStrikesCost end
+    if cost == nil and type(BrainOfCatCharacterDB) == "table" then
+        cost = BrainOfCatCharacterDB.sweepingStrikesCost
+    end
+    local controller = BrainOfCat.TrackAPolicyBrain
+    if cost == nil and controller and controller.Policy then
+        cost = controller.Policy.sweeping_cost_default
+    end
+    state.sweepingCost = cost == 20 and 20 or 30
+    state.sweepingCostKnown = cost == nil or cost == 0 or cost == 20 or cost == 30
+    local buffs = temporary.buff
+    local known = type(buffs) == "table" and temporary.initialized ~= false
+    state.sweepingActiveKnown, state.flurryActiveKnown, state.battleShoutActiveKnown = known, known, known
+    state.sweepingActive = known and (buffs["横扫攻击"] or buffs["Sweeping Strikes"]) and true or false
+    state.flurryActive = known and (buffs["乱舞"] or buffs["Flurry"]) and true or false
+    state.battleShoutActive = known and (buffs["战斗怒吼"] or buffs["Battle Shout"]) and true or false
+    ObserveSlam(state)
+    ObserveReadiness(state, FirstValue(context, temporary, "actionReady"))
+    state.weaponMode = FirstValue(context, temporary, "weaponMode")
+    state.weaponModeKnown = FirstValue(context, temporary, "weaponModeKnown")
+    state.hasSweepingStrikes = FirstValue(context, temporary, "hasSweepingStrikes")
+    state.hasBloodthirst = FirstValue(context, temporary, "hasBloodthirst")
+    state.hasSweepingStrikesKnown = FirstValue(context, temporary, "hasSweepingStrikesKnown")
+    state.hasBloodthirstKnown = FirstValue(context, temporary, "hasBloodthirstKnown")
+    local offhand = FirstValue(context, temporary, "offhandSwingRemaining")
+    local offhandAt = FirstValue(context, temporary, "offhandSwingObservedAt")
+    local fresh = not equipmentChangedAt or offhandEvent == true
+    if offhandAt ~= nil then
+        fresh = Nonnegative(offhandAt) and offhandAt <= state.observedAt
+            and (not equipmentChangedAt or offhandAt > equipmentChangedAt)
+    end
+    state.offhandSwingKnown = fresh and Nonnegative(offhand)
+        and FirstValue(context, temporary, "offhandSwingKnown") == true
+    local fingerprint = brain.GetTrackFingerprint(state, context)
+    for key, value in pairs(fingerprint) do state[key] = value end
+    state.offhandSwingRemainingKnown = state.offhandSwingKnown
+    if state.offhandSwingKnown then state.offhandSwingRemaining = offhand end
+end
+
 -- ConfigurationRunner refreshes this context snapshot once before normal cards execute.
 function brain.BuildState(context)
-    local playerInformation = context and context.playerInformation or Cat2.PlayerInformation
+    local playerInformation = context and context.playerInformation or Cat2 and Cat2.PlayerInformation
     local basic = playerInformation and playerInformation.basic or {}
     local temporary = playerInformation and playerInformation.temporary or {}
+    playerGUID = basic.guid
     local nearbyEnemies = nil
     local nearbyEnemiesKnown = false
+    local nearbyUnits, totalEnemies, livingEnemies
+    if targetObserved and lastTargetGUID ~= temporary.targetGUID then ChangeEpoch(true) end
+    if not targetAcquiredAt and temporary.targetExists then targetAcquiredAt = ObservationTime() end
+    targetObserved, lastTargetGUID = true, temporary.targetGUID
     local power = temporary.power or 0
     local maximumPower = temporary.maximumPower or 0
     local powerType = temporary.powerType
@@ -782,7 +1594,7 @@ function brain.BuildState(context)
         ProbeMainHandSwingRemaining(temporary.inCombat == true)
     local queuedSwing, queuedSwingKnown = ProbeQueuedSwing()
     local targetLevel, targetLevelKnown =
-        ProbeTargetLevel(temporary.targetExists and true or false)
+        ProbeTargetLevel(temporary.targetExists and true or false, temporary.targetLevel)
 
     -- WoW reports the active resource as a numeric power type. Keep the generic
     -- value for every class, and expose typed values only when they really are
@@ -802,11 +1614,13 @@ function brain.BuildState(context)
         maximumMana = temporary.maxMana or 0
     end
 
-    if temporary.targetExists and Cat2.SuperWoW and type(Cat2.ScanNearbyEnemies) == "function" then
-        local scannedEnemies = Cat2.ScanNearbyEnemies(7)
-        if type(scannedEnemies) == "number" then
+    if temporary.targetExists and Cat2 and Cat2.SuperWoW and type(Cat2.ScanNearbyEnemies) == "function" then
+        local ok, scannedEnemies, total, visible, living = pcall(Cat2.ScanNearbyEnemies, 7)
+        if ok and Nonnegative(scannedEnemies) and scannedEnemies == math.floor(scannedEnemies)
+            and (total == nil or (Nonnegative(total) and total >= scannedEnemies and total == math.floor(total))) then
             nearbyEnemies = scannedEnemies
             nearbyEnemiesKnown = true
+            nearbyUnits, totalEnemies, livingEnemies = visible, total, living
         end
     end
 
@@ -819,9 +1633,8 @@ function brain.BuildState(context)
     -- decision-time observations separate; neither is distanceFromTarget.
     local targetMeleeDistance, targetMeleeRange, targetAOEDistance, targetContraAOERange
     if temporary.targetExists and type(UnitXP) == "function" then
-        local meleeOK, melee = pcall(
-            UnitXP, "distanceBetween", "player", "target", "meleeAutoAttack")
-        if meleeOK and type(melee) == "number" and melee >= 0 then
+        local melee = ProbeMeleeDistance(context, temporary)
+        if melee ~= nil then
             targetMeleeDistance = melee
             targetMeleeRange = melee == 0
         end
@@ -835,9 +1648,22 @@ function brain.BuildState(context)
 
     local state = {
         capturedAt = capturedAt,
+        observedAt = capturedAt,
+        observationsComplete = FirstValue(context, temporary, "observationsComplete"),
+        nowMs = Milliseconds(capturedAt),
+        nowMsKnown = type(GetTime) == "function",
+        targetEpoch = targetEpoch,
+        targetEpochKnown = true,
+        equipmentEpoch = equipmentEpoch,
+        equipmentEpochKnown = true,
+        waveId = FirstValue(context, temporary, "waveId"),
+        waveIndex = FirstValue(context, temporary, "waveIndex"),
+        actionBarCacheGeneration = brain.actionBarCacheGeneration,
+        actionBarCacheMismatchCount = brain.actionBarCacheMismatchCount,
         classFile = basic.classFile,
         level = basic.level,
         inCombat = temporary.inCombat == true,
+        inCombatKnown = type(temporary.inCombat) == "boolean" and temporary.initialized ~= false,
         health = temporary.health or 0,
         maximumHealth = temporary.maximumHealth or 0,
         percentHealth = temporary.percentHealth or 0,
@@ -845,12 +1671,14 @@ function brain.BuildState(context)
         maximumPower = maximumPower,
         powerType = powerType,
         rage = rage,
+        rageKnown = powerType == 1 and Nonnegative(temporary.power) and temporary.initialized ~= false,
         maximumRage = maximumRage,
         energy = energy,
         maximumEnergy = maximumEnergy,
         mana = mana,
         maximumMana = maximumMana,
         gcd = temporary.gcd or 0,
+        gcdKnown = Nonnegative(temporary.gcd) and temporary.initialized ~= false,
         bloodrageCooldown = bloodrageCooldown,
         bloodrageCooldownKnown = bloodrageCooldownKnown,
         bloodthirstCooldown = bloodthirstCooldown,
@@ -876,12 +1704,30 @@ function brain.BuildState(context)
         targetIsBoss = temporary.targetIsBoss == true,
         targetMeleeDistance = targetMeleeDistance,
         targetMeleeRange = targetMeleeRange,
+        targetMeleeRangeKnown = targetMeleeRange ~= nil,
         targetAOEDistance = targetAOEDistance,
         targetContraAOERange = targetContraAOERange,
         targetBuffCount = CountTableEntries(temporary.targetBuff),
         nearbyEnemies = nearbyEnemies,
         nearbyEnemiesKnown = nearbyEnemiesKnown,
     }
+    local hpSource = ObserveTarget(state, context, temporary)
+    ObserveMelee(state, context, temporary, nearbyUnits, totalEnemies, livingEnemies)
+    ObserveWarrior(state, context, temporary)
+    -- Optional measured inputs. Route topology is supplied only in permissions.
+    for _, key in ipairs({"waveTtkMs", "projectedSlamHpPct"}) do
+        local value = FirstValue(context, temporary, key)
+        state[key .. "Known"] = FirstValue(context, temporary, key .. "Known") == true
+            and Nonnegative(value)
+        if state[key .. "Known"] then state[key] = value end
+    end
+    state.v30Active = FirstValue(context, temporary, "v30Active") == true
+    state.sweepingConsumeWithoutSecondary = FirstValue(context, temporary, "sweepingConsumeWithoutSecondary")
+    local controller = BrainOfCat.TrackAPolicyBrain
+    if state.track == "track_a" and controller and controller.ObserveCapabilities then
+        state = controller.ObserveCapabilities(state, context)
+    end
+    FieldMetadata(state, temporary, context, hpSource)
     local checkpoint = BrainOfCat.ShadowCheckpoint
     if type(checkpoint) == "table"
         and type(checkpoint.OnDecisionState) == "function" then
@@ -894,18 +1740,145 @@ function brain.BuildState(context)
     return state
 end
 
+-- A trace preserves the time of capture. All consumers compare it and the
+-- underlying field observations against the current game clock.
+local freshnessLimit = 0.5
+
+local function FreshAt(stamp, now)
+    return type(stamp) == "number" and stamp <= now and now - stamp <= freshnessLimit
+end
+
+function brain.IsFreshObservation(state, key, now)
+    if not state or state[key .. "Known"] ~= true or state[key] == nil then return false end
+    local meta = state.fieldMeta and state.fieldMeta[key]
+    now = now or ObservationTime()
+    if meta then return meta.known == true and FreshAt(meta.observedAt, now) end
+    return FreshAt(state.observedAt or state.capturedAt, now)
+end
+
+local function FreshWarriorInputs(state, now)
+    return type(GetTime) == "function" and state.nowMsKnown ~= false
+        and FreshAt(state.observedAt or state.capturedAt, now)
+        and brain.IsFreshObservation(state, "gcd", now)
+        and brain.IsFreshObservation(state, "rage", now)
+        and brain.IsFreshObservation(state, "targetPercentHealth", now)
+end
+
+function brain.FuryObservationsReady(state)
+    local now = ObservationTime()
+    if state.track ~= "track_b" or not FreshWarriorInputs(state, now) or state.targetPhysicalImmune
+        or not brain.IsFreshObservation(state, "targetMeleeRange", now) or state.targetMeleeRange ~= true
+        or (state.targetPercentHealth < 20 and state.actionReady
+            and state.actionReady["warrior.execute"] == false) then return false end
+    for _, key in ipairs({"nearbyEnemies", "queuedSwing", "targetLevel", "bloodrageCooldown",
+        "bloodthirstCooldown", "whirlwindCooldown", "meleeCountLower", "meleeCountUpper"}) do
+        if state[key .. "Known"] and not brain.IsFreshObservation(state, key, now) then return false end
+    end
+    return true
+end
+
+local coreMarkers = {"initialized", "lastRefreshTime", "gcdKnown", "powerKnown", "rageKnown",
+    "targetPercentHealthKnown", "targetHealthKnown"}
+
+local function CoreMarkersValid(source, now, required)
+    if not source then return not required end
+    for _, key in ipairs(coreMarkers) do
+        local value = source[key]
+        if value == nil then
+            if required and required[key] then return false end
+        elseif key == "lastRefreshTime" then
+            if not FreshAt(value, now) then return false end
+        elseif value ~= true then
+            return false
+        end
+    end
+    return true
+end
+
+-- Recheck the source of the trace without refreshing it or changing its
+-- timestamps. Immunity and melee range depend on the track's retarget rules.
+local function LiveCoreWarriorInputs(state, context, temporary, now, required)
+    if temporary and (not temporary.targetExists or not temporary.targetCanAttack or temporary.targetIsDead) then
+        return false, "target_legality_changed"
+    end
+    if not temporary or temporary.powerType ~= 1
+        or temporary.targetGUID ~= state.targetGUID
+        or not Nonnegative(temporary.power) or not Nonnegative(temporary.gcd)
+        or (state.targetHealthKnown and not Nonnegative(temporary.targetHealth))
+        or not Nonnegative(temporary.targetPercentHealth) or temporary.targetPercentHealth > 100
+        or not CoreMarkersValid(temporary, now, required and required.temporaryMarkers)
+        or not CoreMarkersValid(context, now, required and required.contextMarkers) then
+        return false, "missing_or_stale_observation"
+    end
+    return true
+end
+
+local function LiveFuryInputs(state, context, now)
+    local info = context and context.playerInformation or Cat2 and Cat2.PlayerInformation
+    local temporary = info and info.temporary
+    return LiveCoreWarriorInputs(state, context, temporary, now)
+        and not TargetPhysicalImmune(context, temporary)
+        and ProbeMeleeDistance(context, temporary) == 0
+end
+
+function brain.ValidateDecisionState(state, context)
+    if type(state) ~= "table" then return false, "unknown", "invalid_snapshot" end
+    local info = context and context.playerInformation or Cat2 and Cat2.PlayerInformation
+    local temporary = info and info.temporary
+    -- Never feed the old hand or signature spell flags back into this probe.
+    local live = brain.GetTrackFingerprint({classFile = info and info.basic and info.basic.classFile},
+        {playerInformation = info})
+    local targetChanged = temporary and state.targetGUID ~= temporary.targetGUID
+    if state.targetGUID and type(UnitExists) == "function" then
+        local exists, guid = UnitExists("target")
+        targetChanged = targetChanged or not exists or (guid and guid ~= state.targetGUID)
+    end
+    local now = ObservationTime()
+    state.nowMs = Milliseconds(now)
+    if live.track ~= state.track then return false, live.track, "track_changed" end
+    if state.targetEpoch ~= targetEpoch or state.equipmentEpoch ~= equipmentEpoch or targetChanged then
+        return false, live.track, "epoch_changed"
+    end
+    if state.track == "track_b" then
+        if not brain.FuryObservationsReady(state) or not LiveFuryInputs(state, context, now) then
+            return false, live.track, "missing_or_stale_observation"
+        end
+        return true, live.track
+    end
+    if not FreshWarriorInputs(state, now) then
+        return false, live.track, "missing_or_stale_observation"
+    end
+    local valid, reason = LiveCoreWarriorInputs(state, context, temporary, now)
+    if not valid then return false, live.track, reason end
+    if TargetPhysicalImmune(context, temporary) ~= state.targetPhysicalImmune then
+        return false, live.track, "target_legality_changed"
+    end
+    if state.targetMeleeRange == true and not (state.physicalRetargetKnown and state.physicalRetarget) then
+        if not brain.IsFreshObservation(state, "targetMeleeRange", now)
+            or ProbeMeleeDistance(context, temporary) ~= 0 then
+            return false, live.track, "melee_range_invalid"
+        end
+    end
+    return true, live.track
+end
+
 function brain.Propose(policyId, state, context)
     local resolver = brain.Policies[policyId]
     if type(resolver) ~= "function" then
         return nil, "BrainOfCat policy is not registered: " .. tostring(policyId)
     end
+    -- Direct policy calls can also receive an earlier trace with a live context.
+    if context and type(state) == "table" and state.track == "track_b"
+        and not LiveFuryInputs(state, context, ObservationTime()) then
+        return nil, "invalid_fury_observation"
+    end
 
-    local succeeded, rawProposal = pcall(resolver, state, context)
+    local succeeded, rawProposal, reason = pcall(resolver, state, context)
     if not succeeded then
         return nil, tostring(rawProposal)
     end
     if type(rawProposal) ~= "table" then
-        return nil, "BrainOfCat policy returned no proposal: " .. tostring(policyId)
+        return nil, reason or "BrainOfCat policy returned no proposal: " .. tostring(policyId)
     end
 
     return {
@@ -917,13 +1890,13 @@ function brain.Propose(policyId, state, context)
     }, nil
 end
 
-local function ExecuteStage(context, stage, cardIds, attempts)
+local function ExecuteStage(context, stage, cardIds, attempts, capture)
     if type(cardIds) ~= "table" then
         return false, nil
     end
     local actionIndex = 1
     local actionTotal = table.getn(cardIds)
-    while actionIndex <= actionTotal do
+    while actionIndex <= actionTotal and not capture.rejectionReason do
         local cardId = cardIds[actionIndex]
         local registry = Cat2.CardRegistry and Cat2.CardRegistry.ById
         local registered = registry and registry[cardId] ~= nil
@@ -943,7 +1916,7 @@ local function ExecuteStage(context, stage, cardIds, attempts)
                 attempt.error = string.sub(tostring(stoppedOrError), 1, 300)
                 return false, attempt.error
             end
-            attempt.stopped = stoppedOrError == true
+            attempt.stopped = not capture.rejectionReason and stoppedOrError == true
             if attempt.stopped then
                 return true, nil
             end
@@ -967,17 +1940,26 @@ end
 -- Brain live execution temporarily observes the concrete public WoW sinks
 -- used by Cat2 cards. The originals (including an enabled ExpertTrace wrapper)
 -- remain in the call chain and are restored before ExecuteProposal returns.
-local function BeginSinkCapture(decisionId)
+local function BeginSinkCapture(decisionId, context, state)
     local capture = {
         decisionId = decisionId,
         nextSequence = 1,
         actions = {},
         bindings = {},
     }
+    -- Cat2 may execute more than one card or change the target inside a
+    -- card. Reject before recording a sink or invoking the original API.
+    local function canSubmit()
+        if capture.rejectionReason then return false end
+        local valid, track, reason = brain.ValidateDecisionState(state, context)
+        if not valid then capture.rejectionReason = reason end
+        return valid
+    end
 
     if type(CastSpellByName) == "function" then
         local original = CastSpellByName
         local wrapper = function(spellName, onSelf)
+            if not canSubmit() then return false end
             local arguments = { arg1 = spellName }
             if onSelf ~= nil then
                 arguments.arg2 = onSelf
@@ -991,6 +1973,7 @@ local function BeginSinkCapture(decisionId)
     if type(QueueSpellByName) == "function" then
         local original = QueueSpellByName
         local wrapper = function(spellName)
+            if not canSubmit() then return false end
             AppendCapturedSink(
                 capture,
                 "QueueSpellByName",
@@ -1005,6 +1988,7 @@ local function BeginSinkCapture(decisionId)
     if type(UseAction) == "function" then
         local original = UseAction
         local wrapper = function(slot, checkCursor, onSelf)
+            if not canSubmit() then return false end
             local arguments = { arg1 = slot }
             if checkCursor ~= nil then
                 arguments.arg2 = checkCursor
@@ -1073,26 +2057,122 @@ end
 
 -- A strict true from any called card stops the plan. Off-GCD actions run first,
 -- then next-swing queue management, then ordinary GCD proposals.
-function brain.ExecuteProposal(context, proposal, decisionId)
+function brain.ExecuteProposal(context, proposal, decisionId, state)
     local attempts = {}
-    local capture = BeginSinkCapture(decisionId)
+    local capture = BeginSinkCapture(decisionId, context, state)
     local stopped, executionError =
-        ExecuteStage(context, "off_gcd", proposal.off_gcd, attempts)
+        ExecuteStage(context, "off_gcd", proposal.off_gcd, attempts, capture)
     if not stopped and not executionError then
-        stopped, executionError = ExecuteStage(context, "queue", proposal.queue, attempts)
+        stopped, executionError = ExecuteStage(context, "queue", proposal.queue, attempts, capture)
     end
     if not stopped and not executionError then
-        stopped, executionError = ExecuteStage(context, "gcd", proposal.gcd, attempts)
+        stopped, executionError = ExecuteStage(context, "gcd", proposal.gcd, attempts, capture)
     end
     local sinkActions = EndSinkCapture(capture)
-    return stopped, attempts, executionError, sinkActions
+    return stopped, attempts, executionError, sinkActions, capture.rejectionReason
 end
 
 function brain.PrepareInactiveFuryShadow(state, context)
     if type(state) ~= "table" or state.classFile ~= "WARRIOR" then
         return nil, "inactive Fury shadow is Warrior-only"
     end
+    if state.track ~= "track_b" then
+        return nil, "inactive Fury shadow requires Track B"
+    end
     return brain.Propose(brain.InactiveFuryShadowPolicyId, state, context)
+end
+
+-- Session-local, independent of the SavedVariables checkpoint and smoke quotas.
+-- Keep unmaterialized substeps even when the legacy log coalesces key repeats.
+brain.ContinuousShadowStream = {
+    capacity = 512, entries = {}, head = 1, count = 0, seq = 0, droppedRecordCount = 0,
+}
+
+function brain.ExportContinuousShadowStream()
+    local stream = brain.ContinuousShadowStream
+    local result = {}
+    for i = 1, stream.count do
+        local slot = 1 + math.mod(stream.head + i - 2, stream.size)
+        result[i] = CopyObservation(stream.entries[slot])
+    end
+    return result
+end
+
+function brain.RecordContinuousShadowEvent(entry)
+    local stream = brain.ContinuousShadowStream
+    local capacity = math.max(1, math.floor(tonumber(stream.capacity) or 512))
+    if stream.size ~= capacity then
+        local previous = brain.ExportContinuousShadowStream()
+        local remove = math.max(0, stream.count - capacity)
+        stream.droppedRecordCount = stream.droppedRecordCount + remove
+        stream.count, stream.head, stream.size = stream.count - remove, 1, capacity
+        stream.entries = {}
+        for i = 1, stream.count do stream.entries[i] = previous[i + remove] end
+    end
+    local slot = 1 + math.mod(stream.head + stream.count - 1, capacity)
+    if stream.count == capacity then
+        stream.head = 1 + math.mod(stream.head, capacity)
+        stream.droppedRecordCount = stream.droppedRecordCount + 1
+    else
+        stream.count = stream.count + 1
+    end
+    stream.seq = stream.seq + 1
+    local row = CopyObservation(entry)
+    row.seq, row.droppedRecordCount = stream.seq, stream.droppedRecordCount
+    stream.entries[slot] = row
+    return row.seq
+end
+
+local function RecordContinuousDecision(record, pairing, state, replay)
+    local d = pairing.decision or {}
+    local knownMask, age = {}, 0
+    local now = type(GetTime) == "function" and GetTime() or record.capturedAt
+    for key, meta in pairs(state.fieldMeta or {}) do
+        knownMask[key] = meta.known == true
+        if meta.known and meta.observedAt then
+            age = math.max(age, now - meta.observedAt)
+        end
+    end
+    local first = record.proposal.off_gcd[1] or record.proposal.queue[1] or record.proposal.gcd[1]
+    local queue = state.queuedSwing or "UNKNOWN"
+    local rejected = pairing.rejectionReason or record.error or pairing.proposalError
+    local submitted = pairing.submittedAction
+    if not submitted and record.expertActual.sinkActions[1] then
+        submitted = record.expertActual.sinkActions[1].args.arg1 or record.expertActual.sinkActions[1].api
+    end
+    local row = {
+        sessionId = state.checkpointSessionId or record.runtimeSessionId,
+        pullId = state.checkpointPullId or false, decisionId = record.decisionId,
+        substep = pairing.substep or 1, proposalId = d.proposalId or false,
+        invalidatedProposalId = pairing.invalidatedProposalId,
+        policyId = record.policyId, policyHash = pairing.policyHash or "unknown",
+        track = state.track or "unknown", observationTimestamp = record.capturedAt,
+        knownMask = knownMask, observationAgeMs = math.floor(age * 1000 + 0.5),
+        baseAction = d.baseAction or (not pairing.decision and first) or false,
+        macroMode = d.macroMode or "DELEGATE", optionVariant = d.optionVariant or false,
+        resourceMask = d.resourceMask or {}, outcome = d.outcome or (first and "ACTION") or "NOOP",
+        candidateAction = d.action or first or false, delegateReason = d.delegateReason or false,
+        submittedAction = submitted or false,
+        receipt = pairing.receipt or (rejected and "rejected") or (submitted and "pending") or "none",
+        rejectionReason = rejected or false, queueBefore = queue,
+        queueAfter = pairing.queueAfter or (submitted and "UNKNOWN") or queue,
+        targetEpoch = state.targetEpoch or 0, equipmentEpoch = state.equipmentEpoch or 0,
+        runtimeUs = pairing.runtimeUs or false, offhandTimingMissing = state.offhandTimingMissing,
+    }
+    if replay then
+        -- An updated evaluation owns the original slot. Never advance the
+        -- ring or resurrect a row already evicted during a nested trace.
+        local entries = brain.ContinuousShadowStream.entries
+        for slot, previous in pairs(entries) do
+            if previous.decisionId == record.decisionId then
+                row.seq, row.droppedRecordCount = previous.seq, previous.droppedRecordCount
+                entries[slot] = CopyObservation(row)
+                break
+            end
+        end
+    else
+        brain.RecordContinuousShadowEvent(row)
+    end
 end
 
 local function IsPendingTargetShadowSample(record)
@@ -1101,8 +2181,9 @@ local function IsPendingTargetShadowSample(record)
     local actual = type(record) == "table" and record.expertActual or nil
     return type(record) == "table" and record.mode == "shadow"
         and type(candidate) == "table"
-        and candidate.requestedPolicyId == brain.InactiveFuryShadowPolicyId
-        and candidate.policyId == brain.InactiveFuryShadowPolicyId
+        and candidate.requestedPolicyId == candidate.policyId
+        and (candidate.policyId == brain.InactiveFuryShadowPolicyId
+            or (record.policyKind == "track_a_stateful_v1" and candidate.policyId == record.policyId))
         and candidate.proposalAvailable == true
         and candidate.executed == false
         and type(sample) == "table" and sample.status == "pending"
@@ -1125,14 +2206,70 @@ local function CoalesceLatestPendingShadowPress(entries, record)
         return
     end
     local previous = entries[latestIndex]
-    if not IsPendingTargetShadowSample(previous)
-        or previous.runtimeSessionId ~= record.runtimeSessionId then
+    if not IsPendingTargetShadowSample(previous) or previous.expertTraceOpen
+        or previous.runtimeSessionId ~= record.runtimeSessionId
+        or previous.policyId ~= record.policyId
+        or previous.candidateShadow.policyId ~= record.candidateShadow.policyId
+        or type(previous.state) ~= "table"
+        or previous.state.track ~= record.state.track
+        or previous.state.checkpointSessionId ~= record.state.checkpointSessionId
+        or previous.state.checkpointPullId ~= record.state.checkpointPullId
+        or previous.state.pullId ~= record.state.pullId
+        or previous.state.targetEpoch ~= record.state.targetEpoch
+        or previous.state.equipmentEpoch ~= record.state.equipmentEpoch then
         return
     end
     record.shadowSample.coalescedMacroEvaluations =
         (tonumber(previous.shadowSample.coalescedMacroEvaluations) or 1) + 1
     table.remove(entries, latestIndex)
 end
+
+-- Cat2 clears CurrentExecutionContext before ExpertTrace closes. Keep the
+-- live inputs outside SavedVariables, with a separate source for each press.
+local shadowSources = setmetatable({}, {__mode = "k"})
+
+local function SuppliedMarkers(source)
+    if not source then return nil end
+    local supplied = {}
+    for _, key in ipairs(coreMarkers) do
+        if source[key] ~= nil then supplied[key] = true end
+    end
+    return supplied
+end
+
+local function ArmShadowValidation(sample, context)
+    context = context or Cat2 and Cat2.CurrentExecutionContext
+    local info = context and context.playerInformation or Cat2 and Cat2.PlayerInformation
+    shadowSources[sample] = {
+        context = context, usesContextInfo = context and context.playerInformation ~= nil,
+        contextMarkers = SuppliedMarkers(context),
+        temporaryMarkers = SuppliedMarkers(info and info.temporary),
+    }
+end
+
+local function ValidatePendingShadow(record)
+    local sample = record.shadowSample
+    if not sample or sample.materialized or (sample.status ~= "pending" and sample.status ~= "bound") then
+        return false
+    end
+    local source = shadowSources[sample]
+    local context = source and source.context
+    -- Read the original provider again. Losing its player information must
+    -- not silently switch the sample to a different provider.
+    local info = Cat2 and Cat2.PlayerInformation
+    if source and source.usesContextInfo then info = context.playerInformation end
+    local now = ObservationTime()
+    local valid, reason = LiveCoreWarriorInputs(record.state, context, info and info.temporary, now, source)
+    -- A delayed server result may outlive the decision freshness window.
+    -- Require a fresh decision through submission and trace closure.
+    if valid and (record.expertTraceFinalizedAt or FreshWarriorInputs(record.state, now)) then return true end
+    sample.status = "invalidated"
+    sample.blockedReason = reason or "missing_or_stale_observation"
+    shadowSources[sample] = nil
+    return false
+end
+
+local FindDecision
 
 function brain.RecordDecision(context, state, proposal, mode, attempts, stopped, executionError, pairing)
     local database = EnsureLogDatabase()
@@ -1168,6 +2305,11 @@ function brain.RecordDecision(context, state, proposal, mode, attempts, stopped,
         -- below distinguish a proposed policy from the action actually seen.
         policyId = proposal and proposal.policyId or requestedPolicyId,
         policyKind = proposal and proposal.policyKind,
+        proposalId = pairing.decision and pairing.decision.proposalId,
+        delegateReason = pairing.decision and pairing.decision.delegateReason or false,
+        submittedAction = pairing.submittedAction,
+        receipt = pairing.receipt,
+        rejectionReason = pairing.rejectionReason,
         state = CopyState(state),
         proposal = CopyProposal(proposal),
         attempts = CopyAttempts(attempts),
@@ -1197,7 +2339,7 @@ function brain.RecordDecision(context, state, proposal, mode, attempts, stopped,
             expertTraceLinks = {},
         },
         candidateShadow = {
-            requestedPolicyId = brain.InactiveFuryShadowPolicyId,
+            requestedPolicyId = candidateProposal and candidateProposal.policyId or brain.InactiveFuryShadowPolicyId,
             policyId = candidateProposal and candidateProposal.policyId,
             policyKind = candidateProposal and candidateProposal.policyKind,
             proposalAvailable = candidateProposal ~= nil,
@@ -1220,6 +2362,47 @@ function brain.RecordDecision(context, state, proposal, mode, attempts, stopped,
         ),
     }
 
+    -- ExpertTrace binds synchronous events before a sink returns. Complete
+    -- that same record in place, retaining the original causal generations,
+    -- event history and trace links instead of copying the sink a second time.
+    local entry = pairing.traceEntry
+    if entry then record.expertTraceOpen = true end
+    local existing = entry and entry.decisionId == decisionId and FindDecision(decisionId)
+    if existing and (existing.shadowSample.status == "invalidated"
+        or record.candidateShadow.policyId == existing.candidateShadow.policyId) then
+        record.shadowSample = existing.shadowSample
+    elseif candidateProposal then
+        ArmShadowValidation(record.shadowSample, context)
+    end
+    if existing then
+        local replay = not existing.awaitingPolicy
+        -- A PENDING replay has no new sink. Keep the proposal and receipt
+        -- that actually submitted the action on this reserved decision.
+        if replay and (existing.submittedAction or existing.attempts[1]) and not copiedSinks[1] then
+            return existing
+        end
+        record.expertActual = existing.expertActual
+        record.observedActualOutcome = existing.observedActualOutcome
+        if executionRequested then
+            record.expertActual.proposalAvailable = true
+            record.expertActual.proposal = CopyProposal(proposal)
+        end
+        if replay then
+            -- A stale re-evaluation may revoke a proposal. Clear optional
+            -- fields that the replacement no longer has before copying it.
+            existing.policyKind, existing.proposalId, existing.submittedAction = nil, nil, nil
+            existing.receipt, existing.rejectionReason, existing.error = nil, nil, nil
+        end
+        for key, value in pairs(record) do existing[key] = value end
+        existing.awaitingPolicy = nil
+        RecordContinuousDecision(existing, pairing, state or {}, replay)
+        return existing
+    end
+    if pairing.awaitingPolicy then
+        record.awaitingPolicy = true
+    else
+        RecordContinuousDecision(record, pairing, state or {})
+    end
     CoalesceLatestPendingShadowPress(database.entries, record)
     while table.getn(database.entries) >= brain.MaxLogEntries do
         table.remove(database.entries, 1)
@@ -1228,7 +2411,7 @@ function brain.RecordDecision(context, state, proposal, mode, attempts, stopped,
     return record
 end
 
-local function FindDecision(decisionId)
+FindDecision = function(decisionId)
     if type(decisionId) ~= "string" or decisionId == "" then
         return nil
     end
@@ -1269,6 +2452,7 @@ function brain.BeginExternalExpertDecision(traceRecord, reservation)
         {
             decisionId = decisionId,
             runtimeSessionId = reservation.runtimeSessionId,
+            awaitingPolicy = true,
             requestedPolicyId = "expert:" .. tostring(expertName),
             proposalError = "black-box expert proposal is unavailable; sink actions are observed",
             candidateProposal = reservation.candidateProposal,
@@ -1304,6 +2488,7 @@ function brain.AttachExternalExpertSinkIntent(traceRecord, reservation, sink)
     if type(record) ~= "table" then
         return nil
     end
+    ValidatePendingShadow(record)
     sink.decisionId = record.decisionId
     sink.generation = sink.generation
         or (record.decisionId .. ":sink-" .. tostring(sink.seq or 0)
@@ -1332,8 +2517,7 @@ function brain.AttachExternalExpertSinkIntent(traceRecord, reservation, sink)
         table.insert(outcome.actions, actions[1])
         outcome.status = outcome.telemetry.available and "pending"
             or "telemetry_unavailable"
-        outcome.endReason = outcome.telemetry.available and nil
-            or "telemetry_unavailable"
+        outcome.endReason = not outcome.telemetry.available and "telemetry_unavailable" or nil
         outcome.actionAttribution = "expert_sink_causal_v4"
         outcome.causalValidated = false
     else
@@ -1841,7 +3025,7 @@ function brain.RefreshObservedOutcomeStatus(record)
     end
     local sample = record.shadowSample
     if record.expertTraceOpen ~= true and type(sample) == "table"
-        and sample.materialized ~= true and allTerminal then
+        and sample.materialized ~= true and sample.status ~= "invalidated" and allTerminal then
         if not outcome.causalValidated then
             sample.status = "failed"
             sample.blockedReason = outcome.endReason
@@ -2020,7 +3204,7 @@ local function UpdateOutcomeFromEvent(record, action, eventName, eventRecord)
         if expectedResults > 0 then
             action.expectedResults = expectedResults
         end
-        if action.family == "bloodrage"
+        if action.family == "bloodrage" or action.family == "sweeping_strikes"
             or ((rawTargetsHit or rawTargetsMissed) and expectedResults == 0) then
             action.status = "go_no_result"
         else
@@ -2099,9 +3283,7 @@ end
 
 local function UpdateShadowSampleFromEvent(record, action, eventName, eventRecord)
     local sample = type(record) == "table" and record.shadowSample or nil
-    if type(sample) ~= "table" or sample.materialized == true
-        or sample.status == "ineligible" or sample.status == "expired"
-        or sample.status == "failed" then
+    if type(sample) ~= "table" or not ValidatePendingShadow(record) then
         return false
     end
 
@@ -2175,6 +3357,7 @@ local function UpdateShadowSampleFromEvent(record, action, eventName, eventRecor
         return false
     end
 
+    shadowSources[sample] = nil
     sample.status = "confirmed"
     sample.materialized = true
     sample.blockedReason = nil
@@ -2223,10 +3406,17 @@ function brain.FinalizeExternalExpertDecision(decisionId)
         return false
     end
     record.expertTraceOpen = false
+    if record.awaitingPolicy then
+        -- No Brain card ran. The enclosing expert owns this decision.
+        record.awaitingPolicy = nil
+        RecordContinuousDecision(record, {}, record.state)
+    end
+    ValidatePendingShadow(record)
+    local sample = record.shadowSample
     record.expertTraceFinalizedAt = type(GetTime) == "function" and GetTime() or 0
     brain.RefreshObservedOutcomeStatus(record)
+    if sample and sample.status == "invalidated" then return true end
     local outcome = record.observedActualOutcome
-    local sample = record.shadowSample
     local actionTotal = type(outcome) == "table"
         and table.getn(outcome.actions or {}) or 0
     if actionTotal == 0 then
@@ -2561,6 +3751,7 @@ function brain.ObserveCalibrationRecord(eventRecord)
 end
 
 function brain.CloseRuntimeSession(reason)
+    ResetMeleeScan()
     local entries = EnsureLogDatabase().entries
     local recordIndex = 1
     local recordTotal = table.getn(entries)

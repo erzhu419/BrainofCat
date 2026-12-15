@@ -1,0 +1,53 @@
+{
+  "schema": "track_a_compiled_policy/v1",
+  "policy_id": "track_a_cat_shadow_v1",
+  "base_expert": "cat",
+  "sweeping_cost_default": 30,
+  "allow_1t_precast": false,
+  "allow_o4": false,
+  "o3_ww_first_tiebreak": true,
+  "s5_opener_stance_first": true,
+  "macro_rules": [
+    {
+      "resource": "sweeping_strikes",
+      "mode": "USE",
+      "route": "declared_pack",
+      "trigger_min_targets": 2,
+      "delay_ms": 3000
+    }
+  ],
+  "macro_stock": {
+    "mighty_rage_potion": 2,
+    "goblin_sapper_charge": 1,
+    "juju_flurry": 3
+  },
+  "option_rules": [
+    {
+      "option_id": "O5",
+      "predicates": []
+    },
+    {
+      "option_id": "O3",
+      "predicates": []
+    },
+    {
+      "option_id": "O3_WW_FIRST",
+      "predicates": [
+        [
+          "target_max_hp",
+          ">=",
+          115200
+        ]
+      ]
+    },
+    {
+      "option_id": "O1",
+      "predicates": []
+    },
+    {
+      "option_id": "O2",
+      "predicates": []
+    }
+  ],
+  "policy_hash": "04214f107beb21e9b45f1088ddca971aa0f4dd5666eade6e343adc53a509dcb5"
+}

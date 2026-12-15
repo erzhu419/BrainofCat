@@ -19,6 +19,7 @@ bridge.FuryActionCardIds = {
 bridge.MacroName = "BoC Brain"
 bridge.MacroBody = "/boc run"
 bridge.ShadowPolicyId = "fury_combined_candidate_shadow_v1"
+bridge.TrackAShadowPolicyId = "track_a_cat_shadow_v1"
 bridge.Ready = false
 bridge.CreatedThisSession = false
 bridge.CompletedThisSession = false
@@ -184,7 +185,7 @@ local function StopOwnedCausalTrace()
     bridge.CausalTraceOwned = false
 end
 
-function bridge.OutcomeSequenceIsCausal(outcome)
+function bridge.OutcomeSequenceIsCausal(outcome, decisionId)
     local actions = type(outcome) == "table" and outcome.actions or nil
     local brain = BrainOfCat and BrainOfCat.PolicyBrain or nil
     if type(outcome) ~= "table" or outcome.status ~= "complete"
@@ -196,50 +197,79 @@ function bridge.OutcomeSequenceIsCausal(outcome)
         or type(brain.OutcomeActionIsCausallyExplained) ~= "function" then
         return false
     end
-    local actionIndex = 1
-    local actionTotal = table.getn(actions)
-    while actionIndex <= actionTotal do
-        local action = actions[actionIndex]
+    for _, action in pairs(actions) do
         if type(action) ~= "table" or type(action.decisionId) ~= "string"
+            or action.decisionId ~= decisionId
             or tonumber(action.sinkSeq) == nil
             or type(action.generation) ~= "string"
             or tonumber(action.issuedOrdinal) == nil
             or not brain.OutcomeActionIsCausallyExplained(action) then
             return false
         end
-        actionIndex = actionIndex + 1
     end
     return true
 end
 
-function bridge.OnActualActionMaterialized(entry)
+local function SinkActionsMatchDecision(sinks, decisionId)
+    for _, sink in pairs(sinks) do
+        if type(sink) ~= "table" or sink.decisionId ~= decisionId then
+            return false
+        end
+    end
+    return true
+end
+
+function bridge.IsTrackAShadowExportEligible(entry)
     local candidate = type(entry) == "table" and entry.candidateShadow or nil
-    local sample = type(entry) == "table" and entry.shadowSample or nil
-    local actual = type(entry) == "table" and entry.expertActual or nil
-    local outcome = type(entry) == "table" and entry.observedActualOutcome or nil
-    local decisionId = type(entry) == "table" and entry.decisionId or nil
-    if type(entry) ~= "table" or tonumber(entry.schemaVersion) ~= 2
-        or type(candidate) ~= "table"
+    local controller = BrainOfCat.TrackAPolicyBrain
+    return type(candidate) == "table" and entry.mode == "shadow"
+        and entry.policyKind == "track_a_stateful_v1"
+        and type(entry.state) == "table" and entry.state.track == "track_a"
+        and entry.state.decisionId == entry.decisionId
+        and type(entry.state.nowMs) == "number"
+        and (not entry.delegateReason or entry.delegateReason == "cat")
+        and type(controller) == "table" and type(controller.RequiredObservationsKnown) == "function"
+        and controller.RequiredObservationsKnown(entry.state, true)
+        and entry.policyId == bridge.TrackAShadowPolicyId
+        and candidate.requestedPolicyId == bridge.TrackAShadowPolicyId
+        and candidate.policyId == bridge.TrackAShadowPolicyId
+        and bridge.ShadowPairIsConfirmed(entry)
+        and entry.shadowSample.actionDecisionId == entry.decisionId
+        and SinkActionsMatchDecision(entry.expertActual.sinkActions, entry.decisionId)
+end
+
+-- Count eligibility separately. A Track A pair must never advance or close
+-- the Fury CustomData session, or claim a successful durable export.
+local function CountTrackAEligiblePair(entry)
+    local sample = entry.shadowSample
+    if sample.trackAExportEligible then return false end
+    BrainOfCatCharacterDB = BrainOfCatCharacterDB or {}
+    local counter = BrainOfCatCharacterDB.trackAShadowExportV1
+    if type(counter) ~= "table" or counter.policyId ~= bridge.TrackAShadowPolicyId then
+        counter = {policyId = bridge.TrackAShadowPolicyId, count = 0}
+        BrainOfCatCharacterDB.trackAShadowExportV1 = counter
+    end
+    if counter.lastDecisionId == entry.decisionId
+        and counter.lastRuntimeSessionId == entry.runtimeSessionId then return false end
+    sample.trackAExportEligible = true
+    counter.lastDecisionId, counter.lastRuntimeSessionId = entry.decisionId, entry.runtimeSessionId
+    counter.count = (tonumber(counter.count) or 0) + 1
+    return true
+end
+
+function bridge.OnActualActionMaterialized(entry)
+    if bridge.IsTrackAShadowExportEligible(entry) then return CountTrackAEligiblePair(entry) end
+    local candidate = type(entry) == "table" and entry.candidateShadow or nil
+    if type(candidate) ~= "table"
+        or type(entry.state) ~= "table" or entry.state.track ~= "track_b"
         or candidate.requestedPolicyId ~= bridge.ShadowPolicyId
         or candidate.policyId ~= bridge.ShadowPolicyId
-        or candidate.proposalAvailable ~= true
-        or candidate.executed ~= false
-        or type(sample) ~= "table"
-        or tonumber(sample.contractVersion) ~= 4
-        or sample.status ~= "confirmed"
-        or sample.materialized ~= true
-        or sample.counted == true
-        or type(actual) ~= "table"
-        or actual.attribution ~= "expert_sink_causal_v4"
-        or table.getn(actual.sinkActions or {}) == 0
-        or not bridge.OutcomeSequenceIsCausal(outcome)
-        or type(outcome.telemetry) ~= "table"
-        or outcome.telemetry.available ~= true
-        or type(decisionId) ~= "string" or decisionId == ""
+        or not bridge.ShadowPairIsConfirmed(entry)
     then
         return false
     end
 
+    local sample, decisionId = entry.shadowSample, entry.decisionId
     local smoke = EnsureShadowSmokeState()
     if decisionId == smoke.lastDecisionId or smoke.count >= smoke.target then
         return false
@@ -282,6 +312,32 @@ function bridge.OnActualActionMaterialized(entry)
         )
     end
     RefreshProgressPanel()
+    return true
+end
+
+function bridge.ShadowPairIsConfirmed(entry)
+    if type(entry) ~= "table" or tonumber(entry.schemaVersion) ~= 2 then return false end
+    local candidate, sample = entry.candidateShadow, entry.shadowSample
+    local actual, outcome, decisionId = entry.expertActual, entry.observedActualOutcome, entry.decisionId
+    if type(candidate) ~= "table"
+        or candidate.proposalAvailable ~= true
+        or candidate.executed ~= false
+        or type(sample) ~= "table"
+        or tonumber(sample.contractVersion) ~= 4
+        or sample.status ~= "confirmed"
+        or sample.materialized ~= true
+        or sample.counted == true
+        or type(actual) ~= "table"
+        or actual.attribution ~= "expert_sink_causal_v4"
+        or type(actual.sinkActions) ~= "table"
+        or table.getn(actual.sinkActions or {}) == 0
+        or not bridge.OutcomeSequenceIsCausal(outcome, decisionId)
+        or type(outcome.telemetry) ~= "table"
+        or outcome.telemetry.available ~= true
+        or type(decisionId) ~= "string" or decisionId == ""
+    then
+        return false
+    end
     return true
 end
 

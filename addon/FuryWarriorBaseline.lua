@@ -13,6 +13,9 @@ local function FuryWarriorRuleBaseline(state)
     if type(state) ~= "table" or state.classFile ~= "WARRIOR" then
         return proposal
     end
+    if not brain.FuryObservationsReady(state) then
+        return nil, "invalid_fury_observation"
+    end
     if not state.targetExists or not state.targetCanAttack or state.targetIsDead then
         return proposal
     end

@@ -151,12 +151,13 @@ local function FinishEntry(record, previousEntry, errorMessage)
         and (record.expert ~= "Contra" or record.policyEntered == true) then
         brain.RecordExternalExpertDecision(record, reservation)
     end
-    if type(previousEntry) == "table" and type(record.decisionId) == "string" then
-        previousEntry.childDecisionId = record.decisionId
-    end
-    if type(previousEntry) ~= "table" and type(record.decisionId) == "string"
-        and type(brain.FinalizeExternalExpertDecision) == "function" then
-        brain.FinalizeExternalExpertDecision(record.decisionId)
+    if type(record.decisionId) == "string" then
+        -- A parent with its own decision cannot finalize this child's ID.
+        if previousEntry and (not previousEntry.decisionId or previousEntry.decisionId == record.decisionId) then
+            previousEntry.childDecisionId = record.decisionId
+        elseif type(brain.FinalizeExternalExpertDecision) == "function" then
+            brain.FinalizeExternalExpertDecision(record.decisionId)
+        end
     end
 end
 

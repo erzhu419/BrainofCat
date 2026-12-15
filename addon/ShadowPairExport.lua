@@ -206,6 +206,9 @@ end
 function exporter.Record(entry, ordinal, target)
     local sample = type(entry) == "table" and entry.shadowSample or nil
     local decisionId = type(entry) == "table" and entry.decisionId or nil
+    if type(entry) ~= "table" or type(entry.state) ~= "table" or entry.state.track ~= "track_b" then
+        return false, "fury_track_unverified"
+    end
     if type(sample) ~= "table" or sample.status ~= "confirmed"
         or sample.materialized ~= true or sample.counted ~= true
         or type(decisionId) ~= "string" or decisionId == "" then

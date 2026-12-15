@@ -3,6 +3,7 @@
   "policy_id": "fury_combined_candidate_shadow_v1",
   "policy_kind": "level_conditioned_simulator_candidate_inactive_shadow",
   "activate": false,
+  "require_fresh_fury_observations": true,
   "source_candidate": "configs/policies/fury_level_conditioned_candidate_v1.json",
   "translation_contract": {
     "status": "INACTIVE_SHADOW_ONLY",

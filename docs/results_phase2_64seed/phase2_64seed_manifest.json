@@ -1,0 +1,132 @@
+{
+  "experiments": {
+    "conf1_v30_B_heuristic_64seed": {
+      "allow_1t_precast": false,
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "entry_mode": "fresh",
+      "gate1": "PASS",
+      "policy_sha256": "2c94b02649ee5b873c16fb95d48772c8ad6c2babc7c15d17968f4abc6a2f31e6",
+      "press_ms": 250,
+      "profile": "v30_B",
+      "seeds": 64,
+      "shards": 384,
+      "summary_sha256": "57ff2b3e8e9f8b2a8e01a60a3529d1eefbd69cca921abab228f2c150f4d562c6",
+      "technical_invalids": 0,
+      "title": "Conf-1: v30_B + M_O v2.1 + Upgraded Options O1..O5 (64 Holdout Seeds)"
+    },
+    "conf2_v30_B_distilled_64seed": {
+      "allow_1t_precast": false,
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "entry_mode": "fresh",
+      "gate1": "PASS",
+      "policy_sha256": "cb55871977babdec381b5481d0d957f61e5e12f67171a66633605d7b1639608c",
+      "press_ms": 250,
+      "profile": "v30_B",
+      "seeds": 64,
+      "shards": 384,
+      "summary_sha256": "15ddc2b405405c117e70aa265ebc1e6af10ed5863bfcce31df647c66469f9c44",
+      "technical_invalids": 0,
+      "title": "Conf-2: v30_B + M_O v2.1 + 4 Distilled Split-A Sparse Guards (64 Holdout Seeds)"
+    },
+    "conf3_v29_heuristic_64seed": {
+      "allow_1t_precast": false,
+      "bridge_sha256": "33f26bf9efddbb25ffa8c47849a598246b68903f83f1d441dfbded97f7eada43",
+      "entry_mode": "fresh",
+      "gate1": "PASS",
+      "policy_sha256": "79b5439e7e337440d89d892de124437d26865add2b2d23c5322ebe3df16c2a86",
+      "press_ms": 250,
+      "profile": "v29",
+      "seeds": 64,
+      "shards": 384,
+      "summary_sha256": "ac96675adcc1e461b7a9865302a36893799fde3c843867170e790713c5f55061",
+      "technical_invalids": 0,
+      "title": "Conf-3: Legacy v29 (Zero Sim Changes) + M_O v2.1 + Options (64 Holdout Seeds)"
+    },
+    "sens1_v30_full_16seed": {
+      "allow_1t_precast": false,
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "entry_mode": "fresh",
+      "gate1": "PASS",
+      "policy_sha256": "2c94b02649ee5b873c16fb95d48772c8ad6c2babc7c15d17968f4abc6a2f31e6",
+      "press_ms": 250,
+      "profile": "v30_full",
+      "seeds": 16,
+      "shards": 96,
+      "summary_sha256": "948260700596a7b44fa09d4ba721740fb82498e16ab0c5e53bbd6cfb8bd3e6db",
+      "technical_invalids": 0,
+      "title": "Sens-1: v30_full (Cross-Faction Buffs + Shieldrender 55131, 16 Holdout Seeds)"
+    },
+    "sens2_press100ms_v30_B_16seed": {
+      "allow_1t_precast": false,
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "entry_mode": "fresh",
+      "gate1": "PASS",
+      "policy_sha256": "2c94b02649ee5b873c16fb95d48772c8ad6c2babc7c15d17968f4abc6a2f31e6",
+      "press_ms": 100,
+      "profile": "v30_B",
+      "seeds": 16,
+      "shards": 96,
+      "summary_sha256": "072f61bbe7e7506cff75e24df8816eb318345b77fe3f2c5b060a801e02f53856",
+      "technical_invalids": 0,
+      "title": "Sens-2: v30_B @ press_ms=100 High-Frequency Press (16 Holdout Seeds)"
+    },
+    "sens3_historical_entry_v30_B_16seed": {
+      "allow_1t_precast": false,
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "entry_mode": "historical_entry",
+      "gate1": "PASS",
+      "policy_sha256": "2c94b02649ee5b873c16fb95d48772c8ad6c2babc7c15d17968f4abc6a2f31e6",
+      "press_ms": 250,
+      "profile": "v30_B",
+      "seeds": 16,
+      "shards": 96,
+      "summary_sha256": "fe5fbc9de3556ae2aa024afddc7780ae96c92d97fef7db04dc452fbc5adb69a6",
+      "technical_invalids": 0,
+      "title": "Sens-3: v30_B @ historical_entry Observed Stance/CDs (16 Holdout Seeds)"
+    },
+    "sens4_precast1t_v30_B_16seed": {
+      "allow_1t_precast": true,
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "entry_mode": "fresh",
+      "gate1": "PASS",
+      "policy_sha256": "2c94b02649ee5b873c16fb95d48772c8ad6c2babc7c15d17968f4abc6a2f31e6",
+      "press_ms": 250,
+      "profile": "v30_B",
+      "seeds": 16,
+      "shards": 32,
+      "summary_sha256": "1c2caa54fa8ac6ab898c0ad91bfaa0e329694e428a3439b2d7328ae15c391da4",
+      "technical_invalids": 0,
+      "title": "Sens-4: v30_B @ allow_1t_precast=True on S6 & R1-C (16 Holdout Seeds)"
+    }
+  },
+  "frozen_policies": {
+    "distilled_options_splitA_d596004.json": {
+      "bytes": 7353,
+      "sha256": "67771c9edb811942103d5dbee2e864fa4d9c0ada93dfce9bb8aeb751c140c31a"
+    },
+    "policy_v29_heuristic_d596004.json": {
+      "bytes": 116107,
+      "sha256": "79b5439e7e337440d89d892de124437d26865add2b2d23c5322ebe3df16c2a86"
+    },
+    "policy_v30_B_distilled_d596004.json": {
+      "bytes": 161384,
+      "sha256": "cb55871977babdec381b5481d0d957f61e5e12f67171a66633605d7b1639608c"
+    },
+    "policy_v30_B_heuristic_d596004.json": {
+      "bytes": 113560,
+      "sha256": "2c94b02649ee5b873c16fb95d48772c8ad6c2babc7c15d17968f4abc6a2f31e6"
+    }
+  },
+  "o2o_dps_commit": "d59600445772df7ed0c56f0db70a1c8992be4dfc",
+  "schema": "brainofcat_phase2_milestone2_manifest/v1",
+  "seed_protocol": {
+    "canary": "3046120000 (disjoint)",
+    "split_a_option_collect_and_distill": "3046120001..3046120016 (16 seeds)",
+    "split_b_macro_fit": "3046120017..3046120032 (16 seeds)",
+    "split_c_holdout_confirmation": "3046120101..3046120164 (64 untouched seeds)",
+    "split_c_holdout_sensitivity": "3046120101..3046120116 (16 untouched seeds)"
+  },
+  "v29_linux_bridge_sha256": "33f26bf9efddbb25ffa8c47849a598246b68903f83f1d441dfbded97f7eada43",
+  "v30_linux_bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+  "v30_windows_bridge_sha256": "37e8aa67f57c1896c8113125daf853260c4d17f77dfefb0baad80b5b2d5d9f72"
+}

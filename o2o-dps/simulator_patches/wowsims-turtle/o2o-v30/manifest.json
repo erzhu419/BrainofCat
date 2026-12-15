@@ -1,0 +1,202 @@
+{
+  "schema": "o2o-v30-track-a-turtle-calibration",
+  "base": "wowsims-turtle pre-edit v29 local source",
+  "toolchain": "go1.23.4 windows/amd64",
+  "database": {
+    "path": "assets/database/db.bin",
+    "sha256": "a145c0696773ef22c305ec460edec7dcebfd336303bea9c487e70e807e090668"
+  },
+  "go_environment": {
+    "CGO_ENABLED": "0",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOTOOLCHAIN": "local"
+  },
+  "build_options": [
+    "-buildvcs=false",
+    "-tags",
+    "with_db",
+    "-trimpath"
+  ],
+  "package": "./cmd/o2obridge",
+  "binaries": [
+    {
+      "GOOS": "linux",
+      "path": "bin/o2obridge.seedfix-v30.track-a-turtle.withdb.goamd64v1.linux-amd64",
+      "sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc"
+    },
+    {
+      "GOOS": "windows",
+      "path": "bin/o2obridge.seedfix-v30.track-a-turtle.withdb.goamd64v1.windows-amd64.exe",
+      "sha256": "37e8aa67f57c1896c8113125daf853260c4d17f77dfefb0baad80b5b2d5d9f72"
+    }
+  ],
+  "frozen_v29": [
+    {
+      "path": "bin/o2obridge.seedfix-v29.route-fresh-pull.withdb.goamd64v1.linux-amd64",
+      "sha256": "33f26bf9efddbb25ffa8c47849a598246b68903f83f1d441dfbded97f7eada43"
+    },
+    {
+      "path": "bin/o2obridge.seedfix-v29.route-fresh-pull.withdb.goamd64v1.windows-amd64.exe",
+      "sha256": "c32ee4c0862edc3380d61ae27ba330b65aeb2e6ee66f94a30c247119d76ca1da"
+    }
+  ],
+  "patch": {
+    "path": "0001-o2o-v30-track-a-turtle-calibration.patch",
+    "sha256": "d1596ef7e38847c6ec068de4c15dcf9bd21dccf18f8316981f01cf08cceb7dbc"
+  },
+  "go_source": {
+    "scope": "sim/**/*.go and cmd/**/*.go including direct children, sorted by relative POSIX path. Hash the UTF-8 concatenation of '<sha256>  <path>\\n' lines.",
+    "v29": {
+      "count": 448,
+      "sha256": "4e448d94399231a153fff486f6c6403237223d4c01f1501d86e65bd3d9d2ac1c"
+    },
+    "v30": {
+      "count": 454,
+      "sha256": "c7adc940d4049d3eb90af8b3d6a08f8eb80ed926d624a513e145eb2d0c8a4492"
+    }
+  },
+  "with_db_v29_reference_prototext_sha256": {
+    "TestP1DPSWarrior": "1e8cd95df523789bb55c38b5640146dd0aad1442ce595ce7ea0f0abbfcf91c32",
+    "TestP1TankWarrior": "910cb2e3c051957da830553d250f277f0cc35cfece135ca6560d1ad29b9e2503"
+  },
+  "changed_files": [
+    {
+      "path": "cmd/o2obridge/track_a_v30_test.go",
+      "v29_sha256": null,
+      "v30_sha256": "c2aa83e0ee27e8f1cd1e08944e47b63cfa180ace4bc3653d77e6142cf44853db"
+    },
+    {
+      "path": "sim/core/buffs.go",
+      "v29_sha256": "0511be7942b1de52494ec36b4d4e863a2651cd2aebc121021ebfa749b140f826",
+      "v30_sha256": "1e58bb25b870038bda93a32834ad58d31d235eccfec89b5a8b26c7eaf7599303"
+    },
+    {
+      "path": "sim/core/debuffs.go",
+      "v29_sha256": "e7b29b02cbe8fddcff3dd721615a686c6c9395cf382b035607460a3ec062599c",
+      "v30_sha256": "8028bec94fa4efe862e63a2a865adaecd9d86cfac9fb33ff8cdbb716298f944e"
+    },
+    {
+      "path": "sim/core/environment.go",
+      "v29_sha256": "a8b9a0f6950c7d39106c49dcac08ab82758a23d9794c13f1d13bc6d2d2416f74",
+      "v30_sha256": "c9447f58590854df7a5d9217d593ef96ac987bd187b537bbc516b6604df8be79"
+    },
+    {
+      "path": "sim/core/rage.go",
+      "v29_sha256": "1ad6cafbd4f9e36131c25c641e3f3400853ac60278552e869689f8ce0ee4a8ef",
+      "v30_sha256": "d4555bdc780ffac12665ad54f1a2eb2f9f1415197c59ec8254f2efadb88dbcfc"
+    },
+    {
+      "path": "sim/core/shieldrender.go",
+      "v29_sha256": null,
+      "v30_sha256": "e6c3de5b4e01cf02b918ed4d6fbb368c07354a6a76c66f1ef788975377b08f8b"
+    },
+    {
+      "path": "sim/core/sim.go",
+      "v29_sha256": "c985875b6da9501d90fc659d72df1c63a6a3fdf23554a624d846640a69bbceb6",
+      "v30_sha256": "e12f65b26d6dbec4aec85a69c0232248ad36b8500ebe60d2228d96b53585a0b2"
+    },
+    {
+      "path": "sim/core/spell.go",
+      "v29_sha256": "f86791037ec78fcb4253e81e5eb57bf3f01081541e897a11dd90137f039c4650",
+      "v30_sha256": "f494c9e68ff69d5917c6495961aaf140320e0d9bed7bca4e825d6f18f77c569c"
+    },
+    {
+      "path": "sim/core/spell_resistances.go",
+      "v29_sha256": "e4d3e9dfa7eee9061a4b782878bba066e8d0cf83f26f0aa84368c62d873ffc25",
+      "v30_sha256": "cd9989297c4adeab346a1888243b281623e429b1c425c53aa6ee1dba863dbe15"
+    },
+    {
+      "path": "sim/core/spell_result.go",
+      "v29_sha256": "53396d274bdac998c55664cb0e8868aa96482247c3672bd04cfaa75ca910f8d6",
+      "v30_sha256": "83467820313dbb82ffef450776c990fb27e15be0b57ff55b2e67a90288daaa65"
+    },
+    {
+      "path": "sim/core/test_suite.go",
+      "v29_sha256": "c84647d438485a3d4668ac714135047b9684e596d58829df2e3dd1814ab71dc9",
+      "v30_sha256": "6ec2677e867c4d19945d3261b05c5f628e7b082374cc7e34d838c5937006e64e"
+    },
+    {
+      "path": "sim/core/track_a_calibration.go",
+      "v29_sha256": null,
+      "v30_sha256": "3d9dacee6049aa2bb96d87b271e43e5c7c94faeca6202e65461627b2b8d3f70c"
+    },
+    {
+      "path": "sim/core/unit.go",
+      "v29_sha256": "e0c600936699699f4a2377bad14723b9cf2c462ce5cac4df59324d2c28c95d81",
+      "v30_sha256": "3dcf0a1d48b8464a74afec199583779e4e12ec15a9e14e7416e5302b2cbe9eae"
+    },
+    {
+      "path": "sim/o2o/dynamic_target_semantics_v2.go",
+      "v29_sha256": "452c4349ffd0e4335e1b35028e3c6967a3d9f5cf716356028973f05b27603dc1",
+      "v30_sha256": "3ef7f77d6da2821b21a7ae7de1de8521ccab50d10ad3f7dcc4e3e5c295d9ab89"
+    },
+    {
+      "path": "sim/o2o/dynamic_target_semantics_v3.go",
+      "v29_sha256": "3b266f7352583f40aabff9434beaebdaba522891fd276b16127a2611f621f157",
+      "v30_sha256": "f214271b968280dc875253f603a70603a60a6e309a033f8da668f242c5aa9d05"
+    },
+    {
+      "path": "sim/o2o/dynamic_target_semantics_v4.go",
+      "v29_sha256": "f1b6e5c0a549d00bf911e69c1674e29e6bf785142283b4638623174ce34d381a",
+      "v30_sha256": "27bb033c825927b2cec327b0105b225a4c2a5575207948d7970f0ab2cf72fa36"
+    },
+    {
+      "path": "sim/o2o/environment.go",
+      "v29_sha256": "a11dcf44f3172dd8f4030cec9ef7af1924fbf1cbf53d1c810b49be056932cdc7",
+      "v30_sha256": "0f0e1f1f3b94739825c2da723ec945fd5ecf9cc913848786189060a957ec42ca"
+    },
+    {
+      "path": "sim/o2o/route_death_gate_v1.go",
+      "v29_sha256": "0df5512b3b09e7456a09a98dc1c4d678785cb4983867459cb70e357e30f7c275",
+      "v30_sha256": "d5ee95469dd57affc37b468ba3f1339e3eced051f456326a55156a9147d21ac4"
+    },
+    {
+      "path": "sim/o2o/track_a_v30_calibration_test.go",
+      "v29_sha256": null,
+      "v30_sha256": "2ab67fc822da9c2d045d995a3b3bc63ed1f284a62688218233780ebebff470a6"
+    },
+    {
+      "path": "sim/warrior/dps_warrior/dps_warrior_test.go",
+      "v29_sha256": "49b641a85073df72ffadda1cd6c4384999bf1aaabc69ea631ba017332e0b16f4",
+      "v30_sha256": "6b4b76f3d5053610150cce4bcc6350fe345f49cc6c877304822cd009fc1df001"
+    },
+    {
+      "path": "sim/warrior/dps_warrior/v29_with_db_test.go",
+      "v29_sha256": null,
+      "v30_sha256": "e3cae10997c58c539a79ed1bea273e9f819ad8f06853dd2e5cf5244ad5b03ed2"
+    },
+    {
+      "path": "sim/warrior/heroic_strike_cleave.go",
+      "v29_sha256": "06e4fe5e904b9c76bc76bd2aceb08ff053664e0b1d89b710289c68221dba3dab",
+      "v30_sha256": "1dda9f47bd7cf3b1fc54e69c9ea166376a3ed6866524856deabfe33ed2c3b39d"
+    },
+    {
+      "path": "sim/warrior/stances.go",
+      "v29_sha256": "518bbee8b751a6e51e445ed49e6a716e205989151f9b6776e43fbdae517480dc",
+      "v30_sha256": "d23ce4ebc42e644a261fecc715508982db2c88560c8998471940da3eda4e7691"
+    },
+    {
+      "path": "sim/warrior/sweeping_strikes.go",
+      "v29_sha256": "2c35e8b5d31a8dfdd6d7b58de6de4f9a0d4039af8126c24e8635565125eb1611",
+      "v30_sha256": "3a70f1f35deac434681d893798630791f03a3df1dd4d0db76ad4e26aedcce58d"
+    },
+    {
+      "path": "sim/warrior/tank_warrior/tank_warrior_test.go",
+      "v29_sha256": "a282dd1a7c3507c5704cff565b2357c1a8c5c0e467af8402568f5cbcbca3b133",
+      "v30_sha256": "992301d585a083daa99d06ba4df8ff14c782cd29b3f2631f183d7927e21d2f5b"
+    },
+    {
+      "path": "sim/warrior/tank_warrior/v29_with_db_test.go",
+      "v29_sha256": null,
+      "v30_sha256": "0eb9dc9c93a3da53e85e57f51eaf47416fba65a8055167cf3e7e04ffb5a0374c"
+    },
+    {
+      "path": "sim/warrior/whirlwind.go",
+      "v29_sha256": "f5f3c6037cbbb6630faeaad26a85b4317a01e23384c2621b440d5f8b830c9c31",
+      "v30_sha256": "e0f24a814e84c17d0ef8fd52399b400c61b6cad2313a4f84302019ace19b98cd"
+    }
+  ]
+}

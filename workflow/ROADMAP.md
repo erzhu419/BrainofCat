@@ -1,7 +1,7 @@
 # BrainOfCat / O2O-DPS Research & Engineering Roadmap (v2 Converged North Star)
 
-> **Last Updated**: 2026-12-15  
-> **Orchestrator**: Gemini Neon (Main Brain) · **Coding / Audits**: Codex `gpt-6.3-astra @ ultra` (Scheme A) · **Milestone Deep Review**: ChatGPT Web `6.3 Astra Pro (max)` (`brainofcat-review-gpt`)  
+> **Last Updated**: 2026-12-16  
+> **Orchestrator**: Gemini Neon (Main Brain) · **Coding / Audits**: Codex `gpt-6.3-astra @ ultra` (Scheme A) · **Milestone Deep Review**: ChatGPT Web `6.3 Astra Pro (max)` (`brainofcat-code-gpt` on `zl701465`)  
 > **Public Source Repo**: `https://github.com/erzhu419/BrainofCat` (source-only; raw data/binaries excluded)  
 > **Origin Soul (`GPT_roadmap.md`)**: *Expert-Guided Policy Compiler* — heavy offline data + calibrated simulator + multi-expert search/RL → distilled lightweight factorized-action Lua `PolicyBrain` (Cat2 card) + real-game shadow/live calibration loop, strictly outperforming `Cat` (`WarriorEvil`) and `Contra_new` (`XXKBZ`) on real Upper Tower of Karazhan (UTK) encounters under 100% fair equipment/consumes/cooldowns.
 
@@ -81,35 +81,40 @@ Built directly from the freshly ingested **10 Oct–Dec 2026 top UTK raids** (Ma
 
 ## 4. Phased Execution Plan & Milestones
 
-### Phase 0 — Fair Track A Infrastructure & P0 Bug Fixes (Current Focus)
-- [ ] **0.1 Parallel Read-Only Scouting (Scheme A Codex `read-only`)**:
-  - Scout 1: Verify `wowsims-turtle` / `o2obridge` v29 physics support for `21/30/0` (`Sweeping Strikes`, `Slam` cast/swing reset/haste, `Tactical Mastery` stance rage retention, `Death Wish` GCD, `Windfury Totem` + full raid buffs, `Shieldrender`/`Badge`/`Kiss`/`Crest`, Sapper).
-  - Scout 2: Audit exact code paths for the 5 confirmed P0 bugs + `Cat/WarriorEvil.lua` & `Contra_new/Contra_Scrip_Warrior.lua` (`XXKBZ_A/B`) Track A parity + D15 fix verification.
-  - Scout 3: Inspect freshly ingested Dec 2026 raids (`5e4996ee` etc.) to lock exact concrete encounters/waves/actors/buffs/gear for `S4`, `S5`, `S6`, `R1-A`, `R1-B` and extract `M_E` expert-phase timelines.
-- [ ] **0.2 Phase 0 Surgical Fixes (Codex `gpt-6.3-astra @ ultra` `workspace-write`)**:
-  1. Track A (`21/30/0`) historical build + full-raid-buff composer (remove mandatory Bloodthirst rejection, support 2H empty offhand, realistic raid buffs/consumes/armor debuffs).
-  2. Fair complete Track A adapters for `Cat` (`WarriorEvil`) & `Contra_new` (`XXKBZ`) with dynamic `AvailableAction.ready_in_ms` trinket readiness (fix `cat_fury_full_policy_rollout_v5.py` permanent lock), `BOSS` vs `ELITE` classification fix in `offline_route_baseline_program_v1.py`, and explicit burst config parity (`burst_enabled` controlled explicitly).
-  3. Fix Contra 2H `last_cast_name` English-vs-Chinese mismatch (`"warrior.whirlwind"`/`"warrior.slam"` vs `"旋风斩"`/`"猛击"`).
-  4. Fix `raid_cooldown_schedule_v1.py` default `boss_independent_groups=()` for shared potion CD.
-  5. Expand `chronicle_external_historical_fury_policy_v3.py` action map (Sweeping Strikes, Recklessness, trinkets, potions, Sapper).
-  6. Implement **Gate 1 Capability Parity Receipt** + **Gate 0 Native Regression Suite** (including all 6 D15 scenarios + Track A smoke + `wave69` 35-rage Contra fix).
-  7. Freeze MVP scenario definitions (`S4`, `S5`, `S6`, `R1-A`, `R1-B`) + extracted `M_E` schedules.
-- [ ] **0.3 Gate 0 Verification & Tier-L Read-Only Forensic Audit** (local pytest + native bridge smoke + Codex `read-only` plan-fidelity check).
+### Phase 0 — Fair Track A Infrastructure & P0 Bug Fixes (**COMPLETED — `ab22a29` / GitHub `1182f1e`**)
+- [x] **0.1 Parallel Read-Only Scouting**: Verified `o2obridge` v29 live Track A mechanics, Lua ground truth (`Cat/WarriorEvil`, `Contra_new/XXKBZ`), and locked 5 Dec 2026 UTK scenarios (`S4`, `S5`, `S6`, `R1-B`, `R1-A`).
+- [x] **0.2–0.5 Surgical Fixes & Closure**: Closed all 10 Tier-L P0s + 4 follow-up items (`519/519` pytest PASS, `Gate 0 8/8` live v29 PASS incl. `wave69` `32/32` valid, `Gate 1` hardened, MOTD-proof HPC delta staging).
+- [x] **Tier-L Audit**: `VERDICT: PASS, P0 = 0` (`02_codex_pass_confirm.md`).
 
-### Phase 1 — First Real Track A 8-Lane Baseline & Macro/Micro Mechanism Probes (HPC)
-- [ ] **1.1 1-Item Canary on real HPC node** (`scheduler` MCP / `jtl110cpu` / `node001–006`) verifying Linux `o2obridge` binary, Python env, serialization, and Gate 1 receipts.
-- [ ] **1.2 Phase 1 Pilot (`32–64 paired seeds`)**: Run `B0 (Cat)`, `B1 (Contra_new)`, `B2 (M_E+Cat)`, `B3 (M_E+Contra)`, plus Layer 1 `M_O (DP/Beam + continuous replay)` and targeted mechanism probes `H1–H8` (Sweeping timing, Slam window, AoE WW/Execute, Early Retargeting, End-Wave Rage Pooling, Dynamic Rage Dump, CD alignment) on `S4`, `S5`, `S6`, `R1-A`, `R1-B`.
-- [ ] **1.3 Milestone 1 Two-Tier Audit & GitHub Sync**: Tier-L Codex `read-only` audit → sync source & summary to `BrainofCat` → Tier-W ChatGPT Web `6.3 Astra Pro` review of real Phase 1 numbers to lock highest-leverage Phase 2 hypotheses.
+### Phase 1 — Track A 64-Seed HPC 8-Lane Baseline & Milestone 1 (**COMPLETED — `PASS`**)
+- [x] **1.1 Real Slurm HPC Canary & 320-Shard Production Run**: 64 fresh paired seeds × 5 scenarios × 8 lanes = **2,560 live native v29 evaluations** completed in **5m02s** (`320/320` clears, `0` technical invalids, `100%` Gate 1 PASS).
+  - **First Fair Statistically Significant Win over BOTH Cat & Contra**: `L8_probe_contra` (`M_O + Contra + H1,H3`) = **`1,571.3 DPS`** (`+2.48%` vs `L1 Cat` `[+19.2, +56.2]`, `p=0.00369`; `+1.39% DPS / +2.22% dmg` vs `L2 Contra`, `47/64` dmg wins `p=0.000227`; `R1-B`: `+4.79% vs Cat p=7.7e-5`, `+7.87% vs Contra p=7.1e-6`).
+- [x] **1.2 Milestone 1 Two-Tier Audit & GitHub Sync (`1182f1e`)**: ChatGPT Web `6.3 Astra Pro (max)` (`brainofcat-code-gpt` on `zl701465` + `brainofcat-review-gpt`) verdict: **`PASS` — Proceed to Phase 2**, identifying 4 `M_O v1` structural bugs + 5 high-ROI physics/diagnostic blind spots (`S6` Boss armor index-0 bug, `S6` `_pace()` compression, HS/Cleave `execution_id` collision, free `R1-C = S4 -> 8.069s -> S6` route, `o2obridge` v30 20s Sweeping / cross-faction / Shieldrender calibration).
 
-### Phase 2 — Micro Optimization (`PCL-PQM v2` + Counterfactual Advantage + Options + Sparse Rules)
-- [ ] **2.1 Implement `PCL-PQM v2` empty-residual exact delegation** (`π_0 == max(Cat, Contra_new)` verified bit-for-bit).
-- [ ] **2.2 Counterfactual Advantage Teacher + 5–6 Closed-Loop Options** (`SweepingBurst`, `SlamWeave`, `MultiTargetExecute`, `EndWavePool`, `EarlyRetarget`, `BurstPrep`) + sparse guard learner + local threshold refinement (`π_0 -> π_1 -> π_2 -> π_3`).
-- [ ] **2.3 Multi-Scenario HPC Search & Paired Confirmation (`>= 64 seeds/route`, fresh holdout)**.
+### Phase 2 — `M_O v2.1` + `PCL-PQM v2` Options + Parallel `o2obridge` v30 Calibration (**COMPLETED — `d596004`, 16,192 Split-C Holdout Runs, Tier-L `PASS / P0=0`, Pending Tier-W Milestone 2 Review**)
+- [x] **2.0 Diagnostic & Environment Calibration Fixes (`a2dfdec`, `9450d99`, `e554be5`)**:
+  - Fixed HS/Cleave `(spell_id, tag, execution_id)` swing counter + per-WW target/damage/armor diagnostics + 5-bucket GCD idle attribution.
+  - Enabled `S6` empirical armor (44 Chronicle events) + real per-target 500ms S6 background fixture (`configs/track_a/s6_per_target_background_v2.json`, 25 targets, SHA `d3d839a4...`).
+  - Decoupled background environment ticks (`50ms`) from policy press period (`250ms` vs `100ms`).
+  - Added consecutive **`R1-C` (`S4 -> 8.069s -> S6`)** route + `HISTORICAL_ENTRY` (observed Berserker `2458` + historical CDs) alongside `FRESH_FULL_POWER`.
+- [x] **2.1 Layer 1 `M_O v2.1` (`track_a_macro_v2.py`)**:
+  - 3-state `MacroDecision(USE / HOLD / DELEGATE)` with `proposal_id`, same-package DP pricing, no negative clamping / blind multi-target bypass, non-blocking Sweeping prep, `UNIVERSAL_TRACK_A_V2`, `prior_seeds=4`, `selection_z=1.28`, joint macro+option fitting with strict 3-way seed disjointness (`Split A ∩ Split B ∩ Split C == ∅`).
+- [x] **2.2 Layer 2 `PCL-PQM v2` + `H1 × H3a × H3b` Ablation + Option Teacher (`track_a_option_teacher_v2.py`, `d596004`)**:
+  - Completed Split A (`3046120001..3046120016`) Exp 1A (`diag_2x2` 32/32), Exp 1B (`ablation_h1_h3` 80/80), Exp 1C (`option_collect` 96/96, 6,177 counterfactual rows -> 4 distilled depth-1 sparse guards: `O3`, `O3_WW_FIRST`, `O1`, `O2_SKIP`; pruned falsified `O1_WHITE`/`O1_HOLD`/queue-cancelling `O5`/broken swing-timer Slam blocker).
+  - Completed Split B (`3046120017..3046120032`) Wave 2 (54/54 joint `M_O v2.1` fits across `v30_B`/`v29` × `heuristic`/`distilled` × `cat`/`contra`/`hysteresis_switcher`).
+- [x] **2.3 Parallel `o2obridge` v30 Calibration (`9d16bf0`, `365/365` Go tests PASS, `329/329` v29 byte-identical)**:
+  - All 5 opt-in Turtle 1.18.1 switches implemented & cross-compiled for Linux (`047b0093...`) and Windows (`37e8aa67...`): Boss auto-Sunder (`2/14/15`) + unlock-relative armor events, `target_allowed_schools` physical immunity (`FROST`/`ARCANE`), Sweeping Strikes `20s / keep-1T-charge / 20-rage`, `allow_cross_faction_buffs`, `Shieldrender Talisman 55131` + native cumulative `rage_metrics`.
+- [x] **2.4 Formal Split C Holdout Confirmation (`3046120101..3046120164`, 1,472/1,472 shards = 16,192 live runs, `100% Gate 1 PASS`, `0` invalids)**:
+  - **Conf-3 (`v29` zero sim changes, 64 seeds)**: `P2_full_cat` **`equal_5 = 1671.7`** (`+82.8 / +5.21%` vs `L1 Cat` `p=7.07e-6`, **`+94.2 / +5.97%`** vs `L2 Contra` `p=2.00e-8`, `+56.0` vs M1 `L8`); **`equal_6 = 1635.4`** (`+76.2 / +4.89%` vs Cat, `+89.3 / +5.78%` vs Contra); **`route`** `+5.30% / +7.63%`.
+  - **Conf-1 (`v30_B` calibrated + upgraded `O1..O5`, 64 seeds)**: `P2_full_cat` **`equal_6 = 1710.0`** (`+54.9 / +3.31%`, CI `[+37.0,+73.1]`, `p=1.88e-6`, `51/13` vs Cat; `+55.1 / +3.33%` vs Contra; `+26.3` vs `L8`); **`route`** `P2_full_hysteresis = 1403.0` (`+68.1 / +5.10%` `58/6` vs Cat; **`+95.1 / +7.27%`** `61/3` vs Contra); `R1-A` `+9.10% / +11.17%`; `S6` `+50.7..+56.3` (`+118.5` vs `L8`).
+  - **Conf-2 (`v30_B` + 4 Split-A distilled guards, 64 seeds)**: Pure macro `P2_mo_v2_cat` **`+26.6 DPS (+1.61%, p=4.57e-7, 52/12)`** on `equal_6` & **`+106.3 (+8.49%, 56/8)`** on `R1-A`; `P2_full_cat` **`S4 = 3290.4 (+231.1/+150.8)`** and **`S5 = 1202.3 (+12.6 vs Cat 56/8 p=5.56e-10; +23.3 vs Contra)`** via stance-loss cut `75 -> 10`.
+  - **4 Holdout Sensitivities (16 fresh Split C seeds each)**: `v30_full` (`+62.2` `equal_6`, `route` **`+114.5 (+7.64%) / +120.9 (+8.11%)`**, S6 closed to `1968.9 DPS / ~159.5k` dmg!), `press_ms=100` (`+61.4/+3.65%` `15/1`, `equal_5` `+69.7/+4.07%`), `historical_entry` (`+41.2/+60.6` `equal_6`, `ex_S4` `15/1`), `allow_1t_precast` (`+49.5 DPS` on `R1-C`, `S6 = 1749.1`).
+  - **Tier-L Audit**: `VERDICT: PASS, P0 = 0` (`02_codex_d596004_confirm.md`).
 
-### Phase 3 — Continuous Route Confirmation, Calibration & Live Shadow
+### Phase 3 — Lua `PolicyBrain` Synthesis Compilation, Shadow Upgrade & Track B Sanity (**NEXT ACTIVE FOCUS**)
 - [ ] **3.1 Lightweight Lua Shadow Upgrade (`addon/Runtime.lua`)**: Action-bar slot cache (eliminate 172-slot/press scan), Track A state exposure + `known/age`, non-filtered continuous event stream.
-- [ ] **3.2 Gate 5 Multi-Route × Environment Holdout (`>= 64–128 seeds`)** + Track B DW sanity check.
-- [ ] **3.3 Gate 6 Distilled Lua PolicyBrain Compilation & Live In-Game A/B Validation**.
+- [ ] **3.2 Distilled Track A `PolicyBrain` Lua Compilation + Synthesis Parity Verification (`Gate 6`)**: Compile frozen `M_O v2.1` lookup tables + unified micro option guards (combining `Conf-1` cleave/route coverage + `Conf-2` `S5_OPENER_STANCE_FIRST` & `S4` high-density guard) into Cat2 `PolicyBrain` card, with 100% Python↔Lua decision parity test suite.
+- [ ] **3.3 Track B DW (`17/34/0`) Compatibility Regression & Live In-Game Shadow Validation**.
 
 ---
 

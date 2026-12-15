@@ -1,0 +1,4580 @@
+{
+  "source": "published summary + fixture + paired shards",
+  "descriptive": {
+    "scenario": {
+      "S4": {
+        "comparisons": {
+          "L5-L1": {
+            "delta_mean_dps": 38.64326748942449,
+            "delta_mean_damage": 823.8824000885215,
+            "delta_damage_by_skill": {
+              "Slam": -512.5900441730628,
+              "Whirlwind": -2062.7869954971684,
+              "Sweeping Strikes": 1243.3084049118006,
+              "Cleave": 2026.3484522734452,
+              "Heroic Strike": 1236.7771855187355,
+              "Execute": 744.5739579724468,
+              "Melee": -1068.3400891852034,
+              "Other": -783.4084717324804
+            }
+          },
+          "L6-L2": {
+            "delta_mean_dps": -142.8900169568392,
+            "delta_mean_damage": -3345.9429412883255,
+            "delta_damage_by_skill": {
+              "Slam": -369.2214415985709,
+              "Whirlwind": -1801.0484278662007,
+              "Sweeping Strikes": 179.9044231226817,
+              "Cleave": -2534.279066272771,
+              "Heroic Strike": 1236.7771855187352,
+              "Execute": 532.7375685993784,
+              "Melee": -545.1739638352428,
+              "Other": -45.639218956333934
+            }
+          },
+          "L7-L5": {
+            "delta_mean_dps": 150.3115904246324,
+            "delta_mean_damage": 2638.382721899412,
+            "delta_damage_by_skill": {
+              "Slam": -134.53335756419528,
+              "Whirlwind": 1881.7947284523943,
+              "Sweeping Strikes": -541.9398612345431,
+              "Cleave": 1467.480737806247,
+              "Heroic Strike": 116.58603718271252,
+              "Execute": -430.378350572576,
+              "Melee": -57.35574139023083,
+              "Other": 336.72852921960293
+            }
+          },
+          "L8-L6": {
+            "delta_mean_dps": 202.03412291645054,
+            "delta_mean_damage": 4279.457067746138,
+            "delta_damage_by_skill": {
+              "Slam": 538.4090388425902,
+              "Whirlwind": 3672.260986714464,
+              "Sweeping Strikes": 106.48097673262419,
+              "Cleave": 992.268246748401,
+              "Heroic Strike": 116.58603718271252,
+              "Execute": -898.5032183161729,
+              "Melee": -379.69569261108336,
+              "Other": 131.65069245260383
+            }
+          },
+          "L7-L3": {
+            "delta_mean_dps": 56.251610354475815,
+            "delta_mean_damage": 786.4159382911166,
+            "delta_damage_by_skill": {
+              "Slam": 435.9659891263527,
+              "Whirlwind": -85.46033688822718,
+              "Sweeping Strikes": -1335.2040997816039,
+              "Cleave": 5413.942450370878,
+              "Heroic Strike": 1353.363222701448,
+              "Execute": -71.29141981999965,
+              "Melee": -1720.0447955829131,
+              "Other": -3204.855071834827
+            }
+          },
+          "L8-L4": {
+            "delta_mean_dps": 53.7940548389729,
+            "delta_mean_damage": 553.6602374310023,
+            "delta_damage_by_skill": {
+              "Slam": 970.5594987037312,
+              "Whirlwind": 1188.0215459103856,
+              "Sweeping Strikes": -1989.0467666010209,
+              "Cleave": 1708.1075900544856,
+              "Heroic Strike": 1353.3632227014477,
+              "Execute": 852.7467159954367,
+              "Melee": -927.3411817392225,
+              "Other": -2602.750387594242
+            }
+          },
+          "L8-L1": {
+            "delta_mean_dps": 222.16953930037516,
+            "delta_mean_damage": 4401.598104179531,
+            "delta_damage_by_skill": {
+              "Slam": 530.6453457942471,
+              "Whirlwind": -395.2784139833857,
+              "Sweeping Strikes": 1293.0954334243488,
+              "Cleave": 1601.6305165424583,
+              "Heroic Strike": 1353.3632227014477,
+              "Execute": 1714.5281469445727,
+              "Melee": -776.3002084086347,
+              "Other": -920.0859388355238
+            }
+          },
+          "L8-L2": {
+            "delta_mean_dps": 59.14410595961135,
+            "delta_mean_damage": 933.5141264578124,
+            "delta_damage_by_skill": {
+              "Slam": 169.18759724401934,
+              "Whirlwind": 1871.2125588482631,
+              "Sweeping Strikes": 286.3853998553059,
+              "Cleave": -1542.0108195243702,
+              "Heroic Strike": 1353.3632227014477,
+              "Execute": -365.76564971679454,
+              "Melee": -924.8696564463262,
+              "Other": 86.0114734962699
+            }
+          }
+        },
+        "strong_native_mean": 3071.2818313429952,
+        "dps_needed_from_L8_for_6pct": 125.1328039209684,
+        "dps_needed_from_L8_for_10pct": 247.98407717468854,
+        "WW_damage_per_accepted_cast": {
+          "L1": 6451.694370263485,
+          "L2": 7877.903599893037,
+          "L3": 6244.275368202207,
+          "L4": 6385.384272374855,
+          "L5": 8041.301710434442,
+          "L6": 7834.630130458826,
+          "L7": 6803.085689683798,
+          "L8": 6721.935906227755
+        },
+        "L8_HS_damage": 1353.3632227014477,
+        "L8_HS_count_as_published": 0.671875,
+        "observed_minus_L8_damage_by_skill": {
+          "Slam": -5119.871794980199,
+          "Whirlwind": -7956.112002382668,
+          "Sweeping Strikes": -951.1210523672426,
+          "Cleave": 252.63778571225885,
+          "Heroic Strike": -1353.3632227014477,
+          "Execute": -4610.374725821839,
+          "Melee": -3257.4809927090955,
+          "Other": 913.6344432081823
+        },
+        "nominations_not_actual_uses": [
+          [
+            "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "trinket_slot_13",
+            0
+          ],
+          [
+            "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "recklessness",
+            0
+          ],
+          [
+            "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "mighty_rage_potion",
+            0
+          ]
+        ]
+      },
+      "S5": {
+        "comparisons": {
+          "L5-L1": {
+            "delta_mean_dps": -24.75381391907399,
+            "delta_mean_damage": -1531.6740275314805,
+            "delta_damage_by_skill": {
+              "Slam": -925.2401999912472,
+              "Whirlwind": 25.767940085710507,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": -10.2426697509527,
+              "Execute": 164.92428755742367,
+              "Melee": -915.3146208513899,
+              "Other": 128.43123541897512
+            }
+          },
+          "L6-L2": {
+            "delta_mean_dps": -15.042362983133899,
+            "delta_mean_damage": -968.3070339325495,
+            "delta_damage_by_skill": {
+              "Slam": 113.00696081375645,
+              "Whirlwind": -11.15058457822306,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": -314.487736604573,
+              "Execute": -206.84192604159944,
+              "Melee": -529.976729666083,
+              "Other": -18.857017855829326
+            }
+          },
+          "L7-L5": {
+            "delta_mean_dps": 0.0,
+            "delta_mean_damage": 0.0,
+            "delta_damage_by_skill": {
+              "Slam": 0.0,
+              "Whirlwind": 0.0,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": 0.0,
+              "Execute": 0.0,
+              "Melee": 0.0,
+              "Other": 0.0
+            }
+          },
+          "L8-L6": {
+            "delta_mean_dps": 0.0,
+            "delta_mean_damage": 0.0,
+            "delta_damage_by_skill": {
+              "Slam": 0.0,
+              "Whirlwind": 0.0,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": 0.0,
+              "Execute": 0.0,
+              "Melee": 0.0,
+              "Other": 0.0
+            }
+          },
+          "L7-L3": {
+            "delta_mean_dps": -26.11495313763885,
+            "delta_mean_damage": -1654.6147847848188,
+            "delta_damage_by_skill": {
+              "Slam": -839.220401376213,
+              "Whirlwind": -73.3851872793839,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": -358.24791864031977,
+              "Execute": 155.30103698943003,
+              "Melee": -683.0991630004755,
+              "Other": 144.03684852214064
+            }
+          },
+          "L8-L4": {
+            "delta_mean_dps": -4.511771353256336,
+            "delta_mean_damage": -286.7597528422484,
+            "delta_damage_by_skill": {
+              "Slam": -118.34626790573748,
+              "Whirlwind": 104.35966267617187,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": -110.8297995687044,
+              "Execute": 239.23133122437048,
+              "Melee": -351.53273490247375,
+              "Other": -49.6419443658815
+            }
+          },
+          "L8-L1": {
+            "delta_mean_dps": -33.71116531925145,
+            "delta_mean_damage": -2137.2342814717995,
+            "delta_damage_by_skill": {
+              "Slam": -1516.5777071802404,
+              "Whirlwind": -240.2031736868339,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": -1571.7655647280662,
+              "Execute": 1656.6260872332832,
+              "Melee": -414.20427588502935,
+              "Other": -51.10964722491917
+            }
+          },
+          "L8-L2": {
+            "delta_mean_dps": -15.042362983133899,
+            "delta_mean_damage": -968.3070339325495,
+            "delta_damage_by_skill": {
+              "Slam": 113.00696081375645,
+              "Whirlwind": -11.15058457822306,
+              "Sweeping Strikes": 0.0,
+              "Cleave": 0.0,
+              "Heroic Strike": -314.487736604573,
+              "Execute": -206.84192604159944,
+              "Melee": -529.976729666083,
+              "Other": -18.857017855829326
+            }
+          }
+        },
+        "strong_native_mean": 1174.3169875088531,
+        "dps_needed_from_L8_for_6pct": 104.1701845697828,
+        "dps_needed_from_L8_for_10pct": 151.14286407013697,
+        "WW_damage_per_accepted_cast": {
+          "L1": 1225.157499075326,
+          "L2": 1250.6033422422934,
+          "L3": 1228.2991733254667,
+          "L4": 1227.9629246020968,
+          "L5": 1210.196474608713,
+          "L6": 1257.6361492184983,
+          "L7": 1210.196474608713,
+          "L8": 1257.6361492184983
+        },
+        "L8_HS_damage": 13920.304342813837,
+        "L8_HS_count_as_published": 8.0,
+        "observed_minus_L8_damage_by_skill": {
+          "Slam": -1692.3123238478329,
+          "Whirlwind": 6.95599277513611,
+          "Sweeping Strikes": 0.0,
+          "Cleave": 0.0,
+          "Heroic Strike": 9101.695657186163,
+          "Execute": 3871.5180101827227,
+          "Melee": 4025.9467094864267,
+          "Other": -628.9399554455449
+        },
+        "nominations_not_actual_uses": [
+          [
+            "3b1778d7-f55d-4177-a75e-1efda4370199",
+            "goblin_sapper_charge",
+            5500
+          ],
+          [
+            "3b1778d7-f55d-4177-a75e-1efda4370199",
+            "juju_flurry",
+            0
+          ],
+          [
+            "3b1778d7-f55d-4177-a75e-1efda4370199",
+            "recklessness",
+            5500
+          ]
+        ]
+      },
+      "S6": {
+        "comparisons": {
+          "L5-L1": {
+            "delta_mean_dps": -83.68760237063566,
+            "delta_mean_damage": -6817.402275274435,
+            "delta_damage_by_skill": {
+              "Slam": -653.1441749296719,
+              "Whirlwind": -5442.849348447042,
+              "Sweeping Strikes": 2734.349342772517,
+              "Cleave": -4558.198742620533,
+              "Heroic Strike": 1982.1716099724345,
+              "Execute": -124.77067520108994,
+              "Melee": -698.9297179891037,
+              "Other": -56.030568831949495
+            }
+          },
+          "L6-L2": {
+            "delta_mean_dps": -45.95821419784056,
+            "delta_mean_damage": -3781.3867477138992,
+            "delta_damage_by_skill": {
+              "Slam": -849.835473650448,
+              "Whirlwind": -3069.9446291478052,
+              "Sweeping Strikes": 679.551088302167,
+              "Cleave": -310.46492424348617,
+              "Heroic Strike": -54.27944947710603,
+              "Execute": 206.4454408163774,
+              "Melee": -1240.5353633062587,
+              "Other": 857.6765629926667
+            }
+          },
+          "L7-L5": {
+            "delta_mean_dps": -6.7645353247239655,
+            "delta_mean_damage": -447.48645861583645,
+            "delta_damage_by_skill": {
+              "Slam": -401.4261193972525,
+              "Whirlwind": 304.7444445093097,
+              "Sweeping Strikes": -2060.735996991594,
+              "Cleave": 2411.834268246189,
+              "Heroic Strike": -36.336211445668596,
+              "Execute": -82.3943723860275,
+              "Melee": -544.1221075248432,
+              "Other": -39.05036362593819
+            }
+          },
+          "L8-L6": {
+            "delta_mean_dps": 8.188315478465256,
+            "delta_mean_damage": 722.106380414727,
+            "delta_damage_by_skill": {
+              "Slam": -964.2143429557036,
+              "Whirlwind": -150.51516469530543,
+              "Sweeping Strikes": -534.691063253551,
+              "Cleave": 2578.4857295466973,
+              "Heroic Strike": -173.2552361289945,
+              "Execute": 831.4939668359575,
+              "Melee": -373.57491974059303,
+              "Other": -491.6225891937793
+            }
+          },
+          "L7-L3": {
+            "delta_mean_dps": -59.54537393946316,
+            "delta_mean_damage": -4761.928277532701,
+            "delta_damage_by_skill": {
+              "Slam": -2416.482347849116,
+              "Whirlwind": -3014.786440414722,
+              "Sweeping Strikes": -1925.4846239213857,
+              "Cleave": 4683.232731415427,
+              "Heroic Strike": 669.4135842774449,
+              "Execute": -381.11734738232735,
+              "Melee": -1959.240219066909,
+              "Other": -417.4636145911063
+            }
+          },
+          "L8-L4": {
+            "delta_mean_dps": -34.901362349607325,
+            "delta_mean_damage": -2767.929707288029,
+            "delta_damage_by_skill": {
+              "Slam": -2899.392092415914,
+              "Whirlwind": -4324.845901799385,
+              "Sweeping Strikes": -167.72773291611338,
+              "Cleave": 7167.213155853133,
+              "Heroic Strike": -1431.4237339899173,
+              "Execute": 896.1390241295185,
+              "Melee": -1656.3960640685546,
+              "Other": -351.49636208079755
+            }
+          },
+          "L8-L1": {
+            "delta_mean_dps": -49.146617658206424,
+            "delta_mean_damage": -3918.5732883070887,
+            "delta_damage_by_skill": {
+              "Slam": -1730.8601457596997,
+              "Whirlwind": -5244.2342410473575,
+              "Sweeping Strikes": 2409.268905984907,
+              "Cleave": -18.273918491942823,
+              "Heroic Strike": -1152.9270958874476,
+              "Execute": 2239.049120253716,
+              "Melee": 157.587233102975,
+              "Other": -578.1831464622373
+            }
+          },
+          "L8-L2": {
+            "delta_mean_dps": -37.769898719375306,
+            "delta_mean_damage": -3059.280367299172,
+            "delta_damage_by_skill": {
+              "Slam": -1814.0498166061516,
+              "Whirlwind": -3220.4597938431107,
+              "Sweeping Strikes": 144.86002504861608,
+              "Cleave": 2268.020805303211,
+              "Heroic Strike": -227.53468560610054,
+              "Execute": 1037.939407652335,
+              "Melee": -1614.1102830468517,
+              "Other": 366.05397379888745
+            }
+          }
+        },
+        "strong_native_mean": 1440.6841481205252,
+        "dps_needed_from_L8_for_6pct": 135.58766654543797,
+        "dps_needed_from_L8_for_10pct": 193.21503247025908,
+        "WW_damage_per_accepted_cast": {
+          "L1": 2735.083221802008,
+          "L2": 2498.910636368305,
+          "L3": 2439.613203716024,
+          "L4": 2508.6530158284168,
+          "L5": 2024.9899874557666,
+          "L6": 2011.5610369578449,
+          "L7": 2034.0217070089961,
+          "L8": 2036.314896860566
+        },
+        "L8_HS_damage": 9751.234975179812,
+        "L8_HS_count_as_published": 4.84375,
+        "observed_minus_L8_damage_by_skill": {
+          "Slam": 20695.9524493522,
+          "Whirlwind": -2816.008274379559,
+          "Sweeping Strikes": 1915.7988119787096,
+          "Cleave": -1235.5862327538925,
+          "Heroic Strike": 4285.765024820188,
+          "Execute": 6378.226644920651,
+          "Melee": 16387.68395337062,
+          "Other": 6575.650722932565
+        },
+        "nominations_not_actual_uses": [
+          [
+            "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "trinket_slot_13",
+            5500
+          ],
+          [
+            "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "goblin_sapper_charge",
+            5500
+          ],
+          [
+            "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "death_wish",
+            5500
+          ],
+          [
+            "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "recklessness",
+            5500
+          ]
+        ]
+      },
+      "R1-B": {
+        "comparisons": {
+          "L5-L1": {
+            "delta_mean_dps": 1.8267863736778054,
+            "delta_mean_damage": 411.3150014147395,
+            "delta_damage_by_skill": {
+              "Slam": -315.1849173139053,
+              "Whirlwind": -2303.4073098895933,
+              "Sweeping Strikes": 3892.4182615622412,
+              "Cleave": -2685.3467652085656,
+              "Heroic Strike": 231.3763150076138,
+              "Execute": 1374.5900153970288,
+              "Melee": 1238.116325283634,
+              "Other": -1021.2469234236924
+            }
+          },
+          "L6-L2": {
+            "delta_mean_dps": 25.869817280732605,
+            "delta_mean_damage": 4075.201915802696,
+            "delta_damage_by_skill": {
+              "Slam": 190.36509888422006,
+              "Whirlwind": -505.32039353978325,
+              "Sweeping Strikes": 6339.3405098639505,
+              "Cleave": -1628.8379386529432,
+              "Heroic Strike": -479.8209538465844,
+              "Execute": -901.7046775372473,
+              "Melee": 804.9503336782873,
+              "Other": 256.2299369528191
+            }
+          },
+          "L7-L5": {
+            "delta_mean_dps": 38.131156865909816,
+            "delta_mean_damage": 5898.162627193669,
+            "delta_damage_by_skill": {
+              "Slam": 1375.395696361229,
+              "Whirlwind": 2080.867514397123,
+              "Sweeping Strikes": -653.5226973485114,
+              "Cleave": 5544.007949363606,
+              "Heroic Strike": -347.9169273925236,
+              "Execute": -894.7905008597136,
+              "Melee": -1654.94254664638,
+              "Other": 449.0641393188562
+            }
+          },
+          "L8-L6": {
+            "delta_mean_dps": 53.22073472152556,
+            "delta_mean_damage": 8320.272691916209,
+            "delta_damage_by_skill": {
+              "Slam": 837.8746618286641,
+              "Whirlwind": 4886.4536738975,
+              "Sweeping Strikes": -607.7589863955945,
+              "Cleave": 4412.658836626973,
+              "Heroic Strike": -556.2696293572708,
+              "Execute": -417.44582714230273,
+              "Melee": -518.627220963419,
+              "Other": 283.38718342164066
+            }
+          },
+          "L7-L3": {
+            "delta_mean_dps": 46.463639047848574,
+            "delta_mean_damage": 7087.703948025039,
+            "delta_damage_by_skill": {
+              "Slam": 1538.8957076402767,
+              "Whirlwind": 1206.4814471315985,
+              "Sweeping Strikes": -659.7955846908153,
+              "Cleave": 7031.951198839415,
+              "Heroic Strike": -1797.2158701891167,
+              "Execute": 382.557872323423,
+              "Melee": -1137.6129505936915,
+              "Other": 522.4421275639615
+            }
+          },
+          "L8-L4": {
+            "delta_mean_dps": 69.44217315377625,
+            "delta_mean_damage": 10762.966910246352,
+            "delta_damage_by_skill": {
+              "Slam": 963.5064420662493,
+              "Whirlwind": 4759.373792891147,
+              "Sweeping Strikes": -538.4126636900037,
+              "Cleave": 5872.679416211773,
+              "Heroic Strike": -2199.960330852902,
+              "Execute": 740.6393586226677,
+              "Melee": 878.1718782017851,
+              "Other": 286.9690167956287
+            }
+          },
+          "L8-L1": {
+            "delta_mean_dps": 49.57765830998005,
+            "delta_mean_damage": 7884.6340173149365,
+            "delta_damage_by_skill": {
+              "Slam": 1678.4819832882313,
+              "Whirlwind": 50.00795740736794,
+              "Sweeping Strikes": 3545.658016562058,
+              "Cleave": 2380.408206633034,
+              "Heroic Strike": -2625.567083667247,
+              "Execute": 2564.804464175242,
+              "Melee": 2184.3788881866058,
+              "Other": -1893.5384152703336
+            }
+          },
+          "L8-L2": {
+            "delta_mean_dps": 79.09055200225816,
+            "delta_mean_damage": 12395.474607718905,
+            "delta_damage_by_skill": {
+              "Slam": 1028.2397607128842,
+              "Whirlwind": 4381.133280357717,
+              "Sweeping Strikes": 5731.581523468356,
+              "Cleave": 2783.8208979740302,
+              "Heroic Strike": -1036.0905832038552,
+              "Execute": -1319.15050467955,
+              "Melee": 286.32311271486833,
+              "Other": 539.6171203744598
+            }
+          }
+        },
+        "strong_native_mean": 1034.68901060911,
+        "dps_needed_from_L8_for_6pct": 12.503682326566604,
+        "dps_needed_from_L8_for_10pct": 53.89124275093104,
+        "WW_damage_per_accepted_cast": {
+          "L1": 2278.2135262616,
+          "L2": 2114.8722295078182,
+          "L3": 2180.5723043301396,
+          "L4": 2040.5280153996885,
+          "L5": 2258.7457914101333,
+          "L6": 2058.478864796384,
+          "L7": 2294.4653538830403,
+          "L8": 2162.062530591844
+        },
+        "L8_HS_damage": 6683.507376096759,
+        "L8_HS_count_as_published": 1.421875,
+        "observed_minus_L8_damage_by_skill": {
+          "Slam": 14646.046331484908,
+          "Whirlwind": -7766.613764983529,
+          "Sweeping Strikes": 7449.4087135936825,
+          "Cleave": 5723.758012230715,
+          "Heroic Strike": 14592.492623903241,
+          "Execute": -6823.624453954291,
+          "Melee": -7189.134112676737,
+          "Other": 8978.606119086704
+        },
+        "nominations_not_actual_uses": [
+          [
+            "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "trinket_slot_13",
+            0
+          ],
+          [
+            "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "juju_flurry",
+            0
+          ],
+          [
+            "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "death_wish",
+            5500
+          ],
+          [
+            "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "mighty_rage_potion",
+            0
+          ],
+          [
+            "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "sweeping_strikes",
+            0
+          ]
+        ]
+      },
+      "R1-A": {
+        "comparisons": {
+          "L5-L1": {
+            "delta_mean_dps": -23.52931372791022,
+            "delta_mean_damage": -4215.542057403072,
+            "delta_damage_by_skill": {
+              "Slam": 764.6498200458154,
+              "Whirlwind": 1934.117919366443,
+              "Sweeping Strikes": -6969.156247509058,
+              "Cleave": 2667.5333732667204,
+              "Heroic Strike": 1309.4029506521547,
+              "Execute": -1857.1014525071696,
+              "Melee": -1633.762317140092,
+              "Other": -431.22610357790836
+            }
+          },
+          "L6-L2": {
+            "delta_mean_dps": 4.599262677997331,
+            "delta_mean_damage": 737.2696538649907,
+            "delta_damage_by_skill": {
+              "Slam": 1276.8591656413846,
+              "Whirlwind": 1825.8266079520035,
+              "Sweeping Strikes": -7154.763506900479,
+              "Cleave": 5294.887009587466,
+              "Heroic Strike": -278.1911971377458,
+              "Execute": -1173.9299791866506,
+              "Melee": 37.7590812779672,
+              "Other": 908.8224726310291
+            }
+          },
+          "L7-L5": {
+            "delta_mean_dps": 22.87893315670908,
+            "delta_mean_damage": 4235.805149987806,
+            "delta_damage_by_skill": {
+              "Slam": 547.160575945738,
+              "Whirlwind": 2731.2759930887696,
+              "Sweeping Strikes": -1503.230625891225,
+              "Cleave": 3394.508426469147,
+              "Heroic Strike": -1511.9096211445121,
+              "Execute": 2185.0096259918573,
+              "Melee": -1519.9249916289118,
+              "Other": -87.08423284307355
+            }
+          },
+          "L8-L6": {
+            "delta_mean_dps": 18.055822776083687,
+            "delta_mean_damage": 3624.932261837879,
+            "delta_damage_by_skill": {
+              "Slam": -641.9446885863545,
+              "Whirlwind": 5626.706240942171,
+              "Sweeping Strikes": -2014.1241240997333,
+              "Cleave": 4335.757315819748,
+              "Heroic Strike": -923.8711810189934,
+              "Execute": 523.2657219801804,
+              "Melee": -3059.7376161635693,
+              "Other": -221.11940703552682
+            }
+          },
+          "L7-L3": {
+            "delta_mean_dps": -6.5060926740725336,
+            "delta_mean_damage": -739.3841158327414,
+            "delta_damage_by_skill": {
+              "Slam": -509.9427529059103,
+              "Whirlwind": 5267.471108417594,
+              "Sweeping Strikes": -4878.553951967549,
+              "Cleave": 2190.093892023873,
+              "Heroic Strike": 6.492601453175666,
+              "Execute": -356.38017495002896,
+              "Melee": -2517.8290587262672,
+              "Other": 59.26422082236968
+            }
+          },
+          "L8-L4": {
+            "delta_mean_dps": 2.7859657922103906,
+            "delta_mean_damage": 958.058667682024,
+            "delta_damage_by_skill": {
+              "Slam": -539.1742428298639,
+              "Whirlwind": 6459.928450084983,
+              "Sweeping Strikes": -5761.362225269751,
+              "Cleave": 3111.261437128607,
+              "Heroic Strike": 915.7873774133514,
+              "Execute": -1152.7015237709802,
+              "Melee": -2004.606643996056,
+              "Other": -71.07396107824752
+            }
+          },
+          "L8-L1": {
+            "delta_mean_dps": 0.8950596609811328,
+            "delta_mean_damage": 278.02547782924375,
+            "delta_damage_by_skill": {
+              "Slam": 2581.4549289710667,
+              "Whirlwind": 2380.4207854634733,
+              "Sweeping Strikes": -9138.168202286346,
+              "Cleave": 6874.129725412255,
+              "Heroic Strike": -2912.9388020599044,
+              "Execute": 2922.265211449716,
+              "Melee": -917.5068711293716,
+              "Other": -1511.6312979916402
+            }
+          },
+          "L8-L2": {
+            "delta_mean_dps": 22.655085454081018,
+            "delta_mean_damage": 4362.20191570287,
+            "delta_damage_by_skill": {
+              "Slam": 634.9144770550301,
+              "Whirlwind": 7452.532848894174,
+              "Sweeping Strikes": -9168.887631000212,
+              "Cleave": 9630.644325407215,
+              "Heroic Strike": -1202.0623781567392,
+              "Execute": -650.6642572064702,
+              "Melee": -3021.978534885602,
+              "Other": 687.7030655955023
+            }
+          }
+        },
+        "strong_native_mean": 1108.7424452111122,
+        "dps_needed_from_L8_for_6pct": 65.6294870516856,
+        "dps_needed_from_L8_for_10pct": 109.97918486013009,
+        "WW_damage_per_accepted_cast": {
+          "L1": 2574.243421201767,
+          "L2": 2472.2372573319913,
+          "L3": 2610.4740973201756,
+          "L4": 2532.5081796088484,
+          "L5": 2679.657423541319,
+          "L6": 2605.728365501396,
+          "L7": 2792.7654038218707,
+          "L8": 2695.8065219449795
+        },
+        "L8_HS_damage": 5484.777286758373,
+        "L8_HS_count_as_published": 0.125,
+        "observed_minus_L8_damage_by_skill": {
+          "Slam": 23482.902318776632,
+          "Whirlwind": -13467.784480456285,
+          "Sweeping Strikes": 5727.786611698299,
+          "Cleave": -20078.619546700444,
+          "Heroic Strike": 12877.222713241626,
+          "Execute": 7678.827452332485,
+          "Melee": 20265.050524478072,
+          "Other": -3696.727566293557
+        },
+        "nominations_not_actual_uses": [
+          [
+            "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "sweeping_strikes",
+            0
+          ],
+          [
+            "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "sweeping_strikes",
+            0
+          ],
+          [
+            "33865269-2ea6-4447-9652-c819b56364e2",
+            "trinket_slot_14",
+            0
+          ],
+          [
+            "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "goblin_sapper_charge",
+            0
+          ],
+          [
+            "33865269-2ea6-4447-9652-c819b56364e2",
+            "juju_flurry",
+            0
+          ],
+          [
+            "33865269-2ea6-4447-9652-c819b56364e2",
+            "recklessness",
+            0
+          ],
+          [
+            "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "mighty_rage_potion",
+            0
+          ]
+        ]
+      }
+    },
+    "panels": {
+      "all": {
+        "L8-L1": {
+          "dps": 37.95689485877574,
+          "pct": 2.4754424570371025
+        },
+        "L8-L2": {
+          "dps": 21.615496342688402,
+          "pct": 1.3948368406062617
+        },
+        "L8-L6": {
+          "dps": 56.299799178505054,
+          "pct": 3.716170887270387
+        }
+      },
+      "ex_S4": {
+        "L8-L1": {
+          "dps": -8.096266251624002,
+          "pct": -0.6805826158951644
+        },
+        "L8-L2": {
+          "dps": 12.233343938457665,
+          "pct": 1.0462300935421665
+        },
+        "L8-L6": {
+          "dps": 19.866218244018683,
+          "pct": 1.7101788325401213
+        }
+      },
+      "boss": {
+        "L8-L1": {
+          "dps": -41.42889148872882,
+          "pct": -3.1685562904168907
+        },
+        "L8-L2": {
+          "dps": -26.406130851254602,
+          "pct": -2.0430626123419393
+        },
+        "L8-L6": {
+          "dps": 4.094157739232742,
+          "pct": 0.324423983702804
+        }
+      },
+      "routes": {
+        "L8-L1": {
+          "dps": 25.236358985480592,
+          "pct": 2.354762399045174
+        },
+        "L8-L2": {
+          "dps": 50.872818728169705,
+          "pct": 4.86318965266288
+        },
+        "L8-L6": {
+          "dps": 35.63827874880462,
+          "pct": 3.3579397983179327
+        }
+      }
+    },
+    "posthoc_scenario_mean_envelopes_not_policies": {
+      "best_L1_to_L2": 1565.9428845585192,
+      "best_L1_to_L4": 1568.456265046934,
+      "best_L1_to_L8": 1589.1306076767246
+    }
+  },
+  "fixture_diagnostics": {
+    "S4": {
+      "boss_indices": [],
+      "restricted_schools": {},
+      "censored": 0,
+      "recorded_initial_offsets_ms": {
+        "12292": -33317,
+        "12328": -149330,
+        "28777": -43600,
+        "26480": -44661,
+        "17528": -217126,
+        "2687": -87579
+      },
+      "recorded_stance_ids": [
+        2457
+      ]
+    },
+    "S5": {
+      "boss_indices": [
+        0
+      ],
+      "restricted_schools": {},
+      "censored": 0,
+      "recorded_initial_offsets_ms": {
+        "12292": -51257,
+        "12328": -50432,
+        "28777": -29699,
+        "13241": -377517,
+        "1719": -471829,
+        "2687": -48524
+      },
+      "recorded_stance_ids": [
+        2458
+      ]
+    },
+    "S6": {
+      "boss_indices": [
+        2
+      ],
+      "restricted_schools": {
+        "0xF13000EA5027A95A": [
+          "FROST"
+        ]
+      },
+      "censored": 0,
+      "recorded_initial_offsets_ms": {
+        "12292": -25924,
+        "12328": -178836,
+        "28777": -73106,
+        "29602": -20000,
+        "13241": -26067,
+        "17528": -246632,
+        "2687": -24386
+      },
+      "recorded_stance_ids": [
+        2458
+      ],
+      "second_sweep_copy_lags_ms": [
+        15919,
+        16647,
+        16648,
+        16731,
+        16807
+      ],
+      "first_whelp_cluster_n": 12,
+      "first_whelp_median_life_ms": 1371.0,
+      "proxy_armor_sustain_14943_52990_ms": 864.9653060688096
+    },
+    "R1-B": {
+      "boss_indices": [
+        15
+      ],
+      "restricted_schools": {
+        "0xF13000EA4E27A9C5": [
+          "ARCANE"
+        ]
+      },
+      "censored": 10,
+      "recorded_initial_offsets_ms": {
+        "12292": -37471,
+        "12328": -128368,
+        "28777": -87871,
+        "13241": -29013,
+        "1719": -123325,
+        "2687": -17731
+      },
+      "recorded_stance_ids": [
+        2458
+      ]
+    },
+    "R1-A": {
+      "boss_indices": [
+        14
+      ],
+      "restricted_schools": {},
+      "censored": 4,
+      "recorded_initial_offsets_ms": {
+        "12292": -149286,
+        "12328": -89505,
+        "28777": -94713,
+        "26480": -204147,
+        "28866": -71619,
+        "17528": -197018,
+        "13241": -389101,
+        "2687": -67405
+      },
+      "recorded_stance_ids": [
+        2457
+      ]
+    },
+    "S4_to_S6": {
+      "pull_delta_ms": 29506,
+      "gap_ms": 8069,
+      "matched_offsets_ms": {
+        "13241": -26067,
+        "12292": -25924,
+        "2687": -24386,
+        "29602": -20000
+      }
+    }
+  },
+  "shards": {
+    "paired": {
+      "S4": {
+        "L5-L1": {
+          "dps": {
+            "mean": 38.643267489424574,
+            "ci95": [
+              -42.318856008595176,
+              121.53372242896955
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "total_damage": {
+            "mean": 823.8824000885185,
+            "ci95": [
+              -892.7301017187294,
+              2559.7675918268205
+            ],
+            "WTL": [
+              36,
+              0,
+              28
+            ]
+          },
+          "duration_ms": {
+            "mean": -22.203125,
+            "ci95": [
+              -127.09765625,
+              83.21875
+            ],
+            "WTL": [
+              15,
+              27,
+              22
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": -142.89001695683928,
+            "ci95": [
+              -215.45925277922953,
+              -77.33653695184326
+            ],
+            "WTL": [
+              23,
+              1,
+              40
+            ]
+          },
+          "total_damage": {
+            "mean": -3345.9429412883273,
+            "ci95": [
+              -4935.830870467013,
+              -1879.0727480052658
+            ],
+            "WTL": [
+              24,
+              1,
+              39
+            ]
+          },
+          "duration_ms": {
+            "mean": -71.359375,
+            "ci95": [
+              -140.8125,
+              0.740234375
+            ],
+            "WTL": [
+              11,
+              33,
+              20
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 150.3115904246324,
+            "ci95": [
+              65.80371087777543,
+              236.53650506142603
+            ],
+            "WTL": [
+              35,
+              19,
+              10
+            ]
+          },
+          "total_damage": {
+            "mean": 2638.382721899405,
+            "ci95": [
+              826.9757167345293,
+              4435.559275700342
+            ],
+            "WTL": [
+              30,
+              20,
+              14
+            ]
+          },
+          "duration_ms": {
+            "mean": -200.984375,
+            "ci95": [
+              -298.35546875,
+              -107.02734375
+            ],
+            "WTL": [
+              3,
+              33,
+              28
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 202.0341229164504,
+            "ci95": [
+              118.42806999432545,
+              292.5251266877225
+            ],
+            "WTL": [
+              35,
+              17,
+              12
+            ]
+          },
+          "total_damage": {
+            "mean": 4279.457067746137,
+            "ci95": [
+              2516.4827936066854,
+              6187.746130410806
+            ],
+            "WTL": [
+              33,
+              17,
+              14
+            ]
+          },
+          "duration_ms": {
+            "mean": -38.84375,
+            "ci95": [
+              -142.3359375,
+              59.259765625
+            ],
+            "WTL": [
+              16,
+              32,
+              16
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": 56.251610354475915,
+            "ci95": [
+              -62.82697612285684,
+              176.4143832351755
+            ],
+            "WTL": [
+              40,
+              0,
+              24
+            ]
+          },
+          "total_damage": {
+            "mean": 786.4159382911031,
+            "ci95": [
+              -1690.967996033815,
+              3302.6918161532913
+            ],
+            "WTL": [
+              36,
+              0,
+              28
+            ]
+          },
+          "duration_ms": {
+            "mean": -128.28125,
+            "ci95": [
+              -222.572265625,
+              -35.369140625
+            ],
+            "WTL": [
+              13,
+              26,
+              25
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": 53.79405483897259,
+            "ci95": [
+              -48.169249619346445,
+              157.7293236455429
+            ],
+            "WTL": [
+              35,
+              0,
+              29
+            ]
+          },
+          "total_damage": {
+            "mean": 553.6602374310061,
+            "ci95": [
+              -1564.8024824051677,
+              2743.6126990931066
+            ],
+            "WTL": [
+              31,
+              0,
+              33
+            ]
+          },
+          "duration_ms": {
+            "mean": -202.65625,
+            "ci95": [
+              -316.103515625,
+              -92.681640625
+            ],
+            "WTL": [
+              15,
+              17,
+              32
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": 222.16953930037513,
+            "ci95": [
+              138.6537205548904,
+              299.9940662744924
+            ],
+            "WTL": [
+              46,
+              0,
+              18
+            ]
+          },
+          "total_damage": {
+            "mean": 4401.598104179529,
+            "ci95": [
+              2708.1550757029386,
+              6048.766187655359
+            ],
+            "WTL": [
+              45,
+              0,
+              19
+            ]
+          },
+          "duration_ms": {
+            "mean": -165.03125,
+            "ci95": [
+              -267.740234375,
+              -60.65625
+            ],
+            "WTL": [
+              12,
+              22,
+              30
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": 59.144105959611124,
+            "ci95": [
+              -21.572079863246536,
+              141.3587743695111
+            ],
+            "WTL": [
+              37,
+              1,
+              26
+            ]
+          },
+          "total_damage": {
+            "mean": 933.5141264578093,
+            "ci95": [
+              -761.7490667195992,
+              2669.600912515488
+            ],
+            "WTL": [
+              36,
+              1,
+              27
+            ]
+          },
+          "duration_ms": {
+            "mean": -110.203125,
+            "ci95": [
+              -214.900390625,
+              -8.640625
+            ],
+            "WTL": [
+              16,
+              27,
+              21
+            ]
+          }
+        }
+      },
+      "S5": {
+        "L5-L1": {
+          "dps": {
+            "mean": -24.75381391907395,
+            "ci95": [
+              -55.49036295144449,
+              5.191684929259919
+            ],
+            "WTL": [
+              28,
+              0,
+              36
+            ]
+          },
+          "total_damage": {
+            "mean": -1531.6740275314855,
+            "ci95": [
+              -3486.487627493684,
+              370.322199494355
+            ],
+            "WTL": [
+              28,
+              0,
+              36
+            ]
+          },
+          "duration_ms": {
+            "mean": 83.046875,
+            "ci95": [
+              22.763671875,
+              143.42578125
+            ],
+            "WTL": [
+              17,
+              43,
+              4
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": -15.042362983133893,
+            "ci95": [
+              -44.34170515309579,
+              13.489292816194776
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "total_damage": {
+            "mean": -968.3070339325405,
+            "ci95": [
+              -2833.9210131016066,
+              831.9610056789825
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "duration_ms": {
+            "mean": 15.625,
+            "ci95": [
+              -53.5,
+              87.125
+            ],
+            "WTL": [
+              12,
+              41,
+              11
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "WTL": [
+              0,
+              64,
+              0
+            ]
+          },
+          "total_damage": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "WTL": [
+              0,
+              64,
+              0
+            ]
+          },
+          "duration_ms": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "WTL": [
+              0,
+              64,
+              0
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "WTL": [
+              0,
+              64,
+              0
+            ]
+          },
+          "total_damage": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "WTL": [
+              0,
+              64,
+              0
+            ]
+          },
+          "duration_ms": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "WTL": [
+              0,
+              64,
+              0
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": -26.114953137638928,
+            "ci95": [
+              -60.77153881083994,
+              9.141801301624081
+            ],
+            "WTL": [
+              28,
+              0,
+              36
+            ]
+          },
+          "total_damage": {
+            "mean": -1654.6147847848176,
+            "ci95": [
+              -3859.7264852194335,
+              597.2109141370985
+            ],
+            "WTL": [
+              28,
+              0,
+              36
+            ]
+          },
+          "duration_ms": {
+            "mean": 48.09375,
+            "ci95": [
+              -24.75,
+              121.18359375
+            ],
+            "WTL": [
+              18,
+              36,
+              10
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": -4.511771353256382,
+            "ci95": [
+              -36.45834094858431,
+              27.56747136310012
+            ],
+            "WTL": [
+              35,
+              0,
+              29
+            ]
+          },
+          "total_damage": {
+            "mean": -286.75975284224955,
+            "ci95": [
+              -2306.3184801302186,
+              1750.5311016707121
+            ],
+            "WTL": [
+              35,
+              0,
+              29
+            ]
+          },
+          "duration_ms": {
+            "mean": 11.71875,
+            "ci95": [
+              -58.0,
+              81.4375
+            ],
+            "WTL": [
+              11,
+              43,
+              10
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": -33.711165319251435,
+            "ci95": [
+              -67.73239451990068,
+              -0.6726070317389421
+            ],
+            "WTL": [
+              26,
+              0,
+              38
+            ]
+          },
+          "total_damage": {
+            "mean": -2137.234281471799,
+            "ci95": [
+              -4312.480555866804,
+              -27.555196316427168
+            ],
+            "WTL": [
+              26,
+              0,
+              38
+            ]
+          },
+          "duration_ms": {
+            "mean": 67.390625,
+            "ci95": [
+              -0.494140625,
+              136.515625
+            ],
+            "WTL": [
+              15,
+              42,
+              7
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": -15.042362983133893,
+            "ci95": [
+              -44.34170515309579,
+              13.489292816194776
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "total_damage": {
+            "mean": -968.3070339325405,
+            "ci95": [
+              -2833.9210131016066,
+              831.9610056789825
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "duration_ms": {
+            "mean": 15.625,
+            "ci95": [
+              -53.5,
+              87.125
+            ],
+            "WTL": [
+              12,
+              41,
+              11
+            ]
+          }
+        }
+      },
+      "S6": {
+        "L5-L1": {
+          "dps": {
+            "mean": -83.68760237063574,
+            "ci95": [
+              -111.3673367690769,
+              -57.26444753560827
+            ],
+            "WTL": [
+              12,
+              0,
+              52
+            ]
+          },
+          "total_damage": {
+            "mean": -6817.402275274425,
+            "ci95": [
+              -9027.523691744771,
+              -4706.984256779271
+            ],
+            "WTL": [
+              11,
+              0,
+              53
+            ]
+          },
+          "duration_ms": {
+            "mean": -8.859375,
+            "ci95": [
+              -65.53125,
+              46.875
+            ],
+            "WTL": [
+              7,
+              49,
+              8
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": -45.95821419784051,
+            "ci95": [
+              -77.5443720043919,
+              -15.2392069440882
+            ],
+            "WTL": [
+              29,
+              0,
+              35
+            ]
+          },
+          "total_damage": {
+            "mean": -3781.38674771389,
+            "ci95": [
+              -6313.360197049782,
+              -1333.006722750882
+            ],
+            "WTL": [
+              29,
+              0,
+              35
+            ]
+          },
+          "duration_ms": {
+            "mean": -30.4375,
+            "ci95": [
+              -97.4296875,
+              36.5703125
+            ],
+            "WTL": [
+              8,
+              42,
+              14
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": -6.764535324723855,
+            "ci95": [
+              -36.86167414910038,
+              22.206109556578063
+            ],
+            "WTL": [
+              30,
+              6,
+              28
+            ]
+          },
+          "total_damage": {
+            "mean": -447.4864586158358,
+            "ci95": [
+              -2847.8302586168866,
+              1874.054261258549
+            ],
+            "WTL": [
+              30,
+              6,
+              28
+            ]
+          },
+          "duration_ms": {
+            "mean": 81.4375,
+            "ci95": [
+              23.9609375,
+              140.642578125
+            ],
+            "WTL": [
+              16,
+              44,
+              4
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 8.18831547846522,
+            "ci95": [
+              -15.855738839723784,
+              32.62603287304804
+            ],
+            "WTL": [
+              32,
+              4,
+              28
+            ]
+          },
+          "total_damage": {
+            "mean": 722.1063804147177,
+            "ci95": [
+              -1195.1731591362727,
+              2663.258663379586
+            ],
+            "WTL": [
+              32,
+              4,
+              28
+            ]
+          },
+          "duration_ms": {
+            "mean": 43.84375,
+            "ci95": [
+              -15.625,
+              103.3125
+            ],
+            "WTL": [
+              11,
+              48,
+              5
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": -59.5453739394631,
+            "ci95": [
+              -86.66124560617753,
+              -32.61438161956211
+            ],
+            "WTL": [
+              16,
+              0,
+              48
+            ]
+          },
+          "total_damage": {
+            "mean": -4761.928277532691,
+            "ci95": [
+              -6919.391464968355,
+              -2621.905227810931
+            ],
+            "WTL": [
+              16,
+              0,
+              48
+            ]
+          },
+          "duration_ms": {
+            "mean": 67.015625,
+            "ci95": [
+              4.78515625,
+              129.10546875
+            ],
+            "WTL": [
+              15,
+              42,
+              7
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": -34.901362349607425,
+            "ci95": [
+              -64.60773271491509,
+              -4.158488341001215
+            ],
+            "WTL": [
+              27,
+              0,
+              37
+            ]
+          },
+          "total_damage": {
+            "mean": -2767.929707288037,
+            "ci95": [
+              -5128.097868330675,
+              -319.18047951977053
+            ],
+            "WTL": [
+              27,
+              0,
+              37
+            ]
+          },
+          "duration_ms": {
+            "mean": 53.578125,
+            "ci95": [
+              -14.75,
+              121.03125
+            ],
+            "WTL": [
+              14,
+              43,
+              7
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": -49.14661765820646,
+            "ci95": [
+              -80.48453015931086,
+              -17.05535074670172
+            ],
+            "WTL": [
+              25,
+              0,
+              39
+            ]
+          },
+          "total_damage": {
+            "mean": -3918.5732883070878,
+            "ci95": [
+              -6392.943933582965,
+              -1379.4635984365425
+            ],
+            "WTL": [
+              25,
+              0,
+              39
+            ]
+          },
+          "duration_ms": {
+            "mean": 59.46875,
+            "ci95": [
+              -13.875,
+              132.8125
+            ],
+            "WTL": [
+              14,
+              42,
+              8
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": -37.76989871937529,
+            "ci95": [
+              -73.42797765207811,
+              -3.171082436984247
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "total_damage": {
+            "mean": -3059.280367299172,
+            "ci95": [
+              -5903.903022434912,
+              -329.67445979101996
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "duration_ms": {
+            "mean": 13.40625,
+            "ci95": [
+              -57.375,
+              86.23046875
+            ],
+            "WTL": [
+              12,
+              40,
+              12
+            ]
+          }
+        }
+      },
+      "R1-B": {
+        "L5-L1": {
+          "dps": {
+            "mean": 1.8267863736776722,
+            "ci95": [
+              -18.811000667330635,
+              22.416857417034596
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "total_damage": {
+            "mean": 411.31500141471633,
+            "ci95": [
+              -2726.5240994486726,
+              3542.19763803995
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "duration_ms": {
+            "mean": 117.1875,
+            "ci95": [
+              -101.5625,
+              343.75
+            ],
+            "WTL": [
+              29,
+              5,
+              30
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": 25.869817280732697,
+            "ci95": [
+              4.079110133553742,
+              46.83822132065059
+            ],
+            "WTL": [
+              41,
+              0,
+              23
+            ]
+          },
+          "total_damage": {
+            "mean": 4075.201915802678,
+            "ci95": [
+              734.7862658098823,
+              7293.694551531034
+            ],
+            "WTL": [
+              41,
+              0,
+              23
+            ]
+          },
+          "duration_ms": {
+            "mean": -39.0625,
+            "ci95": [
+              -240.72265625,
+              164.0625
+            ],
+            "WTL": [
+              26,
+              7,
+              31
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 38.13115686590986,
+            "ci95": [
+              19.16940569898281,
+              57.797974594619845
+            ],
+            "WTL": [
+              41,
+              1,
+              22
+            ]
+          },
+          "total_damage": {
+            "mean": 5898.162627193666,
+            "ci95": [
+              2961.0877543459633,
+              8945.836479799644
+            ],
+            "WTL": [
+              41,
+              1,
+              22
+            ]
+          },
+          "duration_ms": {
+            "mean": -160.15625,
+            "ci95": [
+              -296.875,
+              -23.4375
+            ],
+            "WTL": [
+              13,
+              24,
+              27
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 53.22073472152543,
+            "ci95": [
+              32.752943929197855,
+              74.92869498731541
+            ],
+            "WTL": [
+              48,
+              0,
+              16
+            ]
+          },
+          "total_damage": {
+            "mean": 8320.272691916225,
+            "ci95": [
+              5139.718911013517,
+              11684.068228094067
+            ],
+            "WTL": [
+              47,
+              0,
+              17
+            ]
+          },
+          "duration_ms": {
+            "mean": -144.53125,
+            "ci95": [
+              -285.15625,
+              -11.71875
+            ],
+            "WTL": [
+              20,
+              18,
+              26
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": 46.46363904784845,
+            "ci95": [
+              22.944812981586562,
+              70.68352538861828
+            ],
+            "WTL": [
+              42,
+              0,
+              22
+            ]
+          },
+          "total_damage": {
+            "mean": 7087.703948025019,
+            "ci95": [
+              3497.537289256988,
+              10814.78996917849
+            ],
+            "WTL": [
+              41,
+              0,
+              23
+            ]
+          },
+          "duration_ms": {
+            "mean": -289.0625,
+            "ci95": [
+              -511.71875,
+              -66.40625
+            ],
+            "WTL": [
+              20,
+              7,
+              37
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": 69.4421731537762,
+            "ci95": [
+              46.90406816497642,
+              92.64734400873563
+            ],
+            "WTL": [
+              52,
+              0,
+              12
+            ]
+          },
+          "total_damage": {
+            "mean": 10762.966910246352,
+            "ci95": [
+              7241.4468781325995,
+              14411.628945252069
+            ],
+            "WTL": [
+              53,
+              0,
+              11
+            ]
+          },
+          "duration_ms": {
+            "mean": -277.34375,
+            "ci95": [
+              -468.75,
+              -91.30859375
+            ],
+            "WTL": [
+              22,
+              5,
+              37
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": 49.5776583099799,
+            "ci95": [
+              27.0955718034298,
+              71.73855322538364
+            ],
+            "WTL": [
+              48,
+              0,
+              16
+            ]
+          },
+          "total_damage": {
+            "mean": 7884.634017314926,
+            "ci95": [
+              4418.509697699346,
+              11250.600134772747
+            ],
+            "WTL": [
+              49,
+              0,
+              15
+            ]
+          },
+          "duration_ms": {
+            "mean": -3.90625,
+            "ci95": [
+              -230.46875,
+              222.65625
+            ],
+            "WTL": [
+              33,
+              7,
+              24
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": 79.09055200225814,
+            "ci95": [
+              58.49990880459709,
+              99.85292562607975
+            ],
+            "WTL": [
+              50,
+              0,
+              14
+            ]
+          },
+          "total_damage": {
+            "mean": 12395.474607718903,
+            "ci95": [
+              9213.493310818765,
+              15649.09450062053
+            ],
+            "WTL": [
+              51,
+              0,
+              13
+            ]
+          },
+          "duration_ms": {
+            "mean": -183.59375,
+            "ci95": [
+              -347.65625,
+              -7.8125
+            ],
+            "WTL": [
+              20,
+              11,
+              33
+            ]
+          }
+        }
+      },
+      "R1-A": {
+        "L5-L1": {
+          "dps": {
+            "mean": -23.529313727910363,
+            "ci95": [
+              -43.268810767824924,
+              -5.232178520378676
+            ],
+            "WTL": [
+              23,
+              0,
+              41
+            ]
+          },
+          "total_damage": {
+            "mean": -4215.542057403072,
+            "ci95": [
+              -7697.968312076235,
+              -938.7020428641174
+            ],
+            "WTL": [
+              23,
+              0,
+              41
+            ]
+          },
+          "duration_ms": {
+            "mean": 19.53125,
+            "ci95": [
+              -128.90625,
+              175.78125
+            ],
+            "WTL": [
+              26,
+              11,
+              27
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": 4.599262677997313,
+            "ci95": [
+              -17.811152774870017,
+              27.456230222075856
+            ],
+            "WTL": [
+              36,
+              0,
+              28
+            ]
+          },
+          "total_damage": {
+            "mean": 737.269653864998,
+            "ci95": [
+              -3151.9512476222662,
+              4764.815188915667
+            ],
+            "WTL": [
+              37,
+              0,
+              27
+            ]
+          },
+          "duration_ms": {
+            "mean": -85.9375,
+            "ci95": [
+              -265.625,
+              100.09765625
+            ],
+            "WTL": [
+              22,
+              12,
+              30
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 22.878933156709223,
+            "ci95": [
+              4.903209136254557,
+              40.93894390468843
+            ],
+            "WTL": [
+              40,
+              1,
+              23
+            ]
+          },
+          "total_damage": {
+            "mean": 4235.805149987821,
+            "ci95": [
+              1078.919359837741,
+              7407.18128015839
+            ],
+            "WTL": [
+              40,
+              1,
+              23
+            ]
+          },
+          "duration_ms": {
+            "mean": 101.5625,
+            "ci95": [
+              -54.6875,
+              261.71875
+            ],
+            "WTL": [
+              27,
+              15,
+              22
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 18.055822776083733,
+            "ci95": [
+              -2.8174410977682287,
+              39.421340779772244
+            ],
+            "WTL": [
+              36,
+              0,
+              28
+            ]
+          },
+          "total_damage": {
+            "mean": 3624.932261837863,
+            "ci95": [
+              -105.40291849116848,
+              7431.054707578072
+            ],
+            "WTL": [
+              37,
+              0,
+              27
+            ]
+          },
+          "duration_ms": {
+            "mean": 335.9375,
+            "ci95": [
+              152.34375,
+              515.625
+            ],
+            "WTL": [
+              40,
+              9,
+              15
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": -6.50609267407239,
+            "ci95": [
+              -24.53787113582422,
+              11.22147699003843
+            ],
+            "WTL": [
+              27,
+              0,
+              37
+            ]
+          },
+          "total_damage": {
+            "mean": -739.3841158327414,
+            "ci95": [
+              -3939.4629495053464,
+              2410.5050397127843
+            ],
+            "WTL": [
+              28,
+              0,
+              36
+            ]
+          },
+          "duration_ms": {
+            "mean": 394.53125,
+            "ci95": [
+              250.0,
+              542.96875
+            ],
+            "WTL": [
+              44,
+              8,
+              12
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": 2.7859657922104724,
+            "ci95": [
+              -15.531668401274436,
+              21.55761636634919
+            ],
+            "WTL": [
+              33,
+              0,
+              31
+            ]
+          },
+          "total_damage": {
+            "mean": 958.058667682013,
+            "ci95": [
+              -2215.6841017470774,
+              4215.8982315537
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "duration_ms": {
+            "mean": 406.25,
+            "ci95": [
+              214.84375,
+              593.75
+            ],
+            "WTL": [
+              39,
+              9,
+              16
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": 0.8950596609810901,
+            "ci95": [
+              -19.575350407172305,
+              21.432110263497872
+            ],
+            "WTL": [
+              30,
+              0,
+              34
+            ]
+          },
+          "total_damage": {
+            "mean": 278.0254778292465,
+            "ci95": [
+              -3368.897265925777,
+              3872.6647413785113
+            ],
+            "WTL": [
+              31,
+              0,
+              33
+            ]
+          },
+          "duration_ms": {
+            "mean": 105.46875,
+            "ci95": [
+              -58.59375,
+              268.06640625
+            ],
+            "WTL": [
+              31,
+              9,
+              24
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": 22.655085454081046,
+            "ci95": [
+              4.401081544378007,
+              40.97458423764438
+            ],
+            "WTL": [
+              35,
+              0,
+              29
+            ]
+          },
+          "total_damage": {
+            "mean": 4362.201915702861,
+            "ci95": [
+              1145.771934591287,
+              7577.284322038974
+            ],
+            "WTL": [
+              38,
+              0,
+              26
+            ]
+          },
+          "duration_ms": {
+            "mean": 250.0,
+            "ci95": [
+              82.03125,
+              421.875
+            ],
+            "WTL": [
+              34,
+              12,
+              18
+            ]
+          }
+        }
+      },
+      "all": {
+        "L5-L1": {
+          "dps": {
+            "mean": -18.30013523090355,
+            "ci95": [
+              -36.295578411977964,
+              0.08406114313338575
+            ],
+            "WTL": [
+              22,
+              0,
+              42
+            ]
+          },
+          "total_damage": {
+            "mean": -2265.884191741151,
+            "ci95": [
+              -3268.250369671094,
+              -1241.4059721838953
+            ],
+            "WTL": [
+              14,
+              0,
+              50
+            ]
+          },
+          "duration_ms": {
+            "mean": 37.74062500000059,
+            "ci95": [
+              -21.417968749999517,
+              95.94648437500041
+            ],
+            "WTL": [
+              31,
+              3,
+              30
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": -34.68430283581674,
+            "ci95": [
+              -52.99603690437556,
+              -17.0502142948898
+            ],
+            "WTL": [
+              23,
+              0,
+              41
+            ]
+          },
+          "total_damage": {
+            "mean": -656.6330306534176,
+            "ci95": [
+              -1927.742627216774,
+              652.1826152213832
+            ],
+            "WTL": [
+              31,
+              0,
+              33
+            ]
+          },
+          "duration_ms": {
+            "mean": -42.23437500000023,
+            "ci95": [
+              -102.63671874999957,
+              21.091015624999784
+            ],
+            "WTL": [
+              25,
+              4,
+              35
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 40.9114290245055,
+            "ci95": [
+              22.25766198189623,
+              59.29371700344349
+            ],
+            "WTL": [
+              47,
+              0,
+              17
+            ]
+          },
+          "total_damage": {
+            "mean": 2464.9728080930136,
+            "ci95": [
+              1394.9371726102577,
+              3502.696736752264
+            ],
+            "WTL": [
+              47,
+              0,
+              17
+            ]
+          },
+          "duration_ms": {
+            "mean": -35.62812500000018,
+            "ci95": [
+              -78.88828124999995,
+              6.969531249999932
+            ],
+            "WTL": [
+              25,
+              5,
+              34
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 56.299799178504976,
+            "ci95": [
+              36.1051818428689,
+              77.30558341686609
+            ],
+            "WTL": [
+              47,
+              0,
+              17
+            ]
+          },
+          "total_damage": {
+            "mean": 3389.3536803829898,
+            "ci95": [
+              2210.071764673669,
+              4533.9751909167435
+            ],
+            "WTL": [
+              49,
+              0,
+              15
+            ]
+          },
+          "duration_ms": {
+            "mean": 39.28125,
+            "ci95": [
+              -15.76835937499979,
+              92.95546874999974
+            ],
+            "WTL": [
+              34,
+              4,
+              26
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": 2.109765930229976,
+            "ci95": [
+              -23.930754784713542,
+              27.285760616883557
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "total_damage": {
+            "mean": 143.63854163317774,
+            "ci95": [
+              -1195.2189274586472,
+              1475.5228440681376
+            ],
+            "WTL": [
+              31,
+              0,
+              33
+            ]
+          },
+          "duration_ms": {
+            "mean": 18.45937500000082,
+            "ci95": [
+              -45.962499999999125,
+              82.36796875000061
+            ],
+            "WTL": [
+              35,
+              2,
+              27
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": 17.321812016419102,
+            "ci95": [
+              -6.253214334388586,
+              41.09534675559185
+            ],
+            "WTL": [
+              36,
+              0,
+              28
+            ]
+          },
+          "total_damage": {
+            "mean": 1843.9992710458187,
+            "ci95": [
+              543.310941810429,
+              3082.801791604863
+            ],
+            "WTL": [
+              41,
+              0,
+              23
+            ]
+          },
+          "duration_ms": {
+            "mean": -1.690625000000182,
+            "ci95": [
+              -62.946484375000274,
+              58.22695312499993
+            ],
+            "WTL": [
+              34,
+              2,
+              28
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": 37.956894858775655,
+            "ci95": [
+              19.166110413867703,
+              56.24685942083361
+            ],
+            "WTL": [
+              44,
+              0,
+              20
+            ]
+          },
+          "total_damage": {
+            "mean": 1301.6900059089628,
+            "ci95": [
+              113.45257421705003,
+              2459.864742672705
+            ],
+            "WTL": [
+              38,
+              0,
+              26
+            ]
+          },
+          "duration_ms": {
+            "mean": 12.678125000000591,
+            "ci95": [
+              -47.15859374999917,
+              69.2281250000006
+            ],
+            "WTL": [
+              37,
+              1,
+              26
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": 21.615496342688235,
+            "ci95": [
+              2.5411598083293128,
+              42.01847296902834
+            ],
+            "WTL": [
+              40,
+              0,
+              24
+            ]
+          },
+          "total_damage": {
+            "mean": 2732.720649729572,
+            "ci95": [
+              1617.0985061586507,
+              3949.934723273606
+            ],
+            "WTL": [
+              47,
+              0,
+              17
+            ]
+          },
+          "duration_ms": {
+            "mean": -2.9531250000002274,
+            "ci95": [
+              -56.18906250000011,
+              49.07148437499964
+            ],
+            "WTL": [
+              32,
+              4,
+              28
+            ]
+          }
+        }
+      },
+      "ex_S4": {
+        "L5-L1": {
+          "dps": {
+            "mean": -32.53598591098559,
+            "ci95": [
+              -43.26980775715283,
+              -21.470670598104917
+            ],
+            "WTL": [
+              11,
+              0,
+              53
+            ]
+          },
+          "total_damage": {
+            "mean": -3038.325839698567,
+            "ci95": [
+              -4232.77730737435,
+              -1817.964748388084
+            ],
+            "WTL": [
+              13,
+              0,
+              51
+            ]
+          },
+          "duration_ms": {
+            "mean": 52.7265625,
+            "ci95": [
+              -19.3798828125,
+              122.84423828125
+            ],
+            "WTL": [
+              31,
+              5,
+              28
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": -7.6328743055611135,
+            "ci95": [
+              -20.555080546876447,
+              5.432098185236301
+            ],
+            "WTL": [
+              29,
+              0,
+              35
+            ]
+          },
+          "total_damage": {
+            "mean": 15.694447005312213,
+            "ci95": [
+              -1552.8641271561414,
+              1570.2537408080254
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "duration_ms": {
+            "mean": -34.953125,
+            "ci95": [
+              -106.240234375,
+              41.0185546875
+            ],
+            "WTL": [
+              24,
+              7,
+              33
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 13.561388674473807,
+            "ci95": [
+              3.3343151877300734,
+              23.264327624482394
+            ],
+            "WTL": [
+              43,
+              0,
+              21
+            ]
+          },
+          "total_damage": {
+            "mean": 2421.620329641414,
+            "ci95": [
+              1167.7144926364515,
+              3663.293358300395
+            ],
+            "WTL": [
+              47,
+              0,
+              17
+            ]
+          },
+          "duration_ms": {
+            "mean": 5.7109375,
+            "ci95": [
+              -45.15673828125,
+              57.66064453125
+            ],
+            "WTL": [
+              29,
+              7,
+              28
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 19.866218244018597,
+            "ci95": [
+              10.134324206993174,
+              29.37521162522893
+            ],
+            "WTL": [
+              48,
+              0,
+              16
+            ]
+          },
+          "total_damage": {
+            "mean": 3166.8278335422024,
+            "ci95": [
+              1897.7615355385283,
+              4413.25959181331
+            ],
+            "WTL": [
+              48,
+              0,
+              16
+            ]
+          },
+          "duration_ms": {
+            "mean": 58.8125,
+            "ci95": [
+              -1.953125,
+              117.1875
+            ],
+            "WTL": [
+              33,
+              9,
+              22
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": -11.425695175831486,
+            "ci95": [
+              -25.87568454821607,
+              3.5446640355811296
+            ],
+            "WTL": [
+              28,
+              0,
+              36
+            ]
+          },
+          "total_damage": {
+            "mean": -17.055807531306982,
+            "ci95": [
+              -1589.2418911316206,
+              1606.9628930072358
+            ],
+            "WTL": [
+              32,
+              0,
+              32
+            ]
+          },
+          "duration_ms": {
+            "mean": 55.14453125,
+            "ci95": [
+              -26.83154296875,
+              137.1142578125
+            ],
+            "WTL": [
+              35,
+              3,
+              26
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": 8.20375131078072,
+            "ci95": [
+              -5.035848640001926,
+              20.65505002120437
+            ],
+            "WTL": [
+              35,
+              0,
+              29
+            ]
+          },
+          "total_damage": {
+            "mean": 2166.584029449519,
+            "ci95": [
+              675.2587546455304,
+              3553.662800667884
+            ],
+            "WTL": [
+              40,
+              0,
+              24
+            ]
+          },
+          "duration_ms": {
+            "mean": 48.55078125,
+            "ci95": [
+              -23.3916015625,
+              116.75634765625
+            ],
+            "WTL": [
+              37,
+              7,
+              20
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": -8.096266251624225,
+            "ci95": [
+              -21.64823944823956,
+              5.200595796823024
+            ],
+            "WTL": [
+              30,
+              0,
+              34
+            ]
+          },
+          "total_damage": {
+            "mean": 526.7129813413219,
+            "ci95": [
+              -919.2046053897153,
+              1950.04285231966
+            ],
+            "WTL": [
+              38,
+              0,
+              26
+            ]
+          },
+          "duration_ms": {
+            "mean": 57.10546875,
+            "ci95": [
+              -16.7275390625,
+              127.255859375
+            ],
+            "WTL": [
+              39,
+              6,
+              19
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": 12.233343938457484,
+            "ci95": [
+              -0.3434608448738605,
+              24.670579357105204
+            ],
+            "WTL": [
+              34,
+              0,
+              30
+            ]
+          },
+          "total_damage": {
+            "mean": 3182.5222805475146,
+            "ci95": [
+              1861.931884425559,
+              4547.470076490246
+            ],
+            "WTL": [
+              46,
+              0,
+              18
+            ]
+          },
+          "duration_ms": {
+            "mean": 23.859375,
+            "ci95": [
+              -35.8701171875,
+              83.076171875
+            ],
+            "WTL": [
+              36,
+              3,
+              25
+            ]
+          }
+        }
+      },
+      "routes": {
+        "L5-L1": {
+          "dps": {
+            "mean": -10.851263677116346,
+            "ci95": [
+              -24.314419494632425,
+              2.6097341395958815
+            ],
+            "WTL": [
+              24,
+              0,
+              40
+            ]
+          },
+          "total_damage": {
+            "mean": -1902.1135279941764,
+            "ci95": [
+              -4107.0672204733055,
+              321.09857791249794
+            ],
+            "WTL": [
+              25,
+              0,
+              39
+            ]
+          },
+          "duration_ms": {
+            "mean": 68.359375,
+            "ci95": [
+              -68.359375,
+              205.078125
+            ],
+            "WTL": [
+              30,
+              7,
+              27
+            ]
+          }
+        },
+        "L6-L2": {
+          "dps": {
+            "mean": 15.234539979365017,
+            "ci95": [
+              -0.1122118508511929,
+              30.448999969098672
+            ],
+            "WTL": [
+              39,
+              0,
+              25
+            ]
+          },
+          "total_damage": {
+            "mean": 2406.2357848338406,
+            "ci95": [
+              -146.2297525811722,
+              4933.447372017791
+            ],
+            "WTL": [
+              38,
+              0,
+              26
+            ]
+          },
+          "duration_ms": {
+            "mean": -62.5,
+            "ci95": [
+              -199.21875,
+              82.03125
+            ],
+            "WTL": [
+              26,
+              6,
+              32
+            ]
+          }
+        },
+        "L7-L5": {
+          "dps": {
+            "mean": 30.50504501130954,
+            "ci95": [
+              17.686994186967564,
+              43.78284867784053
+            ],
+            "WTL": [
+              45,
+              0,
+              19
+            ]
+          },
+          "total_damage": {
+            "mean": 5066.98388859074,
+            "ci95": [
+              2912.120498738682,
+              7275.232035075166
+            ],
+            "WTL": [
+              45,
+              0,
+              19
+            ]
+          },
+          "duration_ms": {
+            "mean": -29.296875,
+            "ci95": [
+              -123.046875,
+              68.359375
+            ],
+            "WTL": [
+              25,
+              7,
+              32
+            ]
+          }
+        },
+        "L8-L6": {
+          "dps": {
+            "mean": 35.638278748804574,
+            "ci95": [
+              21.954337392612274,
+              49.03263528494184
+            ],
+            "WTL": [
+              48,
+              0,
+              16
+            ]
+          },
+          "total_damage": {
+            "mean": 5972.60247687704,
+            "ci95": [
+              3712.9508555791135,
+              8177.819252119359
+            ],
+            "WTL": [
+              48,
+              0,
+              16
+            ]
+          },
+          "duration_ms": {
+            "mean": 95.703125,
+            "ci95": [
+              -26.611328125,
+              210.9375
+            ],
+            "WTL": [
+              34,
+              6,
+              24
+            ]
+          }
+        },
+        "L7-L3": {
+          "dps": {
+            "mean": 19.97877318688802,
+            "ci95": [
+              4.684639515021793,
+              35.16836956562732
+            ],
+            "WTL": [
+              42,
+              0,
+              22
+            ]
+          },
+          "total_damage": {
+            "mean": 3174.1599160961377,
+            "ci95": [
+              707.9513482080533,
+              5654.2463660375
+            ],
+            "WTL": [
+              40,
+              0,
+              24
+            ]
+          },
+          "duration_ms": {
+            "mean": 52.734375,
+            "ci95": [
+              -91.796875,
+              199.21875
+            ],
+            "WTL": [
+              31,
+              6,
+              27
+            ]
+          }
+        },
+        "L8-L4": {
+          "dps": {
+            "mean": 36.11406947299334,
+            "ci95": [
+              20.91049713937636,
+              51.06532989209835
+            ],
+            "WTL": [
+              50,
+              0,
+              14
+            ]
+          },
+          "total_damage": {
+            "mean": 5860.512788964179,
+            "ci95": [
+              3341.3322107867075,
+              8311.053284517737
+            ],
+            "WTL": [
+              49,
+              0,
+              15
+            ]
+          },
+          "duration_ms": {
+            "mean": 64.453125,
+            "ci95": [
+              -72.265625,
+              189.453125
+            ],
+            "WTL": [
+              35,
+              6,
+              23
+            ]
+          }
+        },
+        "L8-L1": {
+          "dps": {
+            "mean": 25.236358985480507,
+            "ci95": [
+              10.406871196145477,
+              38.8918655928608
+            ],
+            "WTL": [
+              42,
+              0,
+              22
+            ]
+          },
+          "total_damage": {
+            "mean": 4081.329747572084,
+            "ci95": [
+              1672.8132835883334,
+              6306.048312444176
+            ],
+            "WTL": [
+              41,
+              0,
+              23
+            ]
+          },
+          "duration_ms": {
+            "mean": 50.78125,
+            "ci95": [
+              -97.65625,
+              189.453125
+            ],
+            "WTL": [
+              35,
+              6,
+              23
+            ]
+          }
+        },
+        "L8-L2": {
+          "dps": {
+            "mean": 50.87281872816959,
+            "ci95": [
+              38.25285383638724,
+              63.62548124928544
+            ],
+            "WTL": [
+              52,
+              0,
+              12
+            ]
+          },
+          "total_damage": {
+            "mean": 8378.83826171088,
+            "ci95": [
+              6265.908013120889,
+              10517.304003354115
+            ],
+            "WTL": [
+              53,
+              0,
+              11
+            ]
+          },
+          "duration_ms": {
+            "mean": 33.203125,
+            "ci95": [
+              -82.03125,
+              144.53125
+            ],
+            "WTL": [
+              30,
+              10,
+              24
+            ]
+          }
+        }
+      }
+    },
+    "first_accepted_ms_single_encounters": {
+      "S4": {
+        "L1_native_cat": {
+          "bloodrage": {
+            "runs_with_use": 61,
+            "total_uses": 61,
+            "median_first_ms_if_used": 11500
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 57,
+            "total_uses": 57,
+            "median_first_ms_if_used": 11500
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3250.0
+          }
+        },
+        "L2_native_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3000.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3000.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          }
+        },
+        "L3_me_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5250.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3500.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5250.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 9750.0
+          }
+        },
+        "L4_me_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5250.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3500.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5250.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 10500.0
+          }
+        },
+        "L5_mo_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5750.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5750.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          }
+        },
+        "L6_mo_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5750.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5750.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          }
+        },
+        "L7_probe_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3000.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 62,
+            "total_uses": 62,
+            "median_first_ms_if_used": 10000.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          }
+        },
+        "L8_probe_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3000.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 63,
+            "total_uses": 63,
+            "median_first_ms_if_used": 10000,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          }
+        }
+      },
+      "S5": {
+        "L1_native_cat": {
+          "bloodrage": {
+            "runs_with_use": 59,
+            "total_uses": 59,
+            "median_first_ms_if_used": 27750
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          }
+        },
+        "L2_native_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 250.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 250.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          }
+        },
+        "L3_me_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 14500.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          }
+        },
+        "L4_me_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 14500.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 250.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          }
+        },
+        "L5_mo_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 122,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 6000.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          }
+        },
+        "L6_mo_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 125,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 6250.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 6250.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          }
+        },
+        "L7_probe_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 122,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 6000.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          }
+        },
+        "L8_probe_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 125,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 6250.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": 0,
+            "first_before_nomination_n": 0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 6250.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 0
+          }
+        }
+      },
+      "S6": {
+        "L1_native_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 93,
+            "median_first_ms_if_used": 9250.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 118,
+            "median_first_ms_if_used": 9000.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3250.0
+          }
+        },
+        "L2_native_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 250.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 250.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 2750.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 126,
+            "median_first_ms_if_used": 2750.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 250.0
+          }
+        },
+        "L3_me_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 73500.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5000.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 9250.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 7750.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 65500.0
+          }
+        },
+        "L4_me_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 73625.0
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5000.0
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 9500.0
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 7750.0
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 66000.0
+          }
+        },
+        "L5_mo_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 6
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 6
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 7000.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 6
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 6
+          }
+        },
+        "L6_mo_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 2750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 48
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 2750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 48
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 4250.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 48
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 2750.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 2750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 48
+          }
+        },
+        "L7_probe_cat": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 45
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 45
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 3000.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 33
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 123,
+            "median_first_ms_if_used": 7625.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 45
+          }
+        },
+        "L8_probe_contra": {
+          "bloodrage": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "death_wish": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 1500.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 64
+          },
+          "goblin_sapper_charge": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 64
+          },
+          "juju_flurry": {
+            "runs_with_use": 64,
+            "total_uses": 128,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "mighty_rage_potion": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 0.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "recklessness": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 4250.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 49
+          },
+          "sweeping_strikes": {
+            "runs_with_use": 64,
+            "total_uses": 126,
+            "median_first_ms_if_used": 5500.0,
+            "nomination_ms": null,
+            "first_before_nomination_n": null
+          },
+          "trinket_slot_13": {
+            "runs_with_use": 64,
+            "total_uses": 64,
+            "median_first_ms_if_used": 750.0,
+            "nomination_ms": 5500,
+            "first_before_nomination_n": 64
+          }
+        }
+      }
+    }
+  }
+}

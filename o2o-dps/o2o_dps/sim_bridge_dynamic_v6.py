@@ -2,9 +2,8 @@
 
 The successor wave is never unlocked by a historical absolute timestamp.  A
 route gate is armed only after all native predecessor targets are dead, then
-fires at that realized time plus its frozen gap.  Route-owned target-local
-semantics are constant-at-zero only; relative in-wave schedules require a
-future schema instead of leaking source absolute time into a candidate route.
+fires at that realized time plus its frozen gap. Route-owned armor changes
+in v30 run on the realized unlock clock, with an optional absolute baseline.
 """
 
 from __future__ import annotations
@@ -200,7 +199,13 @@ class RouteDeathGateConfigV1:
             raise DynamicV6RouteConfigError(
                 "route gate gap exceeds the route horizon"
             )
-        for target_index in self.owned_unlock_target_indexes:
+        owned = self.owned_unlock_target_indexes
+        if any(event.relative_to_wave_unlock and event.target_index not in owned
+               for event in dynamic.effective_armor_events):
+            raise DynamicV6RouteConfigError(
+                "relative armor requires a route-owned unlock target"
+            )
+        for target_index in owned:
             events = tuple(
                 event
                 for event in dynamic.attackability_events
@@ -215,6 +220,7 @@ class RouteDeathGateConfigV1:
                 )
             if any(
                 event.target_index == target_index and event.time_ms != 0
+                and not event.relative_to_wave_unlock
                 for event in dynamic.effective_armor_events
             ):
                 raise DynamicV6RouteConfigError(
@@ -882,6 +888,29 @@ class SimulatorBridgeDynamicV6(_v5.SimulatorBridgeDynamicV5):
         super().__init__(*args, **kwargs)
         self._route_binding: tuple[int, RouteDeathGateConfigV1] | None = None
 
+    def _clear_dynamic_bindings(self) -> None:
+        super()._clear_dynamic_bindings()
+        self._route_binding = None
+
+    def _armor_unlock_times_ms(self) -> Mapping[int, int] | None:
+        if self._route_binding is None:
+            return None
+        _, config = self._route_binding
+        times: dict[int, int] = {}
+        for gate in self.route_death_gate_receipts().receipts:
+            for target in gate.unlock_target_indexes:
+                if target in times:
+                    raise SimBridgeProtocolError("duplicate armor unlock gate")
+                times[target] = gate.fired_at_ms
+        # Go defers the last gate's receipt until a declared successor
+        # horizon. Its applied state already carries the realized unlock.
+        final = config.gates[-1]
+        if final.successor_horizon_ms is not None and final.unlock_target_indexes[0] not in times:
+            state = self.route_death_gate_state().gates[-1]
+            if state.status == ROUTE_GATE_APPLIED and state.unlock_at_ms is not None:
+                times.update(dict.fromkeys(state.unlock_target_indexes, state.unlock_at_ms))
+        return times
+
     def load_dynamic_v6(
         self,
         request: Mapping[str, Any],
@@ -890,6 +919,7 @@ class SimulatorBridgeDynamicV6(_v5.SimulatorBridgeDynamicV5):
         route_gates: RouteDeathGateConfigV1,
         player_state: _v5.PlayerStateCheckpointV1 | None = None,
     ) -> DynamicRouteLoadResultV1:
+        self._clear_dynamic_bindings()
         if not isinstance(dynamic, _v4.DynamicTargetSemanticsConfigV4):
             raise TypeError("dynamic must be DynamicTargetSemanticsConfigV4")
         if not isinstance(route_gates, RouteDeathGateConfigV1):
@@ -903,8 +933,6 @@ class SimulatorBridgeDynamicV6(_v5.SimulatorBridgeDynamicV5):
             request, "RaidSimRequest"
         )
         _v4._validate_request_binding_v4(request_copy, dynamic)
-        self._dynamic_binding = None
-        self._route_binding = None
         payload: JSONMap = {
             "request": request_copy,
             "seed": _v2._signed_int64(seed, "seed"),

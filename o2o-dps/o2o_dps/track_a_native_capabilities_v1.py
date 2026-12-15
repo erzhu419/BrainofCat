@@ -100,6 +100,20 @@ TACTICAL_MASTERY_CAP = 25
 SLAM_COST = 15
 GCD_MS = 1500
 
+
+def validate_track_a_seed(seed: int) -> int:
+    """Zero leaves Go's request seed (19) in place, aliasing another trial."""
+    if type(seed) is not int or not 0 < seed < 2**63:
+        raise ValueError("Track A seed must be a positive signed 64-bit integer")
+    return seed
+
+
+def effective_sweeping_cost(calibration: Mapping[str, Any] | None) -> int:
+    cost = (calibration or {}).get("sweeping_rage_cost", 0)
+    if type(cost) is not int or cost not in (0, 20, SWEEPING_COST):
+        raise ValueError("invalid Sweeping Strikes cost")
+    return cost or SWEEPING_COST
+
 _CAST_ALIASES = {key.split(".")[1].replace("_", " "): key for key in NATIVE_ACTION_REFS}
 _CAST_ALIASES.update({
     "致死打击": "warrior.mortal_strike", "mortal strike": "warrior.mortal_strike",
@@ -181,6 +195,17 @@ class TrackAStateV1:
     cleave_cost: int = 20
     whirlwind_cost: int = 25
     execute_cost: int = 13
+    fight_age_ms: int = 0
+    wave_index: int = 0
+    wave_age_ms: int = 0
+    target_age_ms: int = 0
+    sweeping_strikes_stacks: int = 0
+    sweeping_strikes_remaining_ms: int = 0
+    boss_indexes: tuple[int, ...] = ()
+    physical_immune_indexes: tuple[int, ...] = ()
+    effective_armor_by_index: Mapping[int, float] = field(default_factory=dict)
+    v30_active: bool = False
+    sweeping_strikes_cost: int = SWEEPING_COST
     inventory_ready: Mapping[int, bool] = field(init=False)
     _by_ref: Mapping[ActionRef, AvailableAction] = field(init=False, repr=False)
 
@@ -194,6 +219,27 @@ class TrackAStateV1:
         object.__setattr__(self, "last_cast_name", canonical_cast_name(self.last_cast_name))
         object.__setattr__(self, "classification", self.classification.upper())
         object.__setattr__(self, "stance", self.stance.lower())
+
+    @property
+    def physical_attackable_target_indexes(self) -> tuple[int, ...]:
+        return tuple(i for i in self.attackable_target_indexes if i not in self.physical_immune_indexes)
+
+    @property
+    def physical_retarget(self) -> str | None:
+        if self.target_index in self.physical_immune_indexes:
+            return next((f"target:{i}" for i in self.physical_attackable_target_indexes), None)
+        return None
+
+    @property
+    def target_effective_armor(self) -> float | None:
+        return self.effective_armor_by_index.get(self.target_index)
+
+    @property
+    def armor_sunder_equivalent_met(self) -> bool:
+        armor = self.target_effective_armor
+        return self.sunder_stacks >= 5 or (
+            (self.v30_active or self.manual_sunder_masked) and armor is not None and armor <= 1500
+        )
 
     @property
     def cat_is_boss(self) -> bool:
@@ -259,7 +305,7 @@ def macro_allowed(
     profile = binding.profile
     cat = isinstance(profile, WarriorEvilProfileV1)
     if resource == "sweeping_strikes":
-        if state.melee_count < 2 or state.target_index not in binding.sweep_primaries:
+        if state.melee_count < 2 or state.target_index in state.physical_immune_indexes:
             return False
         if cat:
             return True
@@ -272,8 +318,17 @@ def macro_allowed(
         )
     if (cat or resource in {"bloodrage", "berserker_rage"}) and not state.in_combat:
         return False
-    if resource in binding.boss_only:
-        return state.cat_is_boss if cat else state.contra_is_boss
+    # Gate 1's reachable stages and primaries depend on the entire schedule.
+    # Only configured restrictions and the current target can authorize a cast.
+    if cat:
+        if resource.startswith("trinket_slot_"):
+            return not profile.trinket_boss_only_for(int(resource[-2:])) or state.cat_is_boss
+        if getattr(profile, resource + "_boss_only", False):
+            return state.cat_is_boss
+    elif resource not in ("bloodrage", "berserker_rage") and not state.contra_is_boss:
+        return any(stage.enabled and stage.boss_hp_threshold_pct is None
+                   and stage.capability_permissions(state.equipped).get(resource)
+                   for stage in (profile.stage1, profile.stage2))
     return True
 
 
@@ -317,7 +372,9 @@ class TrackAPressSessionV1:
         self._observer = None
         self._macro = {}
         self._micro_probe = None
+        self._arbitrator = None
         self._sweeping_bloodrage_bridge = True
+        self.sweeping_strikes_cost = SWEEPING_COST
         self._remaining = {}
         self._ready_at = {}
         self._observations = 0
@@ -354,6 +411,7 @@ class TrackAPressSessionV1:
         micro_probe: Callable[[TrackAStateV1, str | None], str | None] | None = None,
         observer: Callable[[TrackAStateV1], None] | None = None,
         combat_start_ms: int = 0,
+        arbitrator: Any = None,
     ) -> TrackAPressSessionV1:
         """Bind the request, target registry, spellbook and decision function.
 
@@ -366,6 +424,7 @@ class TrackAPressSessionV1:
         from .contra260817_xxkbz_policy_v1 import ContraXXKBZProfileV1, choose_contra_xxkbz_action
         from .track_a_capability_parity_receipt_v1 import TrackACapabilityParityReceiptV1
 
+        validate_track_a_seed(seed)
         if type(profile) is WarriorEvilProfileV1:
             choose = choose_cat_warrior_evil_action
         elif type(profile) is ContraXXKBZProfileV1:
@@ -381,6 +440,7 @@ class TrackAPressSessionV1:
         )
         session._target_guids = {t.target_index: t.guid for t in build.target_registry}
         session._observer = observer
+        session._arbitrator = arbitrator
         if macro_controllers is not None and not isinstance(macro_controllers, Mapping):
             raise ValueError("expected one macro controller per owned resource")
         session._macro = dict(macro_controllers or {})
@@ -402,7 +462,8 @@ class TrackAPressSessionV1:
             session._macro, resource_quantities or {}, initial_cooldown_offsets_ms or {},
             combat_start_ms, allow_explicit_retarget,
         )
-        session._permissions = dict(session._binding.permissions)
+        session._permissions = session._binding.runtime_permissions
+        session.sweeping_strikes_cost = session._binding.trigger_context.sweeping_cost
         session._bound_refs = {r.action for r in session._binding.resources if r.action}
         session._macro_refs = {r.action for r in session._binding.resources if r.owner == "macro"}
         for resource in session._binding.resources:
@@ -461,7 +522,8 @@ class TrackAPressSessionV1:
         self._last_target = guid
         self._last_seen_ms = now
         active = {row["target_index"]: row for row in targets if row["attackable"] and not row["dead"]}
-        count = len(active)
+        immune = tuple(i for i, t in active.items() if t.get("physical_immune", False))
+        count = len(active) - len(immune)
         cast = raw.get("current_cast", {})
         slam = cast.get("action", {}).get("spell_id") == 45961
         duration = raw["mh_swing_duration_ms"]
@@ -475,9 +537,24 @@ class TrackAPressSessionV1:
         sunder = next((a["stacks"] for a in raw["target_auras"]
                        if a["action"].get("spell_id") == 11597), 0)
         queue = raw["swing_queue"]["kind"]
+        unlocks = [gate["unlock_at_ms"] for gate in raw.get("route_death_gates", {}).get("gates", ())
+                   if gate["status"] == "UNLOCK_APPLIED"]
+        sweep = next((a for a in raw["auras"] if a["action"].get("spell_id") == 12292), {})
         return TrackAStateV1(
             actions=tuple(actions), equipped=self.equipped, now_ms=now,
             combat_age_ms=max(0, now - self._combat_since_ms),
+            target_age_ms=max(0, now - self._combat_since_ms),
+            fight_age_ms=max(0, now - self.combat_start_ms),
+            wave_index=len(unlocks),
+            wave_age_ms=max(0, now - (unlocks[-1] if unlocks else self.combat_start_ms)),
+            sweeping_strikes_stacks=sweep.get("stacks", 0),
+            sweeping_strikes_remaining_ms=sweep.get("remaining_ms", 0),
+            boss_indexes=tuple(i for i in active if self.target_classifications.get(i) == "WORLDBOSS"),
+            physical_immune_indexes=immune,
+            effective_armor_by_index={i: t["effective_armor"] for i, t in active.items()
+                                      if t.get("effective_armor") is not None},
+            v30_active=raw.get("track_a_v30_active", False),
+            sweeping_strikes_cost=self.sweeping_strikes_cost,
             in_combat=now >= self.combat_start_ms, rage=raw["power"]["current"],
             stance=raw["stance"], target_hp_pct=raw["target_health_percent"],
             target_max_hp=raw["target_health_max"], target_name=self.target_names.get(index, ""),
@@ -524,16 +601,27 @@ class TrackAPressSessionV1:
         self._ready.update(ready)
         if self._observer:
             self._observer(state)
+        if self._arbitrator is not None:
+            return self._arbitrator.decide(self, state, ready)
+        eligible = set()
+        choice = self.base_decision(state, ready, self.policy, self._binding and self._binding.profile, eligible)
+        self._eligible.update(eligible)
+        return choice
+
+    def base_decision(self, state, ready, chooser, profile, eligible):
+        """Apply native or M1 priority once, before any residual intervention."""
+        if state.physical_retarget:
+            return state.physical_retarget
         if self._binding:
-            eligible = self._binding.profile.eligible_resources(state) & ready
-            micro_eligible = {k for k in eligible if k not in self._macro and self._permissions[k]}
-            self._eligible.update(micro_eligible)
+            micro_eligible = {k for k in profile.eligible_resources(state) & ready
+                              if k not in self._macro and self._permissions[k]}
+            eligible.update(micro_eligible)
             for resource, gate in self._macro.items():
                 if not macro_allowed(self._binding, self._permissions, resource, state):
                     continue
                 key = RESOURCE_ACTION_KEYS[resource]
                 if resource in ready and gate(state):
-                    self._eligible[resource] += 1
+                    eligible.add(resource)
                     return key
                 if (resource == "sweeping_strikes" and resource not in ready and not state.cd(key)
                         and getattr(gate, "prepare_sweeping", gate)(state)):
@@ -548,18 +636,18 @@ class TrackAPressSessionV1:
                             if choice in ("warrior.cleave", "warrior.whirlwind"):
                                 return choice
                         return "warrior.battle_stance" if state.ready("warrior.battle_stance") else None
-                    if (self._sweeping_bloodrage_bridge and state.rage < SWEEPING_COST
+                    if (self._sweeping_bloodrage_bridge and state.rage < state.sweeping_strikes_cost
                             and "bloodrage" in ready
                             and macro_allowed(self._binding, self._permissions, "bloodrage", state)):
                         if "bloodrage" in micro_eligible:
                             return "warrior.bloodrage"
                         if "bloodrage" in self._macro and self._macro["bloodrage"](state):
-                            self._eligible["bloodrage"] += 1
+                            eligible.add("bloodrage")
                             return "warrior.bloodrage"
                     return None
             if self._macro_refs:
                 state = replace(state, actions=tuple(a for a in state.actions if a.action not in self._macro_refs))
-        choice = self.policy(state)
+        choice = chooser(state)
         if self._micro_probe:
             choice = self._micro_probe(state, choice)
         if self._binding and (choice in ACTION_RESOURCES or NATIVE_ACTION_REFS.get(choice) in self._bound_refs):
@@ -593,7 +681,14 @@ class TrackAPressSessionV1:
             seen.add(key)
             attempt_id = None
             ref = None
-            if key == "stop_cast":
+            if key.startswith("target:"):
+                index = int(key.split(":")[1])
+                if index not in state.physical_attackable_target_indexes or index == state.target_index:
+                    raise ValueError("invalid explicit retarget")
+                self.native_submissions += 1
+                result = bridge.set_target(index)
+                accepted = result.changed and result.target_index == index
+            elif key == "stop_cast":
                 self.native_submissions += 1
                 result = bridge.stop_cast()
                 accepted = result.accepted
@@ -622,11 +717,16 @@ class TrackAPressSessionV1:
                 self._remaining[resource] -= 1
             if attempt_id:
                 self._pending[attempt_id] = key
+            consumed = False if key.startswith("target:") else result.consumes_decision
             self.accepted.append(TrackAPressActionV1(
                 state.now_ms, key, raw["target_index"], state.target_hp_pct, ref, attempt_id,
-                result.consumes_decision, result.state["gcd_remaining_ms"],
+                consumed, result.state["gcd_remaining_ms"],
             ))
-            callback = getattr(self._macro.get(resource), "on_action_accepted", None)
+            if self._arbitrator is not None:
+                self._arbitrator.on_accepted(self.accepted[-1], bridge)
+                callback = None
+            else:
+                callback = getattr(self._macro.get(resource), "on_action_accepted", None)
             if callback is not None:
                 receipt = next((a for a in bridge.actions() if a.action == ref), None)
                 if (receipt is None or receipt.cooldown_duration_ms <= 0
@@ -634,6 +734,6 @@ class TrackAPressSessionV1:
                     raise RuntimeError(f"missing native cooldown start for {key}")
                 callback(ref, state.now_ms, receipt)
             raw = result.state
-            if raw["finished"] or result.consumes_decision:
+            if raw["finished"] or consumed:
                 self.observe_results(bridge)
                 return raw

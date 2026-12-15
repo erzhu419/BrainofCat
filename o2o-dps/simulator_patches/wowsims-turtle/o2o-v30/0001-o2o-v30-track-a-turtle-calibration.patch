@@ -1,0 +1,2714 @@
+diff --git a/cmd/o2obridge/track_a_v30_test.go b/cmd/o2obridge/track_a_v30_test.go
+new file mode 100644
+--- /dev/null
++++ b/cmd/o2obridge/track_a_v30_test.go
+@@ -0,0 +1,128 @@
++package main
++
++import (
++	"bytes"
++	"encoding/json"
++	"testing"
++
++	"github.com/isfir/wowsims-turtle/sim/core/proto"
++	"github.com/isfir/wowsims-turtle/sim/core/stats"
++	"github.com/isfir/wowsims-turtle/sim/o2o"
++	"google.golang.org/protobuf/encoding/protojson"
++	googleProto "google.golang.org/protobuf/proto"
++)
++
++// Send literal v30 keys through the strict JSON decoders, including a reload
++// without calibration in the same process.
++func TestBridgeTrackAV30Wire(t *testing.T) {
++	const hp = 1e6
++	request := &proto.RaidSimRequest{}
++	if err := protojson.Unmarshal(bridgeDynamicTestRequest(t, hp), request); err != nil {
++		t.Fatal(err)
++	}
++	request.Raid.Debuffs = &proto.Debuffs{SunderArmor: true}
++	request.Encounter.Duration = 5
++	request.Encounter.Targets[0].Stats[stats.Armor] = 4211
++	request.Encounter.Targets = append(request.Encounter.Targets, googleProto.Clone(request.Encounter.Targets[0]).(*proto.Target))
++	requestJSON, err := protojson.Marshal(request)
++	if err != nil {
++		t.Fatal(err)
++	}
++	cfg := o2o.DynamicTargetSemanticsConfigV4{
++		Schema: o2o.DynamicTargetSemanticsSchemaV4,
++		TargetHealth: []o2o.DynamicTargetHealthV4{
++			{TargetIndex: 0, MaximumHealth: hp, CurrentHealth: hp},
++			{TargetIndex: 1, MaximumHealth: hp, CurrentHealth: hp},
++		},
++		AttackabilityEvents:    []o2o.DynamicAttackabilityEventV2{{TargetIndex: 1, Attackable: false}},
++		BackgroundDamageEvents: []o2o.BackgroundDamageEventV1{{TimeMS: 10, EventID: "kill", Damage: hp}},
++		EffectiveArmorEvents:   []o2o.DynamicEffectiveArmorEventV2{{TargetIndex: 1, TimeMS: 50, EffectiveArmor: 2150}},
++		IdleAdvanceMode:        o2o.DynamicIdleAdvanceModeV3,
++		IdleAdvanceHorizonMS:   5000,
++		SameTimestampOrder:     o2o.DynamicSameTimestampOrderV4,
++		RetargetMode:           o2o.DynamicRetargetNextAliveCyclic,
++	}
++	cfg.ContentSHA256, err = o2o.DynamicTargetSemanticsDigestV4(cfg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	base, err := json.Marshal(cfg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var wire map[string]any
++	if err := json.Unmarshal(base, &wire); err != nil {
++		t.Fatal(err)
++	}
++	wire["track_a_v30_calibration"] = json.RawMessage(`{
++		"sunder_target_mode":"all_targets","boss_target_indexes":[1],
++		"sweeping_duration_sec":20,"sweeping_consume_without_secondary":false,"sweeping_rage_cost":20,
++		"allow_cross_faction_buffs":true,"shieldrender_enabled":true,"shieldrender_ppm":1.5,
++		"shieldrender_icd_ms":0,"shieldrender_charges":4,"shieldrender_duration_sec":10,
++		"target_allowed_schools":{"1":["fRoSt"]}
++	}`)
++	v4, err := json.Marshal(wire)
++	if err != nil {
++		t.Fatal(err)
++	}
++	wire["effective_armor_events"].([]any)[0].(map[string]any)["relative_to_wave_unlock"] = true
++	v6, err := json.Marshal(wire)
++	if err != nil {
++		t.Fatal(err)
++	}
++	gates := json.RawMessage(`{"schema":"o2o_route_death_gates/v1","gates":[{"gate_index":0,"predecessor_target_indexes":[0],"unlock_target_indexes":[1],"gap_ms":20}]}`)
++	cmds := []command{
++		{Command: "load_dynamic_v4", Request: requestJSON, Dynamic: v4, Seed: 77},
++		{Command: "load_dynamic_v4", Request: requestJSON, Dynamic: base, Seed: 77},
++		{Command: "load_dynamic_v4", Request: requestJSON, Dynamic: v6, Seed: 77},
++		{Command: "load_dynamic_v6", Request: requestJSON, Dynamic: v6, RouteGates: gates, Seed: 77},
++		{Command: "advance"}, {Command: "wait", WaitMS: 30}, {Command: "advance"},
++		{Command: "wait", WaitMS: 50}, {Command: "advance"}, {Command: "dynamic_armor_receipts"}, {Command: "close"},
++	}
++	var input, output, stderr bytes.Buffer
++	enc := json.NewEncoder(&input)
++	for _, cmd := range cmds {
++		if err := enc.Encode(cmd); err != nil {
++			t.Fatal(err)
++		}
++	}
++	runBridge(&input, &output, &stderr)
++	if stderr.Len() != 0 {
++		t.Fatal(stderr.String())
++	}
++	dec := json.NewDecoder(&output)
++	for i, cmd := range cmds {
++		var got response
++		if err := dec.Decode(&got); err != nil {
++			t.Fatal(err)
++		}
++		if i == 2 {
++			if got.OK || got.Error == "" {
++				t.Fatal("v4 accepted an offset with no owning gate")
++			}
++			continue
++		}
++		if !got.OK {
++			t.Fatalf("command %d %s: %s", i, cmd.Command, got.Error)
++		}
++		switch i {
++		case 0, 1, 3:
++			active := i != 1
++			if got.State == nil || got.State.TrackAV30Active != active || got.State.DynamicTargetSemantics.Targets[1].PhysicalImmune != active ||
++				got.State.DynamicTargetSemantics.Targets[1].BaseArmor != 4211 || got.DynamicLoad.ConfigDigest != cfg.ContentSHA256 {
++				t.Fatalf("calibration did not follow load %d: %+v", i, got.State)
++			}
++		case 6, 8:
++			target := got.State.DynamicTargetSemantics.Targets[1]
++			if !target.Attackable || !target.PhysicalImmune || (i == 6 && (got.State.TimeMS != 30 || target.EffectiveArmor != 4211)) ||
++				(i == 8 && (got.State.TimeMS != 80 || target.EffectiveArmor != 2150)) {
++				t.Fatalf("wrong gated target at %dms: %+v", got.State.TimeMS, target)
++			}
++		case 9:
++			batch := got.DynamicArmorReceipts
++			if batch == nil || !batch.ScheduleComplete || len(batch.Receipts) != 1 || batch.Receipts[0].TimeMS != 80 {
++				t.Fatalf("wrong realized armor receipt: %+v", batch)
++			}
++		}
++	}
++}
+diff --git a/sim/core/buffs.go b/sim/core/buffs.go
+--- a/sim/core/buffs.go
++++ b/sim/core/buffs.go
+@@ -218,8 +218,9 @@
+ // Applies buffs that affect individual players.
+ func applyBuffEffects(agent Agent, playerFaction proto.Faction, raidBuffs *proto.RaidBuffs, partyBuffs *proto.PartyBuffs, individualBuffs *proto.IndividualBuffs) {
+ 	character := agent.GetCharacter()
+-	isAlliance := playerFaction == proto.Faction_Alliance
+-	isHorde := playerFaction == proto.Faction_Horde
++	crossFaction := character.Env.TrackA != nil && character.Env.TrackA.AllowCrossFactionBuffs
++	isAlliance := crossFaction || playerFaction == proto.Faction_Alliance
++	isHorde := crossFaction || playerFaction == proto.Faction_Horde
+ 	bonusResist := float64(0)
+ 
+ 	if raidBuffs.ArcaneBrilliance {
+diff --git a/sim/core/debuffs.go b/sim/core/debuffs.go
+--- a/sim/core/debuffs.go
++++ b/sim/core/debuffs.go
+@@ -120,22 +120,19 @@
+ 				},
+ 			}, raid)
+ 		}
+-
+-		if debuffs.SunderArmor {
+-			// Sunder Armor
+-			aura := SunderArmorAura(target)
+-			SchedulePeriodicDebuffApplication(aura, PeriodicActionOptions{
+-				Period:          time.Millisecond * 200,
+-				NumTicks:        5,
+-				TickImmediately: true,
+-				Priority:        ActionPriorityDOT, // High prio so it comes before actual warrior sunders.
+-				OnAction: func(sim *Simulation) {
+-					aura.Activate(sim)
+-					if aura.IsActive() {
+-						aura.AddStack(sim)
+-					}
+-				},
+-			}, raid)
++	}
++
++	if debuffs.SunderArmor && target.Env.TrackA.autoSunder(target.Index) {
++		aura := SunderArmorAura(target)
++		if target.Env.TrackA.customSunder() {
++			// O2O commits initial attackability after Reset. Wait for that
++			// boundary (or a later unlock) before starting the native ramp.
++			if target.Env.autoSunder == nil {
++				target.Env.autoSunder = make(map[*Unit]*Aura)
++			}
++			target.Env.autoSunder[target] = aura
++		} else {
++			SchedulePeriodicDebuffApplication(aura, sunderRamp(aura), raid)
+ 		}
+ 	}
+ 
+@@ -665,6 +662,43 @@
+ var majorArmorReductionEffectCategory = "MajorArmorReduction"
+ var minorArmorReductionEffectCategory = "MinorArmorReduction"
+ 
++func sunderRamp(aura *Aura) PeriodicActionOptions {
++	return PeriodicActionOptions{
++		Period:          time.Millisecond * 200,
++		NumTicks:        5,
++		TickImmediately: true,
++		Priority:        ActionPriorityDOT,
++		OnAction: func(sim *Simulation) {
++			aura.Activate(sim)
++			if aura.IsActive() {
++				aura.AddStack(sim)
++			}
++		},
++	}
++}
++
++// StartAutoSunder applies the first stack before exposing the unlocked wave
++// to the bridge. Repeated attackability notifications cannot restart the ramp.
++func (sim *Simulation) StartAutoSunder(target *Unit) {
++	aura := sim.autoSunder[target]
++	if aura == nil || !sim.Encounter.DynamicTargetUnitIsAttackable(target) {
++		return
++	}
++	delete(sim.autoSunder, target)
++	aura.Duration = NeverExpires
++	ramp := sunderRamp(aura)
++	stack := ramp.OnAction
++	ramp.OnAction = func(sim *Simulation) {
++		if sim.Encounter.DynamicTargetUnitIsAttackable(target) {
++			stack(sim)
++		}
++	}
++	stack(sim)
++	ramp.TickImmediately = false
++	ramp.NumTicks--
++	StartPeriodicAction(sim, ramp)
++}
++
+ func SunderArmorAura(target *Unit) *Aura {
+ 	arpen := 450.0
+ 
+diff --git a/sim/core/environment.go b/sim/core/environment.go
+--- a/sim/core/environment.go
++++ b/sim/core/environment.go
+@@ -27,7 +27,9 @@
+ }
+ 
+ type Environment struct {
+-	State EnvironmentState
++	State      EnvironmentState
++	TrackA     *TrackACalibration
++	autoSunder map[*Unit]*Aura
+ 
+ 	// Whether stats are currently being measured. Used to disable some validation
+ 	// checks which are otherwise helpful.
+@@ -48,8 +50,13 @@
+ }
+ 
+ func NewEnvironment(raidProto *proto.Raid, encounterProto *proto.Encounter, runFakePrepull bool) (*Environment, *proto.RaidStats, *proto.EncounterStats) {
++	return newEnvironment(raidProto, encounterProto, runFakePrepull, nil)
++}
++
++func newEnvironment(raidProto *proto.Raid, encounterProto *proto.Encounter, runFakePrepull bool, calibration *TrackACalibration) (*Environment, *proto.RaidStats, *proto.EncounterStats) {
+ 	env := &Environment{
+-		State: Created,
++		State:  Created,
++		TrackA: calibration,
+ 	}
+ 
+ 	env.construct(raidProto, encounterProto)
+@@ -133,6 +140,9 @@
+ 	for _, party := range env.Raid.Parties {
+ 		for _, playerOrPet := range party.PlayersAndPets {
+ 			playerOrPet.Initialize()
++			if env.TrackA != nil && env.TrackA.ShieldrenderEnabled {
++				playerOrPet.GetCharacter().registerShieldrender()
++			}
+ 		}
+ 	}
+ 
+diff --git a/sim/core/rage.go b/sim/core/rage.go
+--- a/sim/core/rage.go
++++ b/sim/core/rage.go
+@@ -13,6 +13,17 @@
+ // OnRageChange is called any time rage is increased.
+ type OnRageChange func(aura *Aura, sim *Simulation, metrics *ResourceMetrics)
+ 
++// RageMetrics accounts for the current iteration. Gained is credited rage
++// (including refunds); stance losses and any decay are separate from Spent.
++// Neither starting rage nor restoring a checkpoint is an in-combat gain.
++type RageMetrics struct {
++	Gained       float64 `json:"gained"`
++	Spent        float64 `json:"spent"`
++	LostToCap    float64 `json:"lost_to_cap"`
++	LostToStance float64 `json:"lost_to_stance"`
++	Decay        float64 `json:"decay"` // The native bar currently has no decay tick.
++}
++
+ type rageBar struct {
+ 	unit *Unit
+ 
+@@ -24,6 +35,7 @@
+ 
+ 	startingRage float64
+ 	currentRage  float64
++	totals       RageMetrics
+ 
+ 	RageRefundMetrics *ResourceMetrics
+ }
+@@ -156,6 +168,10 @@
+ 	return rb.currentRage
+ }
+ 
++func (rb *rageBar) RageMetrics() RageMetrics {
++	return rb.totals
++}
++
+ // RestoreRageCheckpoint sets the observed rage before the first simulated
+ // event. It deliberately does not synthesize a rage-change combat event.
+ func (unit *Unit) RestoreRageCheckpoint(rage float64) {
+@@ -168,6 +184,8 @@
+ 	}
+ 
+ 	newRage := min(rb.currentRage+amount, MaxRage)
++	rb.totals.Gained += newRage - rb.currentRage
++	rb.totals.LostToCap += max(0, rb.currentRage+amount-MaxRage)
+ 	metrics.AddEvent(amount, newRage-rb.currentRage)
+ 
+ 	if sim.Log != nil {
+@@ -188,10 +206,19 @@
+ }
+ 
+ func (rb *rageBar) SpendRage(sim *Simulation, amount float64, metrics *ResourceMetrics) {
++	rb.spendRage(sim, amount, metrics, &rb.totals.Spent)
++}
++
++func (rb *rageBar) LoseRageOnStanceChange(sim *Simulation, amount float64, metrics *ResourceMetrics) {
++	rb.spendRage(sim, amount, metrics, &rb.totals.LostToStance)
++}
++
++func (rb *rageBar) spendRage(sim *Simulation, amount float64, metrics *ResourceMetrics, total *float64) {
+ 	if amount < 0 {
+ 		panic("Trying to spend negative rage!")
+ 	}
+ 
++	*total += amount
+ 	newRage := rb.currentRage - amount
+ 	metrics.AddEvent(-amount, -amount)
+ 
+@@ -210,6 +237,7 @@
+ 	}
+ 
+ 	rb.currentRage = rb.startingRage
++	rb.totals = RageMetrics{}
+ }
+ 
+ func (rb *rageBar) doneIteration() {
+diff --git a/sim/core/shieldrender.go b/sim/core/shieldrender.go
+new file mode 100644
+--- /dev/null
++++ b/sim/core/shieldrender.go
+@@ -0,0 +1,66 @@
++package core
++
++import "time"
++
++// Whirlwind and Cleave calculate a batch before dealing any of its hits.
++// Reserve each charge once at calculation and consume it only on delivery.
++// DisposeResult releases unused reservations (e.g. a canceled autoattack).
++type shieldrenderProc struct {
++	aura     *Aura
++	reserved map[*SpellResult]bool
++}
++
++func (unit *Unit) IgnoresArmor() bool {
++	proc := unit.shieldrender
++	return proc != nil && int(proc.aura.GetStacks()) > len(proc.reserved)
++}
++
++func (spell *Spell) reserveShieldrender(result *SpellResult) {
++	if spell.Unit.IgnoresArmor() && result.Landed() && spell.ProcMask.Matches(ProcMaskMelee) {
++		spell.Unit.shieldrender.reserved[result] = true
++	}
++}
++
++func (character *Character) registerShieldrender() {
++	cfg := character.Env.TrackA
++	if cfg == nil || !cfg.ShieldrenderEnabled || !character.HasTrinketEquipped(55131) {
++		return
++	}
++	ppm, charges, seconds := cfg.ShieldrenderPPM, cfg.ShieldrenderCharges, cfg.ShieldrenderDurationSec
++	if ppm == 0 {
++		ppm = 1.5
++	}
++	if charges == 0 {
++		charges = 4
++	}
++	if seconds == 0 {
++		seconds = 10
++	}
++
++	proc := &shieldrenderProc{reserved: make(map[*SpellResult]bool)}
++	character.shieldrender = proc
++	proc.aura = character.RegisterAura(Aura{
++		Label:     "Ignore Armor",
++		ActionID:  ActionID{SpellID: 51145},
++		MaxStacks: charges,
++		Duration:  time.Duration(seconds) * time.Second,
++		OnExpire: func(_ *Aura, _ *Simulation) {
++			clear(proc.reserved)
++		},
++	})
++	MakeProcTriggerAura(&character.Unit, ProcTrigger{
++		Name:     "Shieldrender Talisman Passive",
++		ActionID: ActionID{SpellID: 51146},
++		Callback: CallbackOnSpellHitDealt,
++		ProcMask: ProcMaskMelee,
++		Outcome:  OutcomeLanded,
++		PPM:      ppm,
++		ICD:      time.Duration(cfg.ShieldrenderICDMS) * time.Millisecond,
++		Handler: func(sim *Simulation, _ *Spell, _ *SpellResult) {
++			// Previously calculated hits cannot consume a refreshed proc.
++			clear(proc.reserved)
++			proc.aura.Activate(sim)
++			proc.aura.SetStacks(sim, charges)
++		},
++	})
++}
+diff --git a/sim/core/sim.go b/sim/core/sim.go
+--- a/sim/core/sim.go
++++ b/sim/core/sim.go
+@@ -183,7 +183,11 @@
+ }
+ 
+ func NewSim(rsr *proto.RaidSimRequest, signals simsignals.Signals) *Simulation {
+-	env, _, _ := NewEnvironment(rsr.Raid, rsr.Encounter, false)
++	return NewSimWithTrackA(rsr, signals, nil)
++}
++
++func NewSimWithTrackA(rsr *proto.RaidSimRequest, signals simsignals.Signals, calibration *TrackACalibration) *Simulation {
++	env, _, _ := newEnvironment(rsr.Raid, rsr.Encounter, false, calibration)
+ 	return newSimWithEnv(env, rsr.SimOptions, signals)
+ }
+ 
+diff --git a/sim/core/spell.go b/sim/core/spell.go
+--- a/sim/core/spell.go
++++ b/sim/core/spell.go
+@@ -613,7 +613,7 @@
+ 		result.Damage *= averagePartialResistMultiplier
+ 		result.ResistanceMultiplier = averagePartialResistMultiplier
+ 	}
+-	result.inUse = false
++	spell.DisposeResult(result)
+ }
+ func (spell *Spell) ExpectedInitialDamage(sim *Simulation, target *Unit) float64 {
+ 	result := spell.expectedInitialDamageInternal(sim, target, spell, false)
+diff --git a/sim/core/spell_resistances.go b/sim/core/spell_resistances.go
+--- a/sim/core/spell_resistances.go
++++ b/sim/core/spell_resistances.go
+@@ -84,6 +84,9 @@
+ }
+ 
+ func (at *AttackTable) GetArmorDamageModifier() float64 {
++	if at.Attacker.IgnoresArmor() {
++		return 1
++	}
+ 	armorPenRating := at.Attacker.stats[stats.ArmorPenetration]
+ 	defenderArmor := max(at.Defender.Armor()-armorPenRating, 0.0)
+ 	return 1 - defenderArmor/(defenderArmor+400+85*float64(at.Attacker.Level))
+diff --git a/sim/core/spell_result.go b/sim/core/spell_result.go
+--- a/sim/core/spell_result.go
++++ b/sim/core/spell_result.go
+@@ -62,6 +62,9 @@
+ 	return result
+ }
+ func (spell *Spell) DisposeResult(result *SpellResult) {
++	if proc := spell.Unit.shieldrender; proc != nil {
++		delete(proc.reserved, result)
++	}
+ 	result.inUse = false
+ }
+ 
+@@ -310,6 +313,10 @@
+ 	if dynamicEnabled {
+ 		before = spell.SpellMetrics[target.UnitIndex]
+ 	}
++	if spell.SpellSchool.Matches(SpellSchoolPhysical) && IsPhysicalImmune(target) {
++		// Outcome-only attacks (e.g. Sunder) cannot land either.
++		outcomeApplier = spell.OutcomeAlwaysMiss
++	}
+ 	outcomeApplier(sim, result, attackTable)
+ 	if dynamicEnabled {
+ 		result.dynamicOutcomeComputed = true
+@@ -318,6 +325,7 @@
+ 		result.dynamicOutcomeMetricDeltas = outcomeMetricDeltas(before, spell.SpellMetrics[target.UnitIndex])
+ 	}
+ 	result.Threat = spell.ThreatFromDamage(result.Outcome, result.Damage)
++	spell.reserveShieldrender(result)
+ 	return result
+ }
+ 
+@@ -341,7 +349,13 @@
+ 		beforeOutcomeMetrics = spell.SpellMetrics[target.UnitIndex]
+ 	}
+ 
+-	if sim.Log == nil {
++	if spell.SpellSchool.Matches(SpellSchoolPhysical) && IsPhysicalImmune(target) {
++		// Resolve before hit rolls and flat damage bonuses. Keep the normal
++		// miss metrics, batching and zero-damage candidate receipt.
++		result.ResistanceMultiplier = 1
++		spell.OutcomeAlwaysMiss(sim, result, attackTable)
++		result.dynamicOutcomeComputed = dynamicEnabled
++	} else if sim.Log == nil {
+ 		result.applyResistances(sim, spell, isPeriodic, attackTable)
+ 		result.applyTargetModifiers(spell, attackTable, isPeriodic)
+ 
+@@ -430,7 +444,9 @@
+ 		baseDamage += spell.BonusCoefficient * spell.GetBonusDamage(target)
+ 	}
+ 
+-	return spell.calcDamageInternal(sim, target, baseDamage, attackerMultiplier, false, outcomeApplier)
++	result := spell.calcDamageInternal(sim, target, baseDamage, attackerMultiplier, false, outcomeApplier)
++	spell.reserveShieldrender(result)
++	return result
+ }
+ func (spell *Spell) CalcPeriodicDamage(sim *Simulation, target *Unit, baseDamage float64, outcomeApplier OutcomeApplier) *SpellResult {
+ 	baseDamage *= spell.BaseDamageMultiplierAdditive
+@@ -631,6 +647,10 @@
+ 		}
+ 	}
+ 
++	if proc := spell.Unit.shieldrender; proc != nil && !dynamicTargetCanceled && proc.reserved[result] {
++		delete(proc.reserved, result)
++		proc.aura.RemoveStack(sim)
++	}
+ 	if !dynamicTargetCanceled && result.Damage > 0 {
+ 		spell.Unit.applyVampirism(sim, result.Damage, result.Target)
+ 	}
+diff --git a/sim/core/test_suite.go b/sim/core/test_suite.go
+--- a/sim/core/test_suite.go
++++ b/sim/core/test_suite.go
+@@ -158,6 +158,13 @@
+ }
+ 
+ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
++	RunTestSuiteWithDBReference(t, suiteName, "", generators)
++}
++
++// RunTestSuiteWithDBReference lets a suite pin the expected prototext for the
++// embedded database. Other builds and suites keep their on-disk references.
++// Both paths run the same generators, tolerances and concurrency checks.
++func RunTestSuiteWithDBReference(t *testing.T, suiteName, reference string, generators []TestGenerator) {
+ 	testSuite := NewIndividualTestSuite(suiteName)
+ 	var currentTestName string
+ 
+@@ -167,7 +174,19 @@
+ 		}
+ 	}()
+ 
+-	expectedResults, err := testSuite.readExpectedResults()
++	var expectedResults *proto.TestSuiteResult
++	var err error
++	if WITH_DB && reference != "" {
++		expectedResults = &proto.TestSuiteResult{}
++		err = prototext.Unmarshal([]byte(reference), expectedResults)
++		if err != nil {
++			t.Fatalf("invalid embedded database reference for %s: %v", suiteName, err)
++		}
++		// Do not overwrite the scratch file for the on-disk reference.
++		testSuite.Name = t.TempDir() + "/" + suiteName
++	} else {
++		expectedResults, err = testSuite.readExpectedResults()
++	}
+ 	if err != nil {
+ 		t.Logf("\n\n----- FAILURE LOADING RESULTS FILE TESTS WILL FAIL-----\n%s\n-----\n\n", err)
+ 		t.Fail()
+diff --git a/sim/core/track_a_calibration.go b/sim/core/track_a_calibration.go
+new file mode 100644
+--- /dev/null
++++ b/sim/core/track_a_calibration.go
+@@ -0,0 +1,111 @@
++package core
++
++import (
++	"fmt"
++	"math"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++)
++
++// TrackACalibration is scoped to one interactive simulation. It must be
++// installed before construction, when debuffs, buffs and spells are registered.
++type TrackACalibration struct {
++	SunderTargetMode                string              `json:"sunder_target_mode,omitempty"`
++	BossTargetIndexes               []int32             `json:"boss_target_indexes,omitempty"`
++	SweepingDurationSec             int                 `json:"sweeping_duration_sec,omitempty"`
++	SweepingConsumeWithoutSecondary *bool               `json:"sweeping_consume_without_secondary,omitempty"`
++	SweepingRageCost                int                 `json:"sweeping_rage_cost,omitempty"`
++	AllowCrossFactionBuffs          bool                `json:"allow_cross_faction_buffs,omitempty"`
++	ShieldrenderEnabled             bool                `json:"shieldrender_enabled,omitempty"`
++	ShieldrenderPPM                 float64             `json:"shieldrender_ppm,omitempty"`
++	ShieldrenderICDMS               int64               `json:"shieldrender_icd_ms,omitempty"`
++	ShieldrenderCharges             int32               `json:"shieldrender_charges,omitempty"`
++	ShieldrenderDurationSec         int                 `json:"shieldrender_duration_sec,omitempty"`
++	TargetAllowedSchools            map[string][]string `json:"target_allowed_schools,omitempty"`
++
++	physicalImmune map[int32]bool
++	armorOwned     map[int32]bool
++}
++
++// ForTargets validates the wire values and compiles target lookups. A nil
++// result selects the original construction path, even for explicit defaults.
++func (c *TrackACalibration) ForTargets(count int, armorOwned map[int32]bool) (*TrackACalibration, error) {
++	if c == nil {
++		return nil, nil
++	}
++	cal := *c
++	switch cal.SunderTargetMode {
++	case "", "index0", "boss_targets", "all_targets":
++	default:
++		return nil, fmt.Errorf("invalid sunder_target_mode %q", cal.SunderTargetMode)
++	}
++	cal.BossTargetIndexes = slices.Clone(c.BossTargetIndexes)
++	for _, index := range cal.BossTargetIndexes {
++		if index < 0 || int(index) >= count {
++			return nil, fmt.Errorf("boss_target_indexes target %d out of range", index)
++		}
++	}
++	if cal.SweepingDurationSec != 0 && cal.SweepingDurationSec != 10 && cal.SweepingDurationSec != 20 {
++		return nil, fmt.Errorf("sweeping_duration_sec must be 0, 10 or 20")
++	}
++	if cal.SweepingRageCost != 0 && cal.SweepingRageCost != 30 && cal.SweepingRageCost != 20 {
++		return nil, fmt.Errorf("sweeping_rage_cost must be 0, 30 or 20")
++	}
++	if cal.SweepingConsumeWithoutSecondary != nil {
++		consume := *cal.SweepingConsumeWithoutSecondary
++		cal.SweepingConsumeWithoutSecondary = &consume
++	}
++	if cal.ShieldrenderPPM < 0 || math.IsNaN(cal.ShieldrenderPPM) || math.IsInf(cal.ShieldrenderPPM, 0) ||
++		cal.ShieldrenderCharges < 0 || cal.ShieldrenderICDMS < 0 || cal.ShieldrenderICDMS > math.MaxInt64/int64(time.Millisecond) ||
++		cal.ShieldrenderDurationSec < 0 || int64(cal.ShieldrenderDurationSec) > math.MaxInt64/int64(time.Second) {
++		return nil, fmt.Errorf("shieldrender parameters must be finite, non-negative and within duration limits")
++	}
++	cal.armorOwned = armorOwned
++	cal.physicalImmune = make(map[int32]bool)
++	restricted := false
++	for key, allowed := range cal.TargetAllowedSchools {
++		index, err := strconv.Atoi(key)
++		if err != nil || index < 0 || index >= count || strconv.Itoa(index) != key {
++			return nil, fmt.Errorf("target_allowed_schools target %q out of range", key)
++		}
++		if len(allowed) == 0 {
++			continue
++		}
++		restricted = true
++		cal.physicalImmune[int32(index)] = !slices.ContainsFunc(allowed, func(s string) bool {
++			return strings.EqualFold(strings.TrimSpace(s), "PHYSICAL")
++		})
++	}
++	if !cal.customSunder() && !restricted && !cal.AllowCrossFactionBuffs && !cal.ShieldrenderEnabled &&
++		cal.SweepingDurationSec != 20 && cal.SweepingRageCost != 20 &&
++		(cal.SweepingConsumeWithoutSecondary == nil || *cal.SweepingConsumeWithoutSecondary) {
++		return nil, nil
++	}
++	return &cal, nil
++}
++
++func IsPhysicalImmune(target *Unit) bool {
++	return target != nil && target.Type == EnemyUnit && target.Env != nil && target.Env.TrackA != nil &&
++		target.Env.TrackA.physicalImmune[target.Index]
++}
++
++func (cal *TrackACalibration) customSunder() bool {
++	return cal != nil && (cal.SunderTargetMode == "boss_targets" || cal.SunderTargetMode == "all_targets")
++}
++
++func (cal *TrackACalibration) autoSunder(index int32) bool {
++	if cal != nil {
++		if cal.armorOwned[index] {
++			return false
++		}
++		if cal.SunderTargetMode == "all_targets" {
++			return true
++		}
++		if cal.SunderTargetMode == "boss_targets" && len(cal.BossTargetIndexes) > 0 {
++			return slices.Contains(cal.BossTargetIndexes, index)
++		}
++	}
++	return index == 0
++}
+diff --git a/sim/core/unit.go b/sim/core/unit.go
+--- a/sim/core/unit.go
++++ b/sim/core/unit.go
+@@ -93,6 +93,7 @@
+ 
+ 	// Provides aura tracking behavior.
+ 	auraTracker
++	shieldrender *shieldrenderProc
+ 
+ 	// Current stats, including temporary effects but not dependencies.
+ 	statsWithoutDeps stats.Stats
+diff --git a/sim/o2o/dynamic_target_semantics_v2.go b/sim/o2o/dynamic_target_semantics_v2.go
+--- a/sim/o2o/dynamic_target_semantics_v2.go
++++ b/sim/o2o/dynamic_target_semantics_v2.go
+@@ -36,13 +36,15 @@
+ // DynamicEffectiveArmorEventV2 requests an absolute target armor value. It is
+ // applied through Unit.AddStatDynamic so attack tables observe the change.
+ type DynamicEffectiveArmorEventV2 struct {
+-	EffectiveArmor float64 `json:"effective_armor"`
+-	ScheduleIndex  int     `json:"schedule_index"`
+-	TargetIndex    int32   `json:"target_index"`
+-	TimeMS         int64   `json:"time_ms"`
++	EffectiveArmor       float64 `json:"effective_armor"`
++	RelativeToWaveUnlock bool    `json:"relative_to_wave_unlock,omitempty"`
++	ScheduleIndex        int     `json:"schedule_index"`
++	TargetIndex          int32   `json:"target_index"`
++	TimeMS               int64   `json:"time_ms"`
+ }
+ 
+ type DynamicTargetSemanticsConfigV2 struct {
++	options                dynamicLoadOptions
+ 	Schema                 string                         `json:"schema"`
+ 	ContentSHA256          string                         `json:"content_sha256"`
+ 	TargetHealth           []DynamicTargetHealthV1        `json:"target_health"`
+@@ -95,6 +97,8 @@
+ }
+ 
+ type DynamicTargetSemanticsTargetStateV2 struct {
++	BaseArmor      float64 `json:"base_armor"`
++	PhysicalImmune bool    `json:"physical_immune"`
+ 	TargetIndex    int32   `json:"target_index"`
+ 	Attackable     bool    `json:"attackable"`
+ 	EffectiveArmor float64 `json:"effective_armor"`
+@@ -124,6 +128,7 @@
+ type scheduledDynamicArmorV2 struct {
+ 	event  DynamicEffectiveArmorEventV2
+ 	action *core.PendingAction
++	done   bool
+ }
+ 
+ type dynamicTargetSemanticsRuntimeV2 struct {
+@@ -132,7 +137,7 @@
+ 	attackabilityScheduled []scheduledDynamicAttackabilityV2
+ 	armorScheduled         []scheduledDynamicArmorV2
+ 	nextAttackability      int
+-	nextArmor              int
++	nextArmor              int // First unfinished schedule index, not the receipt cursor.
+ 	attackabilityReceipts  []DynamicAttackabilityTransitionReceiptV2
+ 	armorReceipts          []DynamicArmorTransitionReceiptV2
+ }
+@@ -256,7 +261,12 @@
+ 		}
+ 		seenAttackability[key] = struct{}{}
+ 	}
+-	seenArmor := make(map[[2]int64]struct{}, len(config.EffectiveArmorEvents))
++	type armorEventKey struct {
++		timeMS      int64
++		targetIndex int32
++		relative    bool
++	}
++	seenArmor := make(map[armorEventKey]struct{}, len(config.EffectiveArmorEvents))
+ 	for index, event := range config.EffectiveArmorEvents {
+ 		if event.ScheduleIndex != index {
+ 			return errors.New("effective_armor_events schedule_index must cover 0..N-1 exactly in list order")
+@@ -273,7 +283,7 @@
+ 		if index > 0 && config.EffectiveArmorEvents[index-1].TimeMS > event.TimeMS {
+ 			return errors.New("effective_armor_events must be strictly sorted by (time_ms,schedule_index)")
+ 		}
+-		key := [2]int64{event.TimeMS, int64(event.TargetIndex)}
++		key := armorEventKey{event.TimeMS, event.TargetIndex, event.RelativeToWaveUnlock}
+ 		if _, duplicate := seenArmor[key]; duplicate {
+ 			return fmt.Errorf("duplicate effective armor event for target %d at %dms", event.TargetIndex, event.TimeMS)
+ 		}
+@@ -297,6 +307,13 @@
+ 	}
+ 	if err := validateDynamicConfigV2(config, len(request.Encounter.Targets)); err != nil {
+ 		return nil, receipt, err
++	}
++	if !config.options.route {
++		for _, event := range config.EffectiveArmorEvents {
++			if event.RelativeToWaveUnlock {
++				return nil, receipt, errors.New("relative_to_wave_unlock requires a route death gate")
++			}
++		}
+ 	}
+ 	for index, target := range config.TargetHealth {
+ 		requestTarget := request.Encounter.Targets[index]
+@@ -388,12 +405,13 @@
+ 		}
+ 		env.applyDynamicAttackabilityV2(env.dynamicV2.nextAttackability, event)
+ 	}
+-	for env.dynamicV2.nextArmor < len(env.dynamicV2.config.EffectiveArmorEvents) {
+-		event := env.dynamicV2.config.EffectiveArmorEvents[env.dynamicV2.nextArmor]
++	for index, event := range env.dynamicV2.config.EffectiveArmorEvents {
+ 		if event.TimeMS != 0 {
+ 			break
+ 		}
+-		env.applyDynamicArmorV2(env.dynamicV2.nextArmor, event)
++		if !event.RelativeToWaveUnlock {
++			env.applyDynamicArmorV2(index, event)
++		}
+ 	}
+ }
+ 
+@@ -414,19 +432,26 @@
+ 		env.dynamicV2.attackabilityScheduled[index] = scheduledDynamicAttackabilityV2{event: event, action: action}
+ 		env.sim.AddPendingAction(action)
+ 	}
+-	for index := env.dynamicV2.nextArmor; index < len(env.dynamicV2.config.EffectiveArmorEvents); index++ {
+-		index := index
+-		event := env.dynamicV2.config.EffectiveArmorEvents[index]
+-		action := &core.PendingAction{
+-			NextActionAt: time.Duration(event.TimeMS) * time.Millisecond,
+-			Priority:     core.ActionPriorityDynamicTargetSemantics,
+-			OnAction: func(sim *core.Simulation) {
+-				env.applyDynamicArmorV2(index, event)
+-			},
+-		}
+-		env.dynamicV2.armorScheduled[index] = scheduledDynamicArmorV2{event: event, action: action}
+-		env.sim.AddPendingAction(action)
+-	}
++	for index, event := range env.dynamicV2.config.EffectiveArmorEvents {
++		if event.RelativeToWaveUnlock {
++			// No absolute deadline exists until the owning gate fires.
++			env.dynamicV2.armorScheduled[index].event = event
++		} else if event.TimeMS > 0 {
++			env.scheduleDynamicArmorV2(event)
++		}
++	}
++}
++
++func (env *Environment) scheduleDynamicArmorV2(event DynamicEffectiveArmorEventV2) {
++	action := &core.PendingAction{
++		NextActionAt: time.Duration(event.TimeMS) * time.Millisecond,
++		Priority:     core.ActionPriorityDynamicTargetSemantics,
++		OnAction: func(sim *core.Simulation) {
++			env.applyDynamicArmorV2(event.ScheduleIndex, event)
++		},
++	}
++	env.dynamicV2.armorScheduled[event.ScheduleIndex] = scheduledDynamicArmorV2{event: event, action: action}
++	env.sim.AddPendingAction(action)
+ }
+ 
+ func (env *Environment) dynamicTargetSemanticsDueNowV2() bool {
+@@ -437,8 +462,17 @@
+ 		time.Duration(env.dynamicV2.config.AttackabilityEvents[env.dynamicV2.nextAttackability].TimeMS)*time.Millisecond <= env.sim.CurrentTime {
+ 		return true
+ 	}
+-	return env.dynamicV2.nextArmor < len(env.dynamicV2.config.EffectiveArmorEvents) &&
+-		time.Duration(env.dynamicV2.config.EffectiveArmorEvents[env.dynamicV2.nextArmor].TimeMS)*time.Millisecond <= env.sim.CurrentTime
++	// A relative offset is a lower bound on the actual deadline. An earlier
++	// index can still be waiting on a gate while a later fixed event is due.
++	for i := env.dynamicV2.nextArmor; i < len(env.dynamicV2.armorScheduled); i++ {
++		if time.Duration(env.dynamicV2.config.EffectiveArmorEvents[i].TimeMS)*time.Millisecond > env.sim.CurrentTime {
++			break
++		}
++		if action := env.dynamicV2.armorScheduled[i].action; action != nil && action.NextActionAt <= env.sim.CurrentTime {
++			return true
++		}
++	}
++	return false
+ }
+ 
+ func (env *Environment) applyDynamicAttackabilityV2(index int, event DynamicAttackabilityEventV2) {
+@@ -496,6 +530,7 @@
+ 		return &retargeted
+ 	}
+ 
++	env.sim.StartAutoSunder(target)
+ 	if env.sim.Encounter.DynamicTargetUnitIsAttackable(character.CurrentTarget) {
+ 		env.dynamic.retargetRequired = false
+ 		character.AutoAttacks.ResumeDynamicTargetSwings(env.sim)
+@@ -513,8 +548,8 @@
+ }
+ 
+ func (env *Environment) applyDynamicArmorV2(index int, event DynamicEffectiveArmorEventV2) {
+-	if env.dynamicV2 == nil || index != env.dynamicV2.nextArmor {
+-		panic(fmt.Sprintf("dynamic armor schedule advanced out of order at index %d", index))
++	if env.dynamicV2 == nil || env.dynamicV2.armorScheduled[index].done {
++		panic(fmt.Sprintf("dynamic armor event repeated at index %d", index))
+ 	}
+ 	target := env.sim.Encounter.TargetUnits[event.TargetIndex]
+ 	previous := target.GetStat(stats.Armor)
+@@ -538,7 +573,11 @@
+ 		ResultingTargetArmor:    resulting,
+ 		Status:                  status,
+ 	})
+-	env.dynamicV2.nextArmor++
++	env.dynamicV2.armorScheduled[index].done = true
++	env.dynamicV2.armorScheduled[index].action = nil
++	for env.dynamicV2.nextArmor < len(env.dynamicV2.armorScheduled) && env.dynamicV2.armorScheduled[env.dynamicV2.nextArmor].done {
++		env.dynamicV2.nextArmor++
++	}
+ }
+ 
+ func (env *Environment) cancelRemainingDynamicTargetSemanticsV2() {
+@@ -565,6 +604,9 @@
+ 	env.dynamicV2.nextAttackability = len(env.dynamicV2.attackabilityScheduled)
+ 	for index := env.dynamicV2.nextArmor; index < len(env.dynamicV2.armorScheduled); index++ {
+ 		scheduled := env.dynamicV2.armorScheduled[index]
++		if scheduled.done {
++			continue
++		}
+ 		if scheduled.action != nil {
+ 			scheduled.action.Cancel(env.sim)
+ 		}
+@@ -656,6 +698,8 @@
+ 			// zero when a capped armor debuff exceeds a low-armor target, but
+ 			// that implementation detail is not effective armor.
+ 			EffectiveArmor: target.Armor(),
++			BaseArmor:      target.GetInitialStat(stats.Armor),
++			PhysicalImmune: core.IsPhysicalImmune(target),
+ 			MaximumHealth:  maximumHealth,
+ 			CurrentHealth:  snapshot.CurrentHealth,
+ 			Dead:           snapshot.Dead,
+diff --git a/sim/o2o/dynamic_target_semantics_v3.go b/sim/o2o/dynamic_target_semantics_v3.go
+--- a/sim/o2o/dynamic_target_semantics_v3.go
++++ b/sim/o2o/dynamic_target_semantics_v3.go
+@@ -34,6 +34,7 @@
+ // horizon is bound to the caller's encounter duration before the health-mode
+ // simulator expands its internal watchdog estimate.
+ type DynamicTargetSemanticsConfigV3 struct {
++	options                dynamicLoadOptions
+ 	Schema                 string                         `json:"schema"`
+ 	ContentSHA256          string                         `json:"content_sha256"`
+ 	TargetHealth           []DynamicTargetHealthV1        `json:"target_health"`
+@@ -225,7 +226,7 @@
+ 		}
+ 	}
+ 	for index, event := range config.EffectiveArmorEvents {
+-		if event.TimeMS > config.IdleAdvanceHorizonMS {
++		if !event.RelativeToWaveUnlock && event.TimeMS > config.IdleAdvanceHorizonMS {
+ 			return fmt.Errorf("effective_armor_events[%d].time_ms exceeds idle_advance_horizon_ms", index)
+ 		}
+ 	}
+@@ -269,6 +270,7 @@
+ 	config.AttackabilityEvents = append(make([]DynamicAttackabilityEventV2, 0, len(config.AttackabilityEvents)), config.AttackabilityEvents...)
+ 	config.EffectiveArmorEvents = append(make([]DynamicEffectiveArmorEventV2, 0, len(config.EffectiveArmorEvents)), config.EffectiveArmorEvents...)
+ 	v2 := DynamicTargetSemanticsConfigV2{
++		options:                config.options,
+ 		Schema:                 DynamicTargetSemanticsSchemaV2,
+ 		TargetHealth:           append(make([]DynamicTargetHealthV1, 0, len(config.TargetHealth)), config.TargetHealth...),
+ 		BackgroundDamageEvents: append(make([]BackgroundDamageEventV1, 0, len(config.BackgroundDamageEvents)), config.BackgroundDamageEvents...),
+diff --git a/sim/o2o/dynamic_target_semantics_v4.go b/sim/o2o/dynamic_target_semantics_v4.go
+--- a/sim/o2o/dynamic_target_semantics_v4.go
++++ b/sim/o2o/dynamic_target_semantics_v4.go
+@@ -9,6 +9,7 @@
+ 	"math"
+ 	"time"
+ 
++	"github.com/isfir/wowsims-turtle/sim/core"
+ 	"github.com/isfir/wowsims-turtle/sim/core/proto"
+ 	"github.com/isfir/wowsims-turtle/sim/core/stats"
+ )
+@@ -33,6 +34,7 @@
+ // separate admission contract because partially restoring rage/GCD/swings or
+ // proc state would not be simulator-equivalent.
+ type DynamicTargetSemanticsConfigV4 struct {
++	TrackAV30Calibration   *core.TrackACalibration        `json:"track_a_v30_calibration,omitempty"`
+ 	Schema                 string                         `json:"schema"`
+ 	ContentSHA256          string                         `json:"content_sha256"`
+ 	TargetHealth           []DynamicTargetHealthV4        `json:"target_health"`
+@@ -159,6 +161,18 @@
+ 	config DynamicTargetSemanticsConfigV4,
+ 	generation uint64,
+ ) (*Environment, DynamicLoadReceiptV1, error) {
++	return newDynamicV4(request, seed, config, generation, false)
++}
++
++// These construction options follow the v4 -> v3 -> v2 projection without
++// changing the wire contracts of the earlier load commands.
++type dynamicLoadOptions struct {
++	calibration         *core.TrackACalibration
++	route               bool
++	omitIndexZeroSunder bool
++}
++
++func newDynamicV4(request *proto.RaidSimRequest, seed int64, config DynamicTargetSemanticsConfigV4, generation uint64, route bool) (*Environment, DynamicLoadReceiptV1, error) {
+ 	receipt := DynamicLoadReceiptV1{}
+ 	if generation == 0 {
+ 		return nil, receipt, errors.New("environment_generation must be positive")
+@@ -194,6 +208,19 @@
+ 		return nil, receipt, fmt.Errorf("content_sha256 mismatch: got %s, computed %s", config.ContentSHA256, digest)
+ 	}
+ 
++	var armorOwned map[int32]bool
++	hasRelativeArmor := false
++	if config.TrackAV30Calibration != nil || route {
++		armorOwned = make(map[int32]bool)
++		for _, event := range config.EffectiveArmorEvents {
++			armorOwned[event.TargetIndex] = true
++			hasRelativeArmor = hasRelativeArmor || event.RelativeToWaveUnlock
++		}
++	}
++	calibration, err := config.TrackAV30Calibration.ForTargets(len(config.TargetHealth), armorOwned)
++	if err != nil {
++		return nil, receipt, fmt.Errorf("track_a_v30_calibration: %w", err)
++	}
+ 	maximums := make([]DynamicTargetHealthV1, len(config.TargetHealth))
+ 	current := make([]float64, len(config.TargetHealth))
+ 	for index, target := range config.TargetHealth {
+@@ -201,6 +228,13 @@
+ 		current[index] = target.CurrentHealth
+ 	}
+ 	v3 := DynamicTargetSemanticsConfigV3{
++		options: dynamicLoadOptions{
++			calibration: calibration,
++			route:       route,
++			// Relative schedules also opt into exclusive armor ownership
++			// without enabling the other Track A features.
++			omitIndexZeroSunder: calibration == nil && hasRelativeArmor && armorOwned[0],
++		},
+ 		Schema:                 DynamicTargetSemanticsSchemaV3,
+ 		TargetHealth:           maximums,
+ 		BackgroundDamageEvents: append(make([]BackgroundDamageEventV1, 0, len(config.BackgroundDamageEvents)), config.BackgroundDamageEvents...),
+diff --git a/sim/o2o/environment.go b/sim/o2o/environment.go
+--- a/sim/o2o/environment.go
++++ b/sim/o2o/environment.go
+@@ -62,6 +62,8 @@
+ }
+ 
+ type State struct {
++	RageMetrics            core.RageMetrics               `json:"rage_metrics"`
++	TrackAV30Active        bool                           `json:"track_a_v30_active"`
+ 	TimeMS                 int64                          `json:"time_ms"`
+ 	RemainingMS            int64                          `json:"remaining_ms"`
+ 	Finished               bool                           `json:"finished"`
+@@ -305,7 +307,14 @@
+ 	}
+ 
+ 	sim.RegisterAll()
+-	active := core.NewSim(cloned, simsignals.Signals{})
++	var calibration *core.TrackACalibration
++	if dynamicV2Config != nil {
++		calibration = dynamicV2Config.options.calibration
++		if dynamicV2Config.options.omitIndexZeroSunder && cloned.Raid.Debuffs != nil {
++			cloned.Raid.Debuffs.SunderArmor = false
++		}
++	}
++	active := core.NewSimWithTrackA(cloned, simsignals.Signals{}, calibration)
+ 	env := &Environment{sim: active, usedAttemptIDs: make(map[string]struct{})}
+ 	if dynamicConfig != nil {
+ 		initialHealth := make([]float64, len(dynamicConfig.TargetHealth))
+@@ -332,6 +341,11 @@
+ 	active.Reset()
+ 	if env.dynamicV2 != nil {
+ 		env.initializeDynamicTargetSemanticsV2()
++		if calibration != nil {
++			for _, target := range active.Encounter.TargetUnits {
++				active.StartAutoSunder(target)
++			}
++		}
+ 		env.scheduleDynamicTargetSemanticsV2()
+ 	}
+ 	if env.dynamic != nil {
+@@ -860,6 +874,8 @@
+ 	character := env.player().GetCharacter()
+ 	target := character.CurrentTarget
+ 	state := State{
++		RageMetrics:            character.RageMetrics(),
++		TrackAV30Active:        env.sim.TrackA != nil,
+ 		TimeMS:                 env.sim.CurrentTime.Milliseconds(),
+ 		RemainingMS:            nonNegativeMS(env.sim.GetRemainingDuration()),
+ 		Finished:               env.finished,
+@@ -929,7 +945,9 @@
+ 	if target != nil {
+ 		state.TargetIndex = target.Index
+ 		state.TargetArmor = target.Armor()
+-		state.EffectiveTargetArmor = max(state.TargetArmor-state.ArmorPenetration, 0)
++		if !character.IgnoresArmor() {
++			state.EffectiveTargetArmor = max(state.TargetArmor-state.ArmorPenetration, 0)
++		}
+ 		if target.HasHealthBar() {
+ 			state.TargetHealth = target.CurrentHealth()
+ 			state.TargetHealthMax = target.MaxHealth()
+diff --git a/sim/o2o/route_death_gate_v1.go b/sim/o2o/route_death_gate_v1.go
+--- a/sim/o2o/route_death_gate_v1.go
++++ b/sim/o2o/route_death_gate_v1.go
+@@ -4,6 +4,7 @@
+ 	"errors"
+ 	"fmt"
+ 	"math"
++	"slices"
+ 	"time"
+ 
+ 	"github.com/isfir/wowsims-turtle/sim/core"
+@@ -215,15 +216,25 @@
+ 		if initialFalse != 1 {
+ 			return fmt.Errorf("route-owned unlock target %d requires exactly one time-zero attackable=false event", targetIndex)
+ 		}
+-		for _, event := range dynamic.EffectiveArmorEvents {
+-			if event.TargetIndex == targetIndex && event.TimeMS != 0 {
+-				return fmt.Errorf("route-owned unlock target %d cannot have fixed nonzero-time armor semantics", targetIndex)
+-			}
+-		}
+ 		for _, event := range dynamic.BackgroundDamageEvents {
+ 			if event.TargetIndex == targetIndex {
+ 				return fmt.Errorf("route-owned unlock target %d cannot have fixed background damage", targetIndex)
+ 			}
++		}
++	}
++	for _, event := range dynamic.EffectiveArmorEvents {
++		gate, owned := unlockOwner[event.TargetIndex]
++		if event.RelativeToWaveUnlock {
++			if !owned {
++				return fmt.Errorf("relative_to_wave_unlock requires a route-owned unlock target, got %d", event.TargetIndex)
++			}
++			// The last predecessor may die as late as the initial watchdog.
++			maxMS := int64(math.MaxInt64 / int64(time.Millisecond))
++			if event.TimeMS > maxMS-dynamic.IdleAdvanceHorizonMS-config.Gates[gate].GapMS {
++				return fmt.Errorf("route death gate %d relative armor deadline overflows duration", gate)
++			}
++		} else if owned && event.TimeMS != 0 {
++			return fmt.Errorf("route-owned unlock target %d cannot have fixed nonzero-time armor semantics", event.TargetIndex)
+ 		}
+ 	}
+ 	return nil
+@@ -263,7 +274,7 @@
+ 	if err := validateRouteDeathGateConfigV1(route, dynamic); err != nil {
+ 		return nil, DynamicLoadReceiptV1{}, routeReceipt, err
+ 	}
+-	env, dynamicReceipt, err := NewDynamicV4(request, seed, dynamic, generation)
++	env, dynamicReceipt, err := newDynamicV4(request, seed, dynamic, generation, true)
+ 	if err != nil {
+ 		return nil, dynamicReceipt, routeReceipt, err
+ 	}
+@@ -388,6 +399,19 @@
+ 		}
+ 		if changed := env.onDynamicAttackabilityTransitionV2(target, true); retargetedTo == nil && changed != nil {
+ 			retargetedTo = changed
++		}
++	}
++	// Keep the input offsets immutable. Receipts carry the realized clock and
++	// original schedule index, even if an absolute event overtook a gated one.
++	for _, event := range env.dynamicV2.config.EffectiveArmorEvents {
++		if !event.RelativeToWaveUnlock || !slices.Contains(entry.config.UnlockTargetIndexes, event.TargetIndex) {
++			continue
++		}
++		event.TimeMS += *entry.unlockAtMS
++		if event.TimeMS == *entry.unlockAtMS {
++			env.applyDynamicArmorV2(event.ScheduleIndex, event)
++		} else {
++			env.scheduleDynamicArmorV2(event)
+ 		}
+ 	}
+ 	freshPullChargeArmed := false
+diff --git a/sim/o2o/track_a_v30_calibration_test.go b/sim/o2o/track_a_v30_calibration_test.go
+new file mode 100644
+--- /dev/null
++++ b/sim/o2o/track_a_v30_calibration_test.go
+@@ -0,0 +1,665 @@
++package o2o
++
++import (
++	"fmt"
++	"math"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/isfir/wowsims-turtle/sim/core"
++	"github.com/isfir/wowsims-turtle/sim/core/proto"
++	"github.com/isfir/wowsims-turtle/sim/core/stats"
++)
++
++func advanceTrackA(t *testing.T, env *Environment, ms int64) State {
++	t.Helper()
++	if ms != 0 {
++		if err := env.Wait(time.Duration(ms) * time.Millisecond); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if _, err := env.AdvanceUntilDecision(); err != nil {
++		t.Fatal(err)
++	}
++	return env.State()
++}
++
++func TestTrackAV30DefaultCompatibility(t *testing.T) {
++	hp := []float64{1e6, 1e6}
++	request := dynamicRequest(hp...)
++	request.Raid.Debuffs.SunderArmor = true
++	cfg := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 60_000, hp, hp, nil)
++	consume := true
++	var baseline []State
++	for i, calibration := range []*core.TrackACalibration{
++		nil, {}, {SunderTargetMode: "index0", SweepingDurationSec: 10, SweepingRageCost: 30,
++			SweepingConsumeWithoutSecondary: &consume, TargetAllowedSchools: map[string][]string{"1": {}},
++			ShieldrenderPPM: 1.5, ShieldrenderCharges: 4, ShieldrenderDurationSec: 10},
++	} {
++		cfg.TrackAV30Calibration = calibration
++		env, _, err := NewDynamicV4(request, 101, cfg, 1)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(env.Cleanup)
++		states := []State{advanceTrackA(t, env, 0), advanceTrackA(t, env, 801)}
++		if states[0].TrackAV30Active || states[1].DynamicTargetSemantics.Targets[0].EffectiveArmor != 0 ||
++			states[1].DynamicTargetSemantics.Targets[1].EffectiveArmor != 1001 {
++			t.Fatal("default load changed the native index-0 ramp")
++		}
++		if result, err := env.Apply(ActionRef{SpellID: 1680}); err != nil || !result.Casted {
++			t.Fatalf("Whirlwind failed: %+v %v", result, err)
++		}
++		states = append(states, advanceTrackA(t, env, 0), advanceTrackA(t, env, 6500))
++		if i == 0 {
++			baseline = states
++		} else if !reflect.DeepEqual(states, baseline) {
++			t.Fatalf("explicit defaults changed seeded states for case %d", i)
++		}
++	}
++}
++
++func TestTrackAV30BossSunderAtGate(t *testing.T) {
++	for _, boss := range []int32{2, 14, 15} {
++		t.Run(fmt.Sprint(boss), func(t *testing.T) {
++			predecessors := make([]int32, boss)
++			for i := range predecessors {
++				predecessors[i] = int32(i)
++			}
++			cfg, route := boundRouteDeathGateFixtureV1(t, predecessors, []int32{boss}, 1200)
++			cfg.TrackAV30Calibration = &core.TrackACalibration{SunderTargetMode: "boss_targets", BossTargetIndexes: []int32{boss}}
++			hp := make([]float64, boss+1)
++			for i := range hp {
++				hp[i] = cfg.TargetHealth[i].MaximumHealth
++			}
++			request := dynamicRequest(hp...)
++			request.Encounter.Duration = float64(cfg.IdleAdvanceHorizonMS) / 1000
++			request.Encounter.Targets[boss].Stats[stats.Armor] = 4211
++			request.Raid.Debuffs.SunderArmor = true
++			env, _, _, err := NewDynamicV6(request, 42, cfg, route, nil, 1)
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(env.Cleanup)
++			env.player().GetCharacter().AutoAttacks.AutoSwingMelee = false
++			state := advanceTrackA(t, env, 0)
++			before := state.DynamicTargetSemantics.Targets
++			if !state.TrackAV30Active || before[boss].Attackable || before[boss].EffectiveArmor != 4211 || before[0].EffectiveArmor != 1000 {
++				t.Fatalf("Sunder started on the wrong target or before unlock: %+v", before)
++			}
++			for _, idx := range predecessors {
++				killRouteTargetV1(t, env, idx, false)
++			}
++			for i := 0; i < 5; i++ {
++				wait := int64(200)
++				if i == 0 {
++					wait = 0
++				}
++				state := advanceTrackA(t, env, wait)
++				target := state.DynamicTargetSemantics.Targets[boss]
++				if state.TimeMS != 1200+int64(i)*200 || target.BaseArmor != 4211 || !target.Attackable ||
++					target.EffectiveArmor != 4211-450*float64(i+1) {
++					t.Fatalf("stack %d at %dms: %+v", i+1, state.TimeMS, target)
++				}
++			}
++			t.Logf("boss %d: 4211 locked, 3761 at 1200ms unlock, 1961 at 2000ms", boss)
++		})
++	}
++}
++
++func TestTrackAV30SunderOwnershipAndAttackability(t *testing.T) {
++	hp := []float64{1e6, 1e6, 1e6, 1e6}
++	request := dynamicRequest(hp...)
++	for _, target := range request.Encounter.Targets {
++		target.Stats[stats.Armor] = 5000
++	}
++	request.Raid.Debuffs.SunderArmor = true
++	cfg := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 60_000, hp, hp, nil)
++	cfg.AttackabilityEvents = []DynamicAttackabilityEventV2{
++		{TargetIndex: 2}, {ScheduleIndex: 1, TimeMS: 1100, TargetIndex: 2, Attackable: true},
++	}
++	cfg.EffectiveArmorEvents = []DynamicEffectiveArmorEventV2{{TimeMS: 500, TargetIndex: 1, EffectiveArmor: 4321}}
++	var err error
++	cfg.ContentSHA256, err = DynamicTargetSemanticsDigestV4(cfg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, tc := range []struct {
++		mode   string
++		bosses []int32
++		want   [4]float64
++	}{
++		{"all_targets", nil, [4]float64{2750, 4321, 2750, 2750}},
++		{"boss_targets", nil, [4]float64{2750, 4321, 5000, 5000}},
++		{"boss_targets", []int32{1, 2, 3}, [4]float64{5000, 4321, 2750, 2750}},
++	} {
++		cfg.TrackAV30Calibration = &core.TrackACalibration{SunderTargetMode: tc.mode, BossTargetIndexes: tc.bosses}
++		env, _, err := NewDynamicV4(request, 101, cfg, 1)
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Cleanup(env.Cleanup)
++		if targets := advanceTrackA(t, env, 0).DynamicTargetSemantics.Targets; targets[1].EffectiveArmor != 5000 || targets[2].EffectiveArmor != 5000 {
++			t.Fatalf("premature ramp: %+v", targets)
++		}
++		if targets := advanceTrackA(t, env, 1050).DynamicTargetSemantics.Targets; targets[1].EffectiveArmor != 4321 || targets[2].EffectiveArmor != 5000 {
++			t.Fatalf("wrong armor ownership: %+v", targets)
++		}
++		for i, target := range advanceTrackA(t, env, 900).DynamicTargetSemantics.Targets {
++			if target.BaseArmor != 5000 || target.EffectiveArmor != tc.want[i] {
++				t.Fatalf("%s %v target %d: %+v want %.0f", tc.mode, tc.bosses, i, target, tc.want[i])
++			}
++		}
++	}
++}
++
++func TestTrackAV30CrossFactionBuffs(t *testing.T) {
++	for _, race := range []proto.Race{proto.Race_RaceHuman, proto.Race_RaceTauren} {
++		hp := []float64{1e6}
++		request := dynamicRequest(hp...)
++		player := request.Raid.Parties[0].Players[0]
++		player.Race = race
++		player.Buffs = &proto.IndividualBuffs{BlessingOfKings: true, BlessingOfMight: proto.TristateEffect_TristateEffectRegular}
++		request.Raid.Buffs.StrengthOfEarthTotem = proto.TristateEffect_TristateEffectRegular
++		cfg := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 60_000, hp, hp, nil)
++		load := func(cross bool) State {
++			t.Helper()
++			cfg.TrackAV30Calibration = &core.TrackACalibration{AllowCrossFactionBuffs: cross}
++			env, _, err := NewDynamicV4(request, 101, cfg, 1)
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Cleanup(env.Cleanup)
++			env.player().GetCharacter().AutoAttacks.AutoSwingMelee = false
++			return advanceTrackA(t, env, 0)
++		}
++		base, enhanced := load(false), load(true)
++		deltaStr := core.BuffSpellValues[core.StrengthOfEarth][stats.Strength] * 1.1
++		addedMight := 0.0
++		if race == proto.Race_RaceTauren {
++			deltaStr = base.Strength * 0.1
++			addedMight = core.BuffSpellValues[core.BlessingOfMight][stats.AttackPower]
++		}
++		deltaAP := 2*deltaStr + addedMight
++		t.Logf("%v: Strength %.2f -> %.2f, AP %.2f -> %.2f", race, base.Strength, enhanced.Strength, base.MeleeAttackPower, enhanced.MeleeAttackPower)
++		if math.Abs(enhanced.Strength-base.Strength-deltaStr) > 1e-8 ||
++			math.Abs(enhanced.MeleeAttackPower-base.MeleeAttackPower-deltaAP) > 1e-8 {
++			t.Fatalf("expected +%.2f Strength and +%.2f AP", deltaStr, deltaAP)
++		}
++		if again := load(false); !reflect.DeepEqual(base, again) {
++			t.Fatal("cross-faction flag leaked to another simulation")
++		}
++	}
++}
++
++func TestTrackAV30UnlockRelativeArmor(t *testing.T) {
++	dynamic, route := boundRouteDeathGateFixtureV1(t, []int32{0}, []int32{1}, 25)
++	dynamic.TargetHealth[0] = DynamicTargetHealthV4{TargetIndex: 0, MaximumHealth: 100000, CurrentHealth: 100000}
++	dynamic.EffectiveArmorEvents = []DynamicEffectiveArmorEventV2{
++		{ScheduleIndex: 0, TargetIndex: 1, TimeMS: 0, EffectiveArmor: 1800, RelativeToWaveUnlock: true},
++		{ScheduleIndex: 1, TargetIndex: 1, TimeMS: 0, EffectiveArmor: 2300},
++		{ScheduleIndex: 2, TargetIndex: 1, TimeMS: 8, EffectiveArmor: 1200, RelativeToWaveUnlock: true},
++		{ScheduleIndex: 3, TargetIndex: 0, TimeMS: 11, EffectiveArmor: 2100},
++	}
++	digest, err := DynamicTargetSemanticsDigestV4(dynamic)
++	if err != nil {
++		t.Fatal(err)
++	}
++	dynamic.ContentSHA256 = digest
++	env := newRouteDeathGateTestEnvironmentV1(t, dynamic, route)
++	step := func(waitMS, wantMS int64, wantArmor float64) {
++		t.Helper()
++		if waitMS > 0 {
++			if err := env.Wait(time.Duration(waitMS) * time.Millisecond); err != nil {
++				t.Fatal(err)
++			}
++		}
++		if _, err := env.AdvanceUntilDecision(); err != nil {
++			t.Fatal(err)
++		}
++		state := env.State()
++		if state.TimeMS != wantMS || state.DynamicTargetSemantics.Targets[1].EffectiveArmor != wantArmor {
++			t.Fatalf("want %dms and armor %.0f, got %dms and %+v", wantMS, wantArmor, state.TimeMS, state.DynamicTargetSemantics.Targets[1])
++		}
++	}
++	step(12, 12, 2300)
++	if env.State().DynamicTargetSemantics.Targets[0].EffectiveArmor != 2100 {
++		t.Fatal("the waiting relative schedule blocked an absolute event")
++	}
++	killRouteTargetV1(t, env, 0, false)
++	step(0, 37, 1800)
++	step(7, 44, 1800)
++	step(1, 45, 1200)
++	batch, err := env.DynamicArmorReceiptsV2(0)
++	if err != nil || !batch.ScheduleComplete || len(batch.Receipts) != 4 {
++		t.Fatalf("armor receipts %+v, error %v", batch, err)
++	}
++	for i, want := range []struct {
++		index int
++		ms    int64
++	}{{1, 0}, {3, 11}, {0, 37}, {2, 45}} {
++		got := batch.Receipts[i]
++		if got.ScheduleIndex != want.index || got.TimeMS != want.ms || got.Status != DynamicTransitionApplied {
++			t.Fatalf("armor receipt %d = %+v, want %+v", i, got, want)
++		}
++	}
++	t.Log("predecessor death at 12ms, unlock at 37ms, armor 2300 -> 1800 at unlock -> 1200 at 45ms")
++}
++
++func TestTrackAV30RelativeArmorOwnershipAndCancellation(t *testing.T) {
++	dynamic, route := boundRouteDeathGateFixtureV1(t, []int32{0}, []int32{1}, 25)
++	dynamic.EffectiveArmorEvents = []DynamicEffectiveArmorEventV2{
++		{ScheduleIndex: 0, TargetIndex: 0, TimeMS: 1, EffectiveArmor: 1400, RelativeToWaveUnlock: true},
++		{ScheduleIndex: 1, TargetIndex: 0, TimeMS: 2, EffectiveArmor: 2200},
++	}
++	if err := validateRouteDeathGateConfigV1(route, dynamic); err == nil {
++		t.Fatal("relative event accepted without an owning gate")
++	}
++	dynamic.EffectiveArmorEvents[0].TargetIndex = 1
++	dynamic.IdleAdvanceHorizonMS = 30
++	dynamic.TargetHealth[0] = DynamicTargetHealthV4{TargetIndex: 0, MaximumHealth: 100000, CurrentHealth: 100000}
++	digest, err := DynamicTargetSemanticsDigestV4(dynamic)
++	if err != nil {
++		t.Fatal(err)
++	}
++	dynamic.ContentSHA256 = digest
++	env := newRouteDeathGateTestEnvironmentV1(t, dynamic, route)
++	if err := env.Wait(40 * time.Millisecond); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := env.AdvanceUntilDecision(); err != nil {
++		t.Fatal(err)
++	}
++	batch, err := env.DynamicArmorReceiptsV2(1)
++	if err != nil || !batch.ScheduleComplete || len(batch.Receipts) != 1 ||
++		batch.Receipts[0].ScheduleIndex != 0 || batch.Receipts[0].TargetIndex != 1 ||
++		batch.Receipts[0].Status != DynamicTransitionCanceledEncounterFinished {
++		t.Fatalf("untriggered armor canceled incorrectly: %+v, error %v", batch, err)
++	}
++}
++
++func newTrackAMeleeEnv(t *testing.T, config DynamicTargetSemanticsConfigV4) *Environment {
++	t.Helper()
++	health := make([]float64, len(config.TargetHealth))
++	for i, target := range config.TargetHealth {
++		health[i] = target.MaximumHealth
++	}
++	request := dynamicRequest(health...)
++	request.Encounter.Duration = float64(config.IdleAdvanceHorizonMS) / 1000
++	player := request.Raid.Parties[0].Players[0]
++	player.TalentsString = "3020502033201-0505000501501005"
++	player.GetWarrior().Options.Stance = proto.WarriorStance_WarriorStanceBattle
++	player.Equipment.Items[12] = &proto.ItemSpec{} // No Hand of Justice extra attacks.
++	player.Equipment.Items[14] = &proto.ItemSpec{Id: 55127}
++	player.Equipment.Items[15] = &proto.ItemSpec{}
++	digest, err := DynamicTargetSemanticsDigestV4(config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	config.ContentSHA256 = digest
++	env, _, err := NewDynamicV4(request, 101, config, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(env.Cleanup)
++	// Disable the pull swing before PrePull queues it. Each hit below is deliberate.
++	env.player().GetCharacter().AutoAttacks.AutoSwingMelee = false
++	if _, err := env.AdvanceUntilDecision(); err != nil {
++		t.Fatal(err)
++	}
++	return env
++}
++
++func TestTrackAV30PhysicalImmunity(t *testing.T) {
++	health := []float64{10_000, 100, 200}
++	config := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 5000, health, health, []BackgroundDamageEventV1{
++		{TimeMS: 100, TargetIndex: 1, EventID: "frost", Damage: 100},
++	})
++	config.TrackAV30Calibration = &core.TrackACalibration{TargetAllowedSchools: map[string][]string{
++		"0": {"FROST", "physical"}, "1": {"FROST"}, "2": {"arcane"},
++	}}
++	env := newTrackAMeleeEnv(t, config)
++	targets := env.State().DynamicTargetSemantics.Targets
++	if targets[0].PhysicalImmune || !targets[1].PhysicalImmune || !targets[2].PhysicalImmune {
++		t.Fatalf("incorrect immunity flags: %+v", targets)
++	}
++	if _, err := env.SetTarget(1); err != nil {
++		t.Fatal(err)
++	}
++	spell, action := requireSpellAction(t, env, 0, 7373)
++	forceHitOnEveryTarget(t, env, spell)
++	if cast, err := env.ApplyWithAttemptID(action, "hamstring"); err != nil || !cast.Casted {
++		t.Fatalf("Hamstring: %+v, %v", cast, err)
++	}
++	batch, err := env.DynamicCandidateDamageReceiptsV1(0)
++	if err != nil || len(batch.Receipts) != 1 || batch.Receipts[0].Outcome != "MISS" ||
++		batch.Receipts[0].AppliedDamage != 0 || batch.Receipts[0].TargetIndex != 1 || env.State().TargetHealth != 100 {
++		t.Fatalf("expected zero applied damage: %+v, %v", batch, err)
++	}
++	server, err := env.ServerResultsSinceLastDecision([]string{"hamstring"})
++	if err != nil || len(server.Events) != 1 || server.Events[0].Outcome != "MISS" || server.Events[0].Damage != 0 {
++		t.Fatalf("immune miss corrupted metrics: %+v, %v", server, err)
++	}
++	if _, err := env.AdvanceUntilDecision(); err != nil {
++		t.Fatal(err)
++	}
++	if add := env.State().DynamicTeamBackground.Targets[1]; !add.Dead || add.BackgroundDamageApplied != 100 || add.SimulatedDamageApplied != 0 {
++		t.Fatalf("fixed background failed to kill immune target: %+v", add)
++	}
++	if _, err := env.ArmDynamicTeamWakeV1(DynamicTeamWakeRequestV1{
++		Schema: DynamicTeamWakeSchemaV1, ModelContentSHA256: config.ContentSHA256, WakeID: "wake", TimeMS: env.State().TimeMS,
++	}); err != nil {
++		t.Fatal(err)
++	}
++	index := int32(2)
++	receipt, err := env.EmitDynamicTeamEventV1(DynamicTeamEventRequestV1{
++		Schema: DynamicTeamEventSchemaV1, ModelContentSHA256: config.ContentSHA256, WakeID: "wake",
++		EventID: "arcane", ActorGUID: "caster", EventType: "DMG", TargetIndex: &index, ObservedDamage: 200, RequestedDamage: 200,
++	})
++	if err != nil || !receipt.Killed || receipt.AppliedDamage != 200 {
++		t.Fatalf("responsive damage failed to kill immune target: %+v, %v", receipt, err)
++	}
++	t.Logf("physical hit 0, fixed background 100, responsive team %.0f", receipt.AppliedDamage)
++}
++
++func TestTrackAV30PhysicalSecondaries(t *testing.T) {
++	for _, tc := range []struct {
++		spellID int32
++		count   int
++		want    []int32
++	}{
++		{1680, 5, []int32{0, 2, 3, 4}},
++		{1680, 3, []int32{0, 2}},
++		{20569, 3, []int32{0, 2}},
++		{20569, 2, []int32{0}},
++	} {
++		t.Run(fmt.Sprintf("%d/%d", tc.spellID, tc.count), func(t *testing.T) {
++			health := []float64{10_000, 10_000, 10_000, 10_000, 10_000}[:tc.count]
++			config := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 5000, health, health, nil)
++			config.TrackAV30Calibration = &core.TrackACalibration{TargetAllowedSchools: map[string][]string{"1": {"FROST"}}}
++			env := newTrackAMeleeEnv(t, config)
++			spell := env.player().GetCharacter().GetSpell(core.ActionID{SpellID: tc.spellID})
++			forceHitOnEveryTarget(t, env, spell)
++			spell.ApplyEffects(env.sim, env.sim.Encounter.TargetUnits[0], spell)
++			batch, err := env.DynamicCandidateDamageReceiptsV1(0)
++			if err != nil || len(batch.Receipts) != len(tc.want) {
++				t.Fatalf("expected targets %v, got %+v, %v", tc.want, batch, err)
++			}
++			for i, index := range tc.want {
++				if hit := batch.Receipts[i]; hit.TargetIndex != index || hit.AppliedDamage <= 0 {
++					t.Fatalf("expected targets %v, got %+v", tc.want, batch.Receipts)
++				}
++			}
++		})
++	}
++}
++
++func TestTrackAV30SweepingStrikes(t *testing.T) {
++	for _, seconds := range []int{10, 20} {
++		for _, consume := range []bool{true, false} {
++			for _, cost := range []int{30, 20} {
++				t.Run(fmt.Sprintf("%ds/consume=%t/%drage", seconds, consume, cost), func(t *testing.T) {
++					checkTrackASweeping(t, seconds, consume, cost)
++				})
++			}
++		}
++	}
++}
++
++func checkTrackASweeping(t *testing.T, seconds int, consume bool, cost int) {
++	t.Helper()
++	health := []float64{10_000, 10_000, 10_000}
++	config := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 25_000, health, health, nil)
++	config.TrackAV30Calibration = &core.TrackACalibration{
++		SweepingDurationSec: seconds, SweepingConsumeWithoutSecondary: &consume, SweepingRageCost: cost,
++		TargetAllowedSchools: map[string][]string{"1": {"FROST"}},
++	}
++	config.AttackabilityEvents = []DynamicAttackabilityEventV2{
++		{ScheduleIndex: 0, TargetIndex: 1},
++		{ScheduleIndex: 1, TargetIndex: 2},
++		{ScheduleIndex: 2, TimeMS: 100, TargetIndex: 1, Attackable: true},
++		{ScheduleIndex: 3, TimeMS: 16_800, TargetIndex: 2, Attackable: true},
++	}
++	env := newTrackAMeleeEnv(t, config)
++	before := env.State().Power.Current
++	if cast, err := env.Apply(ActionRef{SpellID: 12292}); err != nil || !cast.Casted || before-env.State().Power.Current != float64(cost) {
++		t.Fatalf("Sweeping Strikes cast=%+v err=%v rage spent=%v", cast, err, before-env.State().Power.Current)
++	}
++	checkAura := func(stacks int32) {
++		t.Helper()
++		state := env.State()
++		aura := activeAuraByLabel(t, state, "Sweeping Strikes")
++		if aura.Stacks != stacks || aura.RemainingMS != int64(seconds)*1000-state.TimeMS {
++			t.Fatalf("wrong aura at %dms: %+v", state.TimeMS, aura)
++		}
++	}
++	checkAura(5)
++	mh := env.player().GetCharacter().AutoAttacks.MHAuto()
++	hit := func() { mh.CalcAndDealDamage(env.sim, env.sim.Encounter.TargetUnits[0], 100, mh.OutcomeAlwaysHit) }
++	stacks := int32(5)
++	for _, at := range []int64{0, 100, 16_800} {
++		if at != 0 {
++			if err := env.Wait(time.Duration(at-env.State().TimeMS) * time.Millisecond); err != nil {
++				t.Fatal(err)
++			}
++			if _, err := env.AdvanceUntilDecision(); err != nil || env.State().TimeMS != at {
++				t.Fatalf("expected %dms, got %dms, %v", at, env.State().TimeMS, err)
++			}
++		}
++		hit()
++		if consume || at == 16_800 {
++			stacks--
++		}
++		if at < int64(seconds)*1000 {
++			checkAura(stacks)
++		} else if env.player().GetCharacter().GetAura("Sweeping Strikes").IsActive() {
++			t.Fatal("10s aura persisted to 16.8s")
++		}
++	}
++	targets := env.State().DynamicTeamBackground.Targets
++	if targets[1].SimulatedDamageApplied != 0 || (targets[2].SimulatedDamageApplied > 0) != (seconds == 20) {
++		t.Fatalf("incorrect Sweeping Strikes copies: %+v", targets)
++	}
++	t.Logf("damage copied at 16800ms = %.3f", targets[2].SimulatedDamageApplied)
++}
++
++func shieldrenderEnvironment(t *testing.T, cfg *core.TrackACalibration, slot proto.ItemSlot) *Environment {
++	t.Helper()
++	hp := []float64{1_000_000, 1_000_000}
++	request := dynamicRequest(hp...)
++	for _, target := range request.Encounter.Targets {
++		target.Stats[stats.Armor] = 5500
++	}
++	items := request.Raid.Parties[0].Players[0].Equipment.Items
++	items[proto.ItemSlot_ItemSlotMainHand].Id = 19364
++	items[proto.ItemSlot_ItemSlotMainHand].Enchant = 0
++	items[proto.ItemSlot_ItemSlotOffHand].Id = 0
++	// The equipment loader packs single trinkets into slot one.
++	items[proto.ItemSlot_ItemSlotTrinket1].Id = 13965
++	items[proto.ItemSlot_ItemSlotTrinket2].Id = 0
++	if slot >= 0 {
++		items[slot].Id = 55131
++	}
++	config := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 60_000, hp, hp, nil)
++	config.TrackAV30Calibration = cfg
++	var err error
++	config.ContentSHA256, err = DynamicTargetSemanticsDigestV4(config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	env, _, err := NewDynamicV4(request, 101, config, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(env.Cleanup)
++	character := env.player().GetCharacter()
++	if slot >= 0 && character.Equipment[slot].ID != 55131 {
++		t.Fatalf("missing Shieldrender in slot %v", slot)
++	}
++	character.AutoAttacks.CancelAutoSwing(env.sim)
++	if _, err := env.AdvanceUntilDecision(); err != nil {
++		t.Fatal(err)
++	}
++	return env
++}
++
++func TestTrackAV30Shieldrender(t *testing.T) {
++	// Force a proc on the first landed attack, then prevent refreshes.
++	cfg := &core.TrackACalibration{ShieldrenderEnabled: true, ShieldrenderPPM: 60, ShieldrenderICDMS: 30_000}
++	for _, env := range []*Environment{
++		shieldrenderEnvironment(t, nil, proto.ItemSlot_ItemSlotTrinket1),
++		shieldrenderEnvironment(t, cfg, -1),
++	} {
++		character := env.player().GetCharacter()
++		if character.GetAura("Ignore Armor") != nil || character.GetAuraByID(core.ActionID{SpellID: 51146}) != nil {
++			t.Fatal("Shieldrender proc registered without both item and opt-in")
++		}
++	}
++
++	env := shieldrenderEnvironment(t, cfg, proto.ItemSlot_ItemSlotTrinket1)
++	c := env.player().GetCharacter()
++	ww := c.GetSpell(core.ActionID{SpellID: 1680})
++	hit := func() float64 {
++		return ww.CalcAndDealDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysHit).Damage
++	}
++	armored := hit()
++	aura := c.GetAura("Ignore Armor")
++	state := env.State()
++	if aura == nil || aura.ActionID.SpellID != 51145 || aura.GetStacks() != 4 ||
++		aura.RemainingDuration(env.sim) != 10*time.Second || state.TargetArmor != 5500 ||
++		state.EffectiveTargetArmor != 0 || state.DynamicTargetSemantics.Targets[0].EffectiveArmor != 5500 {
++		t.Fatalf("incorrect personal armor bypass or aura: %+v", state)
++	}
++	ww.CalcAndDealDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysMiss)
++	preview := ww.CalcDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysHit)
++	ww.DisposeResult(preview)
++	if aura.GetStacks() != 4 {
++		t.Fatal("a miss or discarded result consumed a charge")
++	}
++	for i := int32(1); i <= 3; i++ {
++		if got := hit(); math.Abs(got-2*armored) > 1e-8 || aura.GetStacks() != 4-i {
++			t.Fatalf("hit %d damage=%f armored=%f stacks=%d", i, got, armored, aura.GetStacks())
++		}
++	}
++	// WW calculates all targets before dealing damage. A single remaining
++	// charge must only cover the first landed result of this batch.
++	fourth := ww.CalcDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysHit)
++	fifth := ww.CalcDamage(env.sim, env.sim.Encounter.TargetUnits[1], 1000, ww.OutcomeAlwaysHit)
++	ww.DealDamage(env.sim, fourth)
++	ww.DealDamage(env.sim, fifth)
++	if aura.IsActive() || math.Abs(fourth.Damage-2*armored) > 1e-8 || fifth.Damage != armored || env.State().EffectiveTargetArmor != 5500 {
++		t.Fatalf("wrong charge boundary: fourth=%f fifth=%f armored=%f", fourth.Damage, fifth.Damage, armored)
++	}
++	t.Logf("5500 armor: %.2f normal, %.2f on fourth charge, %.2f on fifth hit", armored, fourth.Damage, fifth.Damage)
++}
++
++func TestTrackAV30ShieldrenderDefaultPPMAndExpiry(t *testing.T) {
++	env := shieldrenderEnvironment(t, &core.TrackACalibration{ShieldrenderEnabled: true}, proto.ItemSlot_ItemSlotTrinket2)
++	c := env.player().GetCharacter()
++	ww := c.GetSpell(core.ActionID{SpellID: 1680})
++	aura := c.GetAura("Ignore Armor")
++	for i := 0; i < 256 && !aura.IsActive(); i++ {
++		ww.CalcAndDealDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysHit)
++	}
++	if !aura.IsActive() || aura.GetStacks() != 4 {
++		t.Fatal("no default proc from seeded melee hits")
++	}
++	if err := env.Wait(10*time.Second + time.Millisecond); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := env.AdvanceUntilDecision(); err != nil {
++		t.Fatal(err)
++	}
++	if aura.IsActive() || c.IgnoresArmor() {
++		t.Fatal("Shieldrender retained unused charges after ten seconds")
++	}
++}
++
++func TestTrackAV30ShieldrenderCanceledHit(t *testing.T) {
++	cfg := &core.TrackACalibration{
++		ShieldrenderEnabled: true, ShieldrenderPPM: 60, ShieldrenderICDMS: 5000,
++		ShieldrenderCharges: 1, ShieldrenderDurationSec: 2,
++	}
++	env := shieldrenderEnvironment(t, cfg, proto.ItemSlot_ItemSlotTrinket1)
++	c := env.player().GetCharacter()
++	ww := c.GetSpell(core.ActionID{SpellID: 1680})
++	ww.CalcAndDealDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysHit)
++	second := env.sim.Encounter.TargetUnits[1]
++	pending := ww.CalcDamage(env.sim, second, 1000, ww.OutcomeAlwaysHit)
++	if _, err := env.sim.Encounter.SetDynamicTargetAttackable(second, false); err != nil {
++		t.Fatal(err)
++	}
++	ww.DealDamage(env.sim, pending)
++	aura := c.GetAura("Ignore Armor")
++	if pending.Damage != 0 || !c.IgnoresArmor() || aura.GetStacks() != 1 || aura.RemainingDuration(env.sim) != 2*time.Second {
++		t.Fatal("a canceled hit consumed or retained the one configured charge")
++	}
++	if result := ww.CalcAndDealDamage(env.sim, c.CurrentTarget, 1000, ww.OutcomeAlwaysHit); result.ResistanceMultiplier != 1 || aura.IsActive() {
++		t.Fatal("the charge was not released for the next landed hit")
++	}
++}
++
++func TestTrackAV30NativeRageMetrics(t *testing.T) {
++	env := shieldrenderEnvironment(t, nil, -1)
++	c := env.player().GetCharacter()
++	c.RestoreRageCheckpoint(90)
++	c.AddRage(env.sim, 25, c.RageRefundMetrics)
++	c.SpendRage(env.sim, 20, c.RageRefundMetrics)
++	before := env.State().Power.Current
++	if result, err := env.Apply(ActionRef{SpellID: 2457}); err != nil || !result.Casted {
++		t.Fatalf("Battle Stance failed: %+v %v", result, err)
++	}
++	state := env.State()
++	want := core.RageMetrics{Gained: 10, Spent: 20, LostToCap: 15, LostToStance: before - 25}
++	if state.Power.Current != 25 || state.RageMetrics != want {
++		t.Fatalf("rage=%f metrics=%+v, want 25 and %+v", state.Power.Current, state.RageMetrics, want)
++	}
++	t.Logf("rage %.0f -> %.0f on stance switch, totals %+v", before, state.Power.Current, state.RageMetrics)
++}
++
++func TestTrackAV30MixedArmorWithoutCalibration(t *testing.T) {
++	cfg, route := boundRouteDeathGateFixtureV1(t, []int32{0}, []int32{1}, 100)
++	cfg.TargetHealth[0] = DynamicTargetHealthV4{TargetIndex: 0, MaximumHealth: 1e6, CurrentHealth: 1e6}
++	cfg.EffectiveArmorEvents = []DynamicEffectiveArmorEventV2{
++		{TargetIndex: 0, EffectiveArmor: 3222},
++		{ScheduleIndex: 1, TargetIndex: 1, TimeMS: 10, RelativeToWaveUnlock: true, EffectiveArmor: 1234},
++	}
++	var err error
++	cfg.ContentSHA256, err = DynamicTargetSemanticsDigestV4(cfg)
++	if err != nil {
++		t.Fatal(err)
++	}
++	request := dynamicRequest(1e6, 100)
++	request.Encounter.Duration = 1.1
++	request.Raid.Debuffs.SunderArmor = true
++	env, _, _, err := NewDynamicV6(request, 42, cfg, route, nil, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(env.Cleanup)
++	advanceTrackA(t, env, 0)
++	state := advanceTrackA(t, env, 810)
++	if state.TrackAV30Active || state.TargetArmor != 3222 || !request.Raid.Debuffs.SunderArmor {
++		t.Fatalf("mixed schedule lost exclusive ownership or modified request: %+v", state.DynamicTargetSemantics)
++	}
++}
++
++func TestTrackAV30RejectInvalidCalibration(t *testing.T) {
++	hp := []float64{1e6}
++	request := dynamicRequest(hp...)
++	cfg := boundDynamicV4Config(t, DynamicRetargetNextAliveCyclic, 60_000, hp, hp, nil)
++	for _, bad := range []core.TrackACalibration{
++		{SunderTargetMode: "typo"}, {BossTargetIndexes: []int32{1}},
++		{SweepingDurationSec: 11}, {SweepingRageCost: 25},
++		{ShieldrenderPPM: -1}, {ShieldrenderICDMS: -1}, {ShieldrenderCharges: -1}, {ShieldrenderDurationSec: -1},
++		{TargetAllowedSchools: map[string][]string{"x": {"FROST"}}},
++		{TargetAllowedSchools: map[string][]string{"1": {"ARCANE"}}},
++	} {
++		cfg.TrackAV30Calibration = &bad
++		if env, _, err := NewDynamicV4(request, 101, cfg, 1); err == nil {
++			env.Cleanup()
++			t.Fatalf("invalid calibration accepted: %+v", bad)
++		}
++	}
++}
+diff --git a/sim/warrior/dps_warrior/dps_warrior_test.go b/sim/warrior/dps_warrior/dps_warrior_test.go
+--- a/sim/warrior/dps_warrior/dps_warrior_test.go
++++ b/sim/warrior/dps_warrior/dps_warrior_test.go
+@@ -13,7 +13,7 @@
+ }
+ 
+ func TestP1DPSWarrior(t *testing.T) {
+-	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator([]core.CharacterSuiteConfig{
++	core.RunTestSuiteWithDBReference(t, t.Name(), v29WithDBReference, core.FullCharacterTestSuiteGenerator([]core.CharacterSuiteConfig{
+ 		{
+ 			Class:      proto.Class_ClassWarrior,
+ 			Phase:      1,
+diff --git a/sim/warrior/dps_warrior/v29_with_db_test.go b/sim/warrior/dps_warrior/v29_with_db_test.go
+new file mode 100644
+--- /dev/null
++++ b/sim/warrior/dps_warrior/v29_with_db_test.go
+@@ -0,0 +1,366 @@
++package dpswarrior
++
++// Complete reference measured from the pre-calibration v29 Go tree with
++// Go 1.23.4 and the embedded db.bin. See the v30 capsule for provenance.
++const v29WithDBReference = `character_stats_results: {
++ key: "TestP1DPSWarrior-Phase1-CharacterStats-Default"
++ value: {
++  final_stats: 424
++  final_stats: 293
++  final_stats: 378
++  final_stats: 88
++  final_stats: 108
++  final_stats: 33
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 31.25
++  final_stats: 1
++  final_stats: 5
++  final_stats: 2
++  final_stats: 0
++  final_stats: 1598
++  final_stats: 10
++  final_stats: 36.65
++  final_stats: 2
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 3834
++  final_stats: 300
++  final_stats: 0
++  final_stats: 5
++  final_stats: 0
++  final_stats: 14.65
++  final_stats: 5
++  final_stats: 0
++  final_stats: 5289
++  final_stats: 27
++  final_stats: 70
++  final_stats: 60
++  final_stats: 60
++  final_stats: 60
++  final_stats: 384
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++ }
++}
++stat_weights_results: {
++ key: "TestP1DPSWarrior-Phase1-StatWeights-Default"
++ value: {
++  weights: 0.97372
++  weights: 1.00334
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: -0.93538
++  weights: 5.37675
++  weights: 10.60539
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-BattlegearofMight"
++ value: {
++  dps: 837.90578
++  tps: 751.83117
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-BattlegearofWrath"
++ value: {
++  dps: 827.66789
++  tps: 743.66979
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-Champion'sBattlearmor"
++ value: {
++  dps: 935.80718
++  tps: 838.69091
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-Conqueror'sBattlegear"
++ value: {
++  dps: 1077.83688
++  tps: 964.60397
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-Dreadnaught'sBattlegear"
++ value: {
++  dps: 852.50413
++  tps: 766.28603
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-FieldMarshal'sBattlegear"
++ value: {
++  dps: 1016.83384
++  tps: 910.3515
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-LieutenantCommander'sBattlearmor"
++ value: {
++  dps: 935.80718
++  tps: 838.69091
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-TheDefiler'sResolution"
++ value: {
++  dps: 1055.00219
++  tps: 946.23579
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-TheHighlander'sResolution"
++ value: {
++  dps: 1055.00219
++  tps: 946.23579
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-Vindicator'sBattlegear"
++ value: {
++  dps: 999.96356
++  tps: 899.6254
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-AllItems-Warlord'sBattlegear"
++ value: {
++  dps: 1016.83384
++  tps: 910.3515
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Average-Default"
++ value: {
++  dps: 1068.32309
++  tps: 958.02694
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_no_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 118.04118
++  tps: 238.09427
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_no_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 58.27748
++  tps: 56.68324
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_no_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 118.40611
++  tps: 114.31082
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_no_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 55.93431
++  tps: 186.48989
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_no_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 33.33469
++  tps: 43.64384
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_no_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 61.23119
++  tps: 76.2388
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 118.04118
++  tps: 238.09427
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 58.27748
++  tps: 56.68324
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 133.80633
++  tps: 128.7229
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 55.93431
++  tps: 186.48989
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 33.33469
++  tps: 43.64384
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Human-phase_1-DPS-dps_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 76.6467
++  tps: 90.7365
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_no_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 124.24394
++  tps: 243.62993
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_no_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 59.52025
++  tps: 57.80144
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_no_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 120.89887
++  tps: 116.24733
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_no_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 59.06191
++  tps: 189.37473
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_no_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 34.68592
++  tps: 44.77587
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_no_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 64.62738
++  tps: 79.13155
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 124.24394
++  tps: 243.62993
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 59.52025
++  tps: 57.80144
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 136.22496
++  tps: 130.60011
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 59.19313
++  tps: 189.50596
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 34.68592
++  tps: 44.77587
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-Settings-Orc-phase_1-DPS-dps_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 79.19678
++  tps: 92.82075
++ }
++}
++dps_results: {
++ key: "TestP1DPSWarrior-Phase1-SwitchInFrontOfTarget-Default"
++ value: {
++  dps: 829.29228
++  tps: 744.87231
++ }
++}
++`
+diff --git a/sim/warrior/heroic_strike_cleave.go b/sim/warrior/heroic_strike_cleave.go
+--- a/sim/warrior/heroic_strike_cleave.go
++++ b/sim/warrior/heroic_strike_cleave.go
+@@ -41,6 +41,21 @@
+ 	warrior.HeroicStrikeQueue = warrior.makeQueueSpellsAndAura(warrior.HeroicStrike, realismICD)
+ }
+ 
++// Stop at the original primary even when it is immune. Cycling over only
++// eligible targets could otherwise hit the same secondary more than once.
++func (warrior *Warrior) nextPhysicalSecondary(primary, after *core.Unit) *core.Unit {
++	env := warrior.Env
++	for next := &env.NextTarget(after).Unit; next.Index != primary.Index; next = &env.NextTarget(next).Unit {
++		if env.Encounter.DynamicTargetHealthEnabled() && !env.Encounter.DynamicTargetUnitIsAttackable(next) {
++			continue
++		}
++		if !core.IsPhysicalImmune(next) {
++			return next
++		}
++	}
++	return nil
++}
++
+ func (warrior *Warrior) registerCleaveSpell(realismICD *core.Cooldown) {
+ 	flatDamageBonus := 50.0
+ 	spellID := int32(20569)
+@@ -69,11 +84,15 @@
+ 		BonusCoefficient: 1,
+ 
+ 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
++			primary := target
+ 			resultCount := min(len(results), int(sim.Environment.GetNumActiveTargets()))
+ 			for idx := range results[:resultCount] {
+ 				baseDamage := flatDamageBonus + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
+ 				results[idx] = spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+-				target = sim.Environment.NextTargetUnit(target)
++				if target = warrior.nextPhysicalSecondary(primary, target); target == nil {
++					resultCount = idx + 1
++					break
++				}
+ 			}
+ 
+ 			for _, result := range results[:resultCount] {
+diff --git a/sim/warrior/stances.go b/sim/warrior/stances.go
+--- a/sim/warrior/stances.go
++++ b/sim/warrior/stances.go
+@@ -70,7 +70,7 @@
+ 
+ 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+ 			if warrior.CurrentRage() > maxRetainedRage {
+-				warrior.SpendRage(sim, warrior.CurrentRage()-maxRetainedRage, rageMetrics)
++				warrior.LoseRageOnStanceChange(sim, warrior.CurrentRage()-maxRetainedRage, rageMetrics)
+ 			}
+ 
+ 			if warrior.WarriorInputs.StanceSnapshot {
+diff --git a/sim/warrior/sweeping_strikes.go b/sim/warrior/sweeping_strikes.go
+--- a/sim/warrior/sweeping_strikes.go
++++ b/sim/warrior/sweeping_strikes.go
+@@ -46,17 +46,37 @@
+ 	})
+ 
+ 	actionID := core.ActionID{SpellID: 12292}
++	duration, cost, consumeWithoutSecondary := 10*time.Second, 30.0, true
++	if calibration := warrior.Env.TrackA; calibration != nil {
++		if calibration.SweepingDurationSec != 0 {
++			duration = time.Duration(calibration.SweepingDurationSec) * time.Second
++		}
++		if calibration.SweepingRageCost != 0 {
++			cost = float64(calibration.SweepingRageCost)
++		}
++		if calibration.SweepingConsumeWithoutSecondary != nil {
++			consumeWithoutSecondary = *calibration.SweepingConsumeWithoutSecondary
++		}
++	}
+ 
+ 	ssAura := warrior.RegisterAura(core.Aura{
+ 		Label:     "Sweeping Strikes",
+ 		ActionID:  actionID,
+-		Duration:  time.Second * 10,
++		Duration:  duration,
+ 		MaxStacks: 5,
+ 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+ 			aura.SetStacks(sim, 5)
+ 		},
+ 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+ 			if aura.GetStacks() == 0 || result.Damage <= 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) {
++				return
++			}
++
++			target := warrior.nextPhysicalSecondary(result.Target, result.Target)
++			if target == nil {
++				if consumeWithoutSecondary {
++					aura.RemoveStack(sim)
++				}
+ 				return
+ 			}
+ 
+@@ -69,12 +89,8 @@
+ 				spellToUse = hitSchoolDamagWithValue
+ 			}
+ 
+-			target := warrior.Env.NextTargetUnit(result.Target)
+-			if target != result.Target && !warrior.Env.Encounter.DynamicTargetUnitIsDead(target) {
+-				spellToUse.Cast(sim, target)
+-				spellToUse.SpellMetrics[target.UnitIndex].Casts--
+-			}
+-
++			spellToUse.Cast(sim, target)
++			spellToUse.SpellMetrics[target.UnitIndex].Casts--
+ 			aura.RemoveStack(sim)
+ 		},
+ 	})
+@@ -85,7 +101,7 @@
+ 		Flags:       core.SpellFlagHelpful,
+ 
+ 		RageCost: core.RageCostOptions{
+-			Cost: 30,
++			Cost: cost,
+ 		},
+ 		Cast: core.CastConfig{
+ 			CD: core.Cooldown{
+diff --git a/sim/warrior/tank_warrior/tank_warrior_test.go b/sim/warrior/tank_warrior/tank_warrior_test.go
+--- a/sim/warrior/tank_warrior/tank_warrior_test.go
++++ b/sim/warrior/tank_warrior/tank_warrior_test.go
+@@ -13,7 +13,7 @@
+ }
+ 
+ func TestP1TankWarrior(t *testing.T) {
+-	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator([]core.CharacterSuiteConfig{
++	core.RunTestSuiteWithDBReference(t, t.Name(), v29WithDBReference, core.FullCharacterTestSuiteGenerator([]core.CharacterSuiteConfig{
+ 		{
+ 			Class:      proto.Class_ClassWarrior,
+ 			Phase:      1,
+diff --git a/sim/warrior/tank_warrior/v29_with_db_test.go b/sim/warrior/tank_warrior/v29_with_db_test.go
+new file mode 100644
+--- /dev/null
++++ b/sim/warrior/tank_warrior/v29_with_db_test.go
+@@ -0,0 +1,366 @@
++package tankwarrior
++
++// Complete reference measured from the pre-calibration v29 Go tree with
++// Go 1.23.4 and the embedded db.bin. See the v30 capsule for provenance.
++const v29WithDBReference = `character_stats_results: {
++ key: "TestP1TankWarrior-Phase1-CharacterStats-Default"
++ value: {
++  final_stats: 387
++  final_stats: 262
++  final_stats: 383
++  final_stats: 74
++  final_stats: 139
++  final_stats: 33
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 31.25
++  final_stats: 1
++  final_stats: 5
++  final_stats: 2
++  final_stats: 0
++  final_stats: 1404
++  final_stats: 0
++  final_stats: 21.1
++  final_stats: 2
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 4730
++  final_stats: 180
++  final_stats: 10
++  final_stats: 10.4
++  final_stats: 0
++  final_stats: 13.5
++  final_stats: 5.4
++  final_stats: 0
++  final_stats: 6539
++  final_stats: 35
++  final_stats: 68
++  final_stats: 68
++  final_stats: 68
++  final_stats: 68
++  final_stats: 384
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++  final_stats: 0
++ }
++}
++stat_weights_results: {
++ key: "TestP1TankWarrior-Phase1-StatWeights-Default"
++ value: {
++  weights: 0.46931
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0.03697
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++  weights: 0
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-BattlegearofMight"
++ value: {
++  dps: 173.18353
++  tps: 166.27838
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-BattlegearofWrath"
++ value: {
++  dps: 174.2668
++  tps: 167.65455
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-Champion'sBattlearmor"
++ value: {
++  dps: 183.71313
++  tps: 175.85019
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-Conqueror'sBattlegear"
++ value: {
++  dps: 199.14665
++  tps: 190.65678
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-Dreadnaught'sBattlegear"
++ value: {
++  dps: 185.44534
++  tps: 178.72395
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-FieldMarshal'sBattlegear"
++ value: {
++  dps: 202.81753
++  tps: 194.31058
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-LieutenantCommander'sBattlearmor"
++ value: {
++  dps: 183.71313
++  tps: 175.85019
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-TheDefiler'sResolution"
++ value: {
++  dps: 187.4611
++  tps: 179.45053
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-TheHighlander'sResolution"
++ value: {
++  dps: 187.4611
++  tps: 179.45053
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-Vindicator'sBattlegear"
++ value: {
++  dps: 199.5922
++  tps: 193.71853
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-AllItems-Warlord'sBattlegear"
++ value: {
++  dps: 202.81753
++  tps: 194.31058
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Average-Default"
++ value: {
++  dps: 180.22426
++  tps: 172.92223
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_no_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 23.21677
++  tps: 130.30668
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_no_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 15.21832
++  tps: 20.50676
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_no_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 37.75259
++  tps: 46.02333
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_no_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 10.77978
++  tps: 126.20412
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_no_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 8.25097
++  tps: 21.7903
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_no_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 20.93892
++  tps: 43.80486
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 23.21677
++  tps: 130.30668
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 15.21832
++  tps: 20.50676
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 55.1394
++  tps: 63.19108
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 11.04156
++  tps: 126.4659
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 8.25097
++  tps: 21.7903
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Human-p0.bis-Protection-dps_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 39.05052
++  tps: 61.73724
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_no_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 24.86507
++  tps: 131.90116
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_no_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 16.21556
++  tps: 21.48714
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_no_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 38.96061
++  tps: 47.19644
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_no_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 11.72232
++  tps: 127.03751
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_no_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 8.59562
++  tps: 22.06665
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_no_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 21.23949
++  tps: 44.09979
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_reck-FullBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 25.12907
++  tps: 132.16516
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_reck-FullBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 16.34756
++  tps: 21.61914
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_reck-FullBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 56.37219
++  tps: 64.38401
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_reck-NoBuffs-P1-Consumes-LongMultiTarget"
++ value: {
++  dps: 13.21592
++  tps: 128.52915
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_reck-NoBuffs-P1-Consumes-LongSingleTarget"
++ value: {
++  dps: 9.46195
++  tps: 22.93102
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-Settings-Orc-p0.bis-Protection-dps_reck-NoBuffs-P1-Consumes-ShortSingleTarget"
++ value: {
++  dps: 40.11013
++  tps: 62.75737
++ }
++}
++dps_results: {
++ key: "TestP1TankWarrior-Phase1-SwitchInFrontOfTarget-Default"
++ value: {
++  dps: 149.35855
++  tps: 144.60667
++ }
++}
++`
+diff --git a/sim/warrior/whirlwind.go b/sim/warrior/whirlwind.go
+--- a/sim/warrior/whirlwind.go
++++ b/sim/warrior/whirlwind.go
+@@ -43,11 +43,15 @@
+ 		BonusCoefficient: 1,
+ 
+ 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
++			primary := target
+ 			resultCount := min(len(results), int(sim.Environment.GetNumActiveTargets()))
+ 			for idx := range results[:resultCount] {
+ 				baseDamage := spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
+ 				results[idx] = spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+-				target = sim.Environment.NextTargetUnit(target)
++				if target = warrior.nextPhysicalSecondary(primary, target); target == nil {
++					resultCount = idx + 1
++					break
++				}
+ 			}
+ 
+ 			for _, result := range results[:resultCount] {

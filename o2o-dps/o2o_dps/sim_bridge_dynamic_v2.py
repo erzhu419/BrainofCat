@@ -117,6 +117,7 @@ class DynamicEffectiveArmorEventV2:
     time_ms: int
     target_index: int
     effective_armor: float
+    relative_to_wave_unlock: bool = False
 
     def __post_init__(self) -> None:
         _nonnegative_int(self.schedule_index, "schedule_index")
@@ -128,6 +129,7 @@ class DynamicEffectiveArmorEventV2:
             self.effective_armor, "effective_armor"
         )
         object.__setattr__(self, "effective_armor", armor)
+        _strict_bool(self.relative_to_wave_unlock, "relative_to_wave_unlock")
 
     def to_wire(self) -> JSONMap:
         return {
@@ -135,6 +137,7 @@ class DynamicEffectiveArmorEventV2:
             "time_ms": self.time_ms,
             "target_index": self.target_index,
             "effective_armor": self.effective_armor,
+            **({"relative_to_wave_unlock": True} if self.relative_to_wave_unlock else {}),
         }
 
 
@@ -275,6 +278,25 @@ def dynamic_target_semantics_digest_v2(
     return hashlib.sha256(payload).hexdigest()
 
 
+def _armor_event_from_wire_v2(
+    row: Mapping[str, Any], index: int,
+) -> DynamicEffectiveArmorEventV2:
+    _mapping_with_optional(
+        row,
+        {"schedule_index", "time_ms", "target_index", "effective_armor"},
+        {"relative_to_wave_unlock"},
+        f"effective_armor_events[{index}]",
+        protocol=False,
+    )
+    return DynamicEffectiveArmorEventV2(
+        schedule_index=_strict_int_field(row, "schedule_index"),
+        time_ms=_strict_int_field(row, "time_ms"),
+        target_index=_strict_int_field(row, "target_index"),
+        effective_armor=_number_field(row, "effective_armor"),
+        relative_to_wave_unlock=row.get("relative_to_wave_unlock", False),
+    )
+
+
 def dynamic_target_semantics_config_from_wire_v2(
     value: Mapping[str, Any],
 ) -> DynamicTargetSemanticsConfigV2:
@@ -367,24 +389,7 @@ def dynamic_target_semantics_config_from_wire_v2(
                 for index, row in enumerate(attack_rows)
             ),
             effective_armor_events=tuple(
-                DynamicEffectiveArmorEventV2(
-                    schedule_index=_strict_int_field(
-                        _exact_mapping(
-                            row,
-                            {
-                                "schedule_index",
-                                "time_ms",
-                                "target_index",
-                                "effective_armor",
-                            },
-                            f"effective_armor_events[{index}]",
-                        ),
-                        "schedule_index",
-                    ),
-                    time_ms=_strict_int_field(row, "time_ms"),
-                    target_index=_strict_int_field(row, "target_index"),
-                    effective_armor=_number_field(row, "effective_armor"),
-                )
+                _armor_event_from_wire_v2(row, index)
                 for index, row in enumerate(armor_rows)
             ),
             same_timestamp_order=_text_field(raw, "same_timestamp_order"),
@@ -562,6 +567,8 @@ class DynamicTargetRuntimeStateV2:
     current_health: float
     dead: bool
     death_time_ms: int | None = None
+    base_armor: float | None = None
+    physical_immune: bool = False
 
 
 @dataclass(frozen=True)
@@ -580,6 +587,9 @@ class DynamicTargetSemanticsStateV2:
 class SimulatorBridgeDynamicV2(SimulatorBridge):
     """Persistent bridge with strict, typed dynamic-v2 bindings."""
 
+    def _clear_dynamic_bindings(self) -> None:
+        self._dynamic_binding = None
+
     def _request(self, command: str, **payload: Any) -> JSONMap:
         response = super()._request(command, **payload)
         _strict_json_object_v2(response, f"{command} response")
@@ -591,11 +601,11 @@ class SimulatorBridgeDynamicV2(SimulatorBridge):
         seed: int,
         config: DynamicTargetSemanticsConfigV2,
     ) -> DynamicLoadResultV2:
+        self._clear_dynamic_bindings()
         if not isinstance(request, Mapping):
             raise TypeError("RaidSimRequest must be a mapping")
         if not isinstance(config, DynamicTargetSemanticsConfigV2):
             raise TypeError("config must be DynamicTargetSemanticsConfigV2")
-        self._dynamic_binding = None
         request_copy = _strict_json_object_v2(request, "RaidSimRequest")
         response = self._request(
             "load_dynamic_v2",
@@ -1123,7 +1133,7 @@ def _parse_semantics_state_v2(
                 "current_health",
                 "dead",
             },
-            {"death_time_ms"},
+            {"death_time_ms", "base_armor", "physical_immune"},
             f"dynamic semantics target[{index}]",
         )
         target = DynamicTargetRuntimeStateV2(
@@ -1132,6 +1142,10 @@ def _parse_semantics_state_v2(
             effective_armor=_nonnegative_number_field(
                 row, "effective_armor"
             ),
+            base_armor=(_nonnegative_number_field(row, "base_armor")
+                        if "base_armor" in row else None),
+            physical_immune=(_strict_bool_field(row, "physical_immune")
+                             if "physical_immune" in row else False),
             current_health=_nonnegative_number_field(row, "current_health"),
             dead=_strict_bool_field(row, "dead"),
             death_time_ms=(
@@ -1279,6 +1293,7 @@ def _armor_batch_v2(
     requested_cursor: int,
     generation: int,
     config: DynamicTargetSemanticsConfigV2,
+    unlock_times_ms: Mapping[int, int] | None = None,
 ) -> DynamicArmorReceiptBatchV2:
     raw, rows = _transition_batch_envelope(
         value,
@@ -1288,9 +1303,12 @@ def _armor_batch_v2(
         total=len(config.effective_armor_events),
         label="armor receipt batch",
     )
+    events = config.effective_armor_events
+    mixed_clocks = any(event.relative_to_wave_unlock for event in events)
+    seen: set[int] = set()
+    last_applied_ms = -1
     receipts: list[DynamicArmorTransitionReceiptV2] = []
     for offset, value_row in enumerate(rows):
-        event = config.effective_armor_events[requested_cursor + offset]
         row = _exact_mapping(
             value_row,
             {
@@ -1320,9 +1338,26 @@ def _armor_batch_v2(
             ),
             status=_text_field(row, "status", protocol=True),
         )
+        # An absolute event may overtake a pending gate. Only the original
+        # schedule index identifies the event in a mixed execution stream.
+        index = receipt.schedule_index if mixed_clocks else requested_cursor + offset
+        if index >= len(events) or index in seen:
+            raise SimBridgeProtocolError("unknown or duplicate armor schedule index")
+        seen.add(index)
+        event = events[index]
+        valid_time = receipt.time_ms == event.time_ms
+        if event.relative_to_wave_unlock:
+            if unlock_times_ms is None:
+                # A standalone batch cannot establish when its gate fired.
+                valid_time = receipt.time_ms >= event.time_ms
+            elif event.target_index in unlock_times_ms:
+                valid_time = receipt.time_ms == unlock_times_ms[event.target_index] + event.time_ms
+            else:
+                # Go retains the original offset until a gate actually fires.
+                valid_time = valid_time and receipt.status == "CANCELED_ENCOUNTER_FINISHED"
         if (
             receipt.schedule_index != event.schedule_index
-            or receipt.time_ms != event.time_ms
+            or not valid_time
             or receipt.target_index != event.target_index
             or not _same_float(
                 receipt.requested_effective_armor, event.effective_armor
@@ -1332,6 +1367,10 @@ def _armor_batch_v2(
             raise SimBridgeProtocolError(
                 "armor receipt differs from its scheduled event"
             )
+        if mixed_clocks and receipt.status in {"APPLIED", "NO_CHANGE"}:
+            if receipt.time_ms < last_applied_ms:
+                raise SimBridgeProtocolError("applied armor receipt time decreased")
+            last_applied_ms = receipt.time_ms
         if receipt.status in {"APPLIED", "NO_CHANGE"} and not _same_float(
             receipt.resulting_target_armor, receipt.requested_effective_armor
         ):
@@ -1769,7 +1808,7 @@ def _validate_transition_events(
     events: tuple[Any, ...], *, target_count: int, label: str
 ) -> None:
     prior_time = -1
-    seen: set[tuple[int, int]] = set()
+    seen: set[tuple[int, int, bool]] = set()
     for index, event in enumerate(events):
         if event.schedule_index != index:
             raise DynamicV2ConfigError(
@@ -1782,7 +1821,8 @@ def _validate_transition_events(
             raise DynamicV2ConfigError(
                 f"{label}[{index}].target_index out of range"
             )
-        key = (event.time_ms, event.target_index)
+        relative = isinstance(event, DynamicEffectiveArmorEventV2) and event.relative_to_wave_unlock
+        key = (event.time_ms, event.target_index, relative)
         if key in seen:
             raise DynamicV2ConfigError(
                 f"duplicate {label} event for target/time"
@@ -1820,13 +1860,13 @@ def _exact_mapping(
 
 
 def _mapping_with_optional(
-    value: Any, required: set[str], optional: set[str], label: str
+    value: Any, required: set[str], optional: set[str], label: str, *, protocol: bool = True
 ) -> JSONMap:
     if not isinstance(value, Mapping):
-        raise SimBridgeProtocolError(f"{label} must be an object")
+        _raise(f"{label} must be an object", protocol)
     raw = dict(value)
     if not required <= set(raw) or not set(raw) <= required | optional:
-        raise SimBridgeProtocolError(f"{label} field set mismatch")
+        _raise(f"{label} field set mismatch", protocol)
     return raw
 
 

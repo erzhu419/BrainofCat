@@ -1,0 +1,3813 @@
+{
+  "macro": {
+    "cat": {
+      "base_expert": "cat",
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "config": {
+        "factors": null,
+        "margin": 0.0,
+        "options_enabled": true,
+        "prior_seeds": 4,
+        "require_s6_fixture": true,
+        "s6_empirical_armor": true,
+        "s6_per_target_background": true,
+        "selection_z": 1.28,
+        "v30_profile": "v30_B"
+      },
+      "route_priors": {
+        "R1-A": [
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 19000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 6183.398272793635,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                0
+              ],
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ],
+              [
+                "recklessness",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 6849.261680185718,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                2000
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 117.32245006639005,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5125
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 8000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": 1783.0247619847282,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 2,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                36
+              ],
+              [
+                "juju_flurry",
+                36
+              ],
+              [
+                "recklessness",
+                36
+              ],
+              [
+                "mighty_rage_potion",
+                286
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": -836.1422894709349,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-1",
+            "support": 2,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                36
+              ],
+              [
+                "juju_flurry",
+                36
+              ],
+              [
+                "recklessness",
+                36
+              ],
+              [
+                "mighty_rage_potion",
+                286
+              ],
+              [
+                "trinket_slot_14",
+                6536
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 27000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 15884.63257674671,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                48
+              ],
+              [
+                "juju_flurry",
+                48
+              ],
+              [
+                "recklessness",
+                48
+              ],
+              [
+                "trinket_slot_14",
+                48
+              ],
+              [
+                "mighty_rage_potion",
+                298
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 5098.710922104176,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                48
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 2565.317386447028,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                6173
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 63000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 15648.031774490913,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                74
+              ],
+              [
+                "juju_flurry",
+                74
+              ],
+              [
+                "recklessness",
+                74
+              ],
+              [
+                "trinket_slot_14",
+                74
+              ],
+              [
+                "mighty_rage_potion",
+                324
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 6555.027329995248,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                274
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 5232.67319320438,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5524
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 62000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 15330.807413676866,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "death_wish",
+                156
+              ],
+              [
+                "goblin_sapper_charge",
+                156
+              ],
+              [
+                "juju_flurry",
+                156
+              ],
+              [
+                "trinket_slot_14",
+                156
+              ],
+              [
+                "mighty_rage_potion",
+                406
+              ],
+              [
+                "recklessness",
+                1656
+              ],
+              [
+                "juju_flurry",
+                60156
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 4033.1226782373815,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                14581
+              ],
+              [
+                "sweeping_strikes",
+                45581
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 4033.1226782373815,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                14581
+              ],
+              [
+                "sweeping_strikes",
+                45581
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ],
+        "R1-B": [
+          {
+            "encounter_id": "c857d3e3-cd07-45e8-b68e-d8b546b238f4",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 11000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "c857d3e3-cd07-45e8-b68e-d8b546b238f4",
+            "gain": -1603.5614918081244,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 11000,
+            "uses": [
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "d0a5eff4-c75c-44de-bcce-25d703879452",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 5000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "d0a5eff4-c75c-44de-bcce-25d703879452",
+            "gain": 391.746118552751,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "juju_flurry",
+                134
+              ],
+              [
+                "mighty_rage_potion",
+                134
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 5000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 1084.1916860143142,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "juju_flurry",
+                35
+              ],
+              [
+                "mighty_rage_potion",
+                35
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 290.00924412361906,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                110
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 8000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": 208.70591389429023,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "juju_flurry",
+                52
+              ],
+              [
+                "mighty_rage_potion",
+                52
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": -472.4833402569219,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                436
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 40000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": -55.07080611020319,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "juju_flurry",
+                143
+              ],
+              [
+                "mighty_rage_potion",
+                143
+              ],
+              [
+                "trinket_slot_13",
+                4593
+              ],
+              [
+                "death_wish",
+                23843
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": -468.47533524970095,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                165
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": -488.2714866137685,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5893
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 88000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 19731.474252203414,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "death_wish",
+                140
+              ],
+              [
+                "juju_flurry",
+                140
+              ],
+              [
+                "trinket_slot_13",
+                140
+              ],
+              [
+                "mighty_rage_potion",
+                390
+              ],
+              [
+                "juju_flurry",
+                60165
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 12075.837523514405,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                290
+              ],
+              [
+                "sweeping_strikes",
+                40665
+              ],
+              [
+                "sweeping_strikes",
+                74290
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 8436.650339434389,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5090
+              ],
+              [
+                "sweeping_strikes",
+                41240
+              ],
+              [
+                "sweeping_strikes",
+                75040
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ],
+        "R1-C": [
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 31000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 12982.774006474785,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                0
+              ],
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ],
+              [
+                "recklessness",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 1867.4054875386682,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                1000
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 2981.9415959145936,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5125
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 81000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 27196.843147162996,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "death_wish",
+                244
+              ],
+              [
+                "goblin_sapper_charge",
+                244
+              ],
+              [
+                "juju_flurry",
+                244
+              ],
+              [
+                "mighty_rage_potion",
+                494
+              ],
+              [
+                "recklessness",
+                1744
+              ],
+              [
+                "trinket_slot_13",
+                47369
+              ],
+              [
+                "juju_flurry",
+                60244
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 18445.17752019559,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                467
+              ],
+              [
+                "sweeping_strikes",
+                53619
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 20154.14896020769,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5244
+              ],
+              [
+                "sweeping_strikes",
+                53717
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ]
+      },
+      "schema": "track_a_macro_policy/v2",
+      "scores": {
+        "R1-A": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1322.715800084428,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -86.41553337210672,
+            "mean_delta_dps": -34.231252430739815,
+            "mean_delta_duration_ms": -128.125,
+            "mean_delta_total_damage": -6268.096844773843,
+            "mean_dps": 1288.4845476536882,
+            "selection_lower_delta_dps": -65.56140233925277
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": 17.170100770003557,
+            "mean_delta_dps": 63.49076443721394,
+            "mean_delta_duration_ms": -178.125,
+            "mean_delta_total_damage": 11098.43747157053,
+            "mean_dps": 1386.206564521642,
+            "selection_lower_delta_dps": 35.68098512481747
+          },
+          "SAVE_LONG_FOR_BOSS": {
+            "lower95_delta_dps": -37.727596466011946,
+            "mean_delta_dps": 18.85465531782556,
+            "mean_delta_duration_ms": 40.625,
+            "mean_delta_total_damage": 3425.7549536339156,
+            "mean_dps": 1341.5704554022536,
+            "selection_lower_delta_dps": -15.115927366654738
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -9.59175453662538,
+            "mean_delta_dps": 43.90473131420879,
+            "mean_delta_duration_ms": -115.625,
+            "mean_delta_total_damage": 7682.598421424365,
+            "mean_dps": 1366.6205313986368,
+            "selection_lower_delta_dps": 11.786766075434059
+          }
+        },
+        "R1-B": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1288.154596345622,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -79.12158847662474,
+            "mean_delta_dps": -25.641009175930193,
+            "mean_delta_duration_ms": 615.625,
+            "mean_delta_total_damage": -3246.879607017563,
+            "mean_dps": 1262.5135871696916,
+            "selection_lower_delta_dps": -57.74942451593442
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -42.47924213211517,
+            "mean_delta_dps": 1.1687707186539456,
+            "mean_delta_duration_ms": 796.875,
+            "mean_delta_total_damage": 1230.2140919365447,
+            "mean_dps": 1289.3233670642758,
+            "selection_lower_delta_dps": -25.036415233027324
+          },
+          "SAVE_LONG_FOR_BOSS": {
+            "lower95_delta_dps": -61.375462775767694,
+            "mean_delta_dps": -1.1617188479674638,
+            "mean_delta_duration_ms": 371.875,
+            "mean_delta_total_damage": 312.29528797015337,
+            "mean_dps": 1286.9928774976545,
+            "selection_lower_delta_dps": -37.312559480042644
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -42.47924213211517,
+            "mean_delta_dps": 1.1687707186539456,
+            "mean_delta_duration_ms": 796.875,
+            "mean_delta_total_damage": 1230.2140919365447,
+            "mean_dps": 1289.3233670642758,
+            "selection_lower_delta_dps": -25.036415233027324
+          }
+        },
+        "R1-C": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1563.158525624481,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -82.62966492788958,
+            "mean_delta_dps": -30.428464874707586,
+            "mean_delta_duration_ms": 68.75,
+            "mean_delta_total_damage": -3292.8044141945575,
+            "mean_dps": 1532.7300607497734,
+            "selection_lower_delta_dps": -61.76877259894442
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -37.84374369916702,
+            "mean_delta_dps": 18.484732669645084,
+            "mean_delta_duration_ms": -87.5,
+            "mean_delta_total_damage": 1910.5451125763448,
+            "mean_dps": 1581.643258294126,
+            "selection_lower_delta_dps": -15.33348954052353
+          },
+          "S4_ALL_IN": {
+            "lower95_delta_dps": -6.076425893521616,
+            "mean_delta_dps": 17.229829190799293,
+            "mean_delta_duration_ms": -90.625,
+            "mean_delta_total_damage": 1777.1358243946597,
+            "mean_dps": 1580.3883548152803,
+            "selection_lower_delta_dps": 3.237330828730455
+          },
+          "S4_EARLY_SS_DOUBLE_USE": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1563.158525624481,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S4_HOLD_SS_FOR_S6": {
+            "lower95_delta_dps": -63.09919697093585,
+            "mean_delta_dps": -9.676630189222834,
+            "mean_delta_duration_ms": -140.625,
+            "mean_delta_total_damage": -1295.6776465902058,
+            "mean_dps": 1553.4818954352581,
+            "selection_lower_delta_dps": -41.75021624953834
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -37.84374369916702,
+            "mean_delta_dps": 18.484732669645084,
+            "mean_delta_duration_ms": -87.5,
+            "mean_delta_total_damage": 1910.5451125763448,
+            "mean_dps": 1581.643258294126,
+            "selection_lower_delta_dps": -15.33348954052353
+          }
+        },
+        "S4": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 3132.694712705208,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -294.07896402889617,
+            "mean_delta_dps": -35.85945332113212,
+            "mean_delta_duration_ms": 200.0,
+            "mean_delta_total_damage": -91.0374390750012,
+            "mean_dps": 3096.835259384076,
+            "selection_lower_delta_dps": -190.8880526203526
+          },
+          "S4_ALL_IN": {
+            "lower95_delta_dps": -52.627324976160594,
+            "mean_delta_dps": 61.293995102506216,
+            "mean_delta_duration_ms": 34.0625,
+            "mean_delta_total_damage": 1416.7380935093242,
+            "mean_dps": 3193.9887078077145,
+            "selection_lower_delta_dps": -7.1015441567308955
+          },
+          "S4_WW_CLEAVE_THEN_SS": {
+            "lower95_delta_dps": -294.92982337646436,
+            "mean_delta_dps": -39.71824881657713,
+            "mean_delta_duration_ms": 203.0625,
+            "mean_delta_total_damage": -159.5094071891076,
+            "mean_dps": 3092.9764638886313,
+            "selection_lower_delta_dps": -192.9409577455901
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": 4.8318688206748135,
+            "mean_delta_dps": 100.64966759315689,
+            "mean_delta_duration_ms": -77.4375,
+            "mean_delta_total_damage": 1891.0385202846005,
+            "mean_dps": 3233.344380298365,
+            "selection_lower_delta_dps": 43.12303418378679
+          }
+        },
+        "S5": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1158.163502437072,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -40.941948850315086,
+            "mean_delta_dps": 4.560641520772343,
+            "mean_delta_duration_ms": -31.25,
+            "mean_delta_total_damage": 269.914853180348,
+            "mean_dps": 1162.7241439578445,
+            "selection_lower_delta_dps": -22.757986844608475
+          },
+          "S5_OPENER_DW_THEN_STANCE": {
+            "lower95_delta_dps": -54.76958799998078,
+            "mean_delta_dps": -5.323133191102748,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": -314.85261378305495,
+            "mean_dps": 1152.8403692459694,
+            "selection_lower_delta_dps": -35.00956009324341
+          },
+          "S5_OPENER_RECK_STACK_DW": {
+            "lower95_delta_dps": -52.61741624078524,
+            "mean_delta_dps": 13.891471301272695,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": 938.3464485502286,
+            "mean_dps": 1172.0549737383449,
+            "selection_lower_delta_dps": -26.03881765455946
+          },
+          "S5_OPENER_RECK_SUNDER5_OR_EXEC": {
+            "lower95_delta_dps": -20.237681878620535,
+            "mean_delta_dps": 39.48235241964576,
+            "mean_delta_duration_ms": -31.25,
+            "mean_delta_total_damage": 2535.129143958849,
+            "mean_dps": 1197.645854856718,
+            "selection_lower_delta_dps": 3.6279228221875712
+          },
+          "S5_OPENER_STANCE_FIRST": {
+            "lower95_delta_dps": -14.581302684834462,
+            "mean_delta_dps": 3.863062685041207,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": 285.17451745794233,
+            "mean_dps": 1162.0265651221134,
+            "selection_lower_delta_dps": -7.210477499499532
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -14.581302684834462,
+            "mean_delta_dps": 3.863062685041207,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": 285.17451745794233,
+            "mean_dps": 1162.0265651221134,
+            "selection_lower_delta_dps": -7.210477499499532
+          }
+        },
+        "S6": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1705.648227718691,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -118.31743298349278,
+            "mean_delta_dps": -26.390315525568894,
+            "mean_delta_duration_ms": 12.125,
+            "mean_delta_total_damage": -2107.6339575175507,
+            "mean_dps": 1679.2579121931221,
+            "selection_lower_delta_dps": -81.58108022826241
+          },
+          "S6_DELEGATE_NATIVE": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1705.648227718691,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S6_HOLD_BURST_FOR_CLEAVE_OR_SUNDER": {
+            "lower95_delta_dps": -141.36177643553344,
+            "mean_delta_dps": -70.08123800646004,
+            "mean_delta_duration_ms": 156.25,
+            "mean_delta_total_damage": -5404.964958481211,
+            "mean_dps": 1635.566989712231,
+            "selection_lower_delta_dps": -112.87630798263919
+          },
+          "S6_SS_ADD_WINDOW_ONLY": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1705.648227718691,
+            "selection_lower_delta_dps": 0.0
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -26.934892764527206,
+            "mean_delta_dps": 43.19212377194114,
+            "mean_delta_duration_ms": -3.5,
+            "mean_delta_total_damage": 3492.1444411393823,
+            "mean_dps": 1748.8403514906322,
+            "selection_lower_delta_dps": 1.0895997725605184
+          }
+        }
+      },
+      "selected": {
+        "R1-A": "ROUTE_OPPORTUNITY_COST",
+        "R1-B": "DELEGATE_ALL",
+        "R1-C": "S4_ALL_IN",
+        "S4": "UNIVERSAL_TRACK_A_V2",
+        "S5": "S5_OPENER_RECK_SUNDER5_OR_EXEC",
+        "S6": "UNIVERSAL_TRACK_A_V2"
+      },
+      "train_seeds": [
+        3046120017,
+        3046120018,
+        3046120019,
+        3046120020,
+        3046120021,
+        3046120022,
+        3046120023,
+        3046120024,
+        3046120025,
+        3046120026,
+        3046120027,
+        3046120028,
+        3046120029,
+        3046120030,
+        3046120031,
+        3046120032
+      ],
+      "trigger_min_targets": {
+        "S6_HOLD_BURST_FOR_CLEAVE_OR_SUNDER": {
+          "death_wish": 2,
+          "goblin_sapper_charge": 2,
+          "recklessness": 2,
+          "trinket_slot_13": 2,
+          "trinket_slot_14": 2
+        },
+        "S6_SS_ADD_WINDOW_ONLY": {
+          "sweeping_strikes": 2
+        }
+      }
+    },
+    "contra": {
+      "base_expert": "contra",
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "config": {
+        "factors": null,
+        "margin": 0.0,
+        "options_enabled": true,
+        "prior_seeds": 4,
+        "require_s6_fixture": true,
+        "s6_empirical_armor": true,
+        "s6_per_target_background": true,
+        "selection_z": 1.28,
+        "v30_profile": "v30_B"
+      },
+      "route_priors": {
+        "R1-A": [
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 19000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 6288.851979621581,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                0
+              ],
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ],
+              [
+                "recklessness",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 4882.029942863477,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                2000
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": -58.20865260242272,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5125
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 8000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": -3360.9800737129653,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 1,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                95
+              ],
+              [
+                "juju_flurry",
+                95
+              ],
+              [
+                "recklessness",
+                95
+              ],
+              [
+                "mighty_rage_potion",
+                345
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": -1789.5500464693162,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-1",
+            "support": 3,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                36
+              ],
+              [
+                "juju_flurry",
+                36
+              ],
+              [
+                "recklessness",
+                36
+              ],
+              [
+                "mighty_rage_potion",
+                286
+              ],
+              [
+                "trinket_slot_14",
+                6536
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 27000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 17008.84754409402,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                98
+              ],
+              [
+                "juju_flurry",
+                98
+              ],
+              [
+                "recklessness",
+                98
+              ],
+              [
+                "trinket_slot_14",
+                98
+              ],
+              [
+                "mighty_rage_potion",
+                348
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 2623.054727655096,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                298
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 50.89335821104669,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                6173
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 63000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 15417.219020943083,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                74
+              ],
+              [
+                "juju_flurry",
+                74
+              ],
+              [
+                "recklessness",
+                74
+              ],
+              [
+                "trinket_slot_14",
+                74
+              ],
+              [
+                "mighty_rage_potion",
+                324
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 6157.395019662108,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                199
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 6268.261456241631,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5899
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 62000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 16827.43484499115,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 2,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "death_wish",
+                156
+              ],
+              [
+                "goblin_sapper_charge",
+                156
+              ],
+              [
+                "juju_flurry",
+                156
+              ],
+              [
+                "trinket_slot_14",
+                156
+              ],
+              [
+                "mighty_rage_potion",
+                406
+              ],
+              [
+                "recklessness",
+                1656
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 26157.175382231057,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-1",
+            "support": 2,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "death_wish",
+                156
+              ],
+              [
+                "goblin_sapper_charge",
+                156
+              ],
+              [
+                "juju_flurry",
+                156
+              ],
+              [
+                "trinket_slot_14",
+                156
+              ],
+              [
+                "mighty_rage_potion",
+                406
+              ],
+              [
+                "recklessness",
+                1656
+              ],
+              [
+                "juju_flurry",
+                60156
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": -1299.9932657313293,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                14731
+              ],
+              [
+                "sweeping_strikes",
+                44731
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": -1299.9932657313293,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                14731
+              ],
+              [
+                "sweeping_strikes",
+                44731
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ],
+        "R1-B": [
+          {
+            "encounter_id": "c857d3e3-cd07-45e8-b68e-d8b546b238f4",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 11000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "c857d3e3-cd07-45e8-b68e-d8b546b238f4",
+            "gain": -1603.5614918081244,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 11000,
+            "uses": [
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "d0a5eff4-c75c-44de-bcce-25d703879452",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 5000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "d0a5eff4-c75c-44de-bcce-25d703879452",
+            "gain": 401.57942869890854,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "juju_flurry",
+                134
+              ],
+              [
+                "mighty_rage_potion",
+                134
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 5000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 3551.1204652485076,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "juju_flurry",
+                35
+              ],
+              [
+                "mighty_rage_potion",
+                35
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": -620.9884381867075,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                110
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 8000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": 2242.13455984333,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "juju_flurry",
+                56
+              ],
+              [
+                "mighty_rage_potion",
+                56
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": -1212.4675893360516,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                311
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 40000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 7214.723239016188,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "juju_flurry",
+                118
+              ],
+              [
+                "mighty_rage_potion",
+                118
+              ],
+              [
+                "trinket_slot_13",
+                3793
+              ],
+              [
+                "death_wish",
+                23368
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": -2417.8402319307233,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                170
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 1205.0621664213677,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5920
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 88000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 10252.084074691349,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "death_wish",
+                115
+              ],
+              [
+                "juju_flurry",
+                115
+              ],
+              [
+                "trinket_slot_13",
+                115
+              ],
+              [
+                "mighty_rage_potion",
+                365
+              ],
+              [
+                "juju_flurry",
+                60815
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 16597.890737700407,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                228
+              ],
+              [
+                "sweeping_strikes",
+                41090
+              ],
+              [
+                "sweeping_strikes",
+                75004
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 4992.693398303229,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5465
+              ],
+              [
+                "sweeping_strikes",
+                40840
+              ],
+              [
+                "sweeping_strikes",
+                74378
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ],
+        "R1-C": [
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 31000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 11592.983137868023,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                0
+              ],
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ],
+              [
+                "recklessness",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": -1797.5955584508047,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                1000
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 4652.03729504484,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5500
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 81000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 23470.0289721989,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 3,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "death_wish",
+                244
+              ],
+              [
+                "goblin_sapper_charge",
+                244
+              ],
+              [
+                "juju_flurry",
+                244
+              ],
+              [
+                "mighty_rage_potion",
+                494
+              ],
+              [
+                "recklessness",
+                1744
+              ],
+              [
+                "trinket_slot_13",
+                46744
+              ],
+              [
+                "juju_flurry",
+                60494
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 26242.32507706237,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-1",
+            "support": 1,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                181
+              ],
+              [
+                "juju_flurry",
+                181
+              ],
+              [
+                "recklessness",
+                181
+              ],
+              [
+                "mighty_rage_potion",
+                431
+              ],
+              [
+                "death_wish",
+                2931
+              ],
+              [
+                "trinket_slot_13",
+                47681
+              ],
+              [
+                "juju_flurry",
+                60181
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 7622.21304269569,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                494
+              ],
+              [
+                "sweeping_strikes",
+                53494
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 4600.645597313811,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                6869
+              ],
+              [
+                "sweeping_strikes",
+                54119
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ]
+      },
+      "schema": "track_a_macro_policy/v2",
+      "scores": {
+        "R1-A": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1332.8777484738105,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -89.15902594271004,
+            "mean_delta_dps": -45.12240396238556,
+            "mean_delta_duration_ms": 212.5,
+            "mean_delta_total_damage": -7782.70173403962,
+            "mean_dps": 1287.755344511425,
+            "selection_lower_delta_dps": -71.56090121136086
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -71.24236591031317,
+            "mean_delta_dps": -24.665840439027164,
+            "mean_delta_duration_ms": 518.75,
+            "mean_delta_total_damage": -3720.023331296028,
+            "mean_dps": 1308.2119080347832,
+            "selection_lower_delta_dps": -52.629232842050655
+          },
+          "SAVE_LONG_FOR_BOSS": {
+            "lower95_delta_dps": -62.846804417836346,
+            "mean_delta_dps": -7.419596470228811,
+            "mean_delta_duration_ms": 334.375,
+            "mean_delta_total_damage": -878.4571395836374,
+            "mean_dps": 1325.4581520035815,
+            "selection_lower_delta_dps": -40.696719440649844
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -71.24236591031317,
+            "mean_delta_dps": -24.665840439027164,
+            "mean_delta_duration_ms": 518.75,
+            "mean_delta_total_damage": -3720.023331296028,
+            "mean_dps": 1308.2119080347832,
+            "selection_lower_delta_dps": -52.629232842050655
+          }
+        },
+        "R1-B": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1250.984734640083,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -62.02867184220459,
+            "mean_delta_dps": -11.760588174060672,
+            "mean_delta_duration_ms": 381.25,
+            "mean_delta_total_damage": -1367.9490304142782,
+            "mean_dps": 1239.2241464660221,
+            "selection_lower_delta_dps": -41.94030069527278
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -47.864187456733404,
+            "mean_delta_dps": 18.64048070261188,
+            "mean_delta_duration_ms": 543.75,
+            "mean_delta_total_damage": 3654.000382150143,
+            "mean_dps": 1269.625215342695,
+            "selection_lower_delta_dps": -21.287275040334634
+          },
+          "SAVE_LONG_FOR_BOSS": {
+            "lower95_delta_dps": 12.448400094745502,
+            "mean_delta_dps": 58.656797086775825,
+            "mean_delta_duration_ms": 25.0,
+            "mean_delta_total_damage": 9320.535382383821,
+            "mean_dps": 1309.6415317268588,
+            "selection_lower_delta_dps": 30.914419905819532
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -47.864187456733404,
+            "mean_delta_dps": 18.64048070261188,
+            "mean_delta_duration_ms": 543.75,
+            "mean_delta_total_damage": 3654.000382150143,
+            "mean_dps": 1269.625215342695,
+            "selection_lower_delta_dps": -21.287275040334634
+          }
+        },
+        "R1-C": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1506.3492771239385,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -8.05943985608667,
+            "mean_delta_dps": 45.77760526071535,
+            "mean_delta_duration_ms": 9.8125,
+            "mean_delta_total_damage": 5102.940855200011,
+            "mean_dps": 1552.1268823846538,
+            "selection_lower_delta_dps": 13.455176672766669
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -32.90958080276252,
+            "mean_delta_dps": 33.02160788545231,
+            "mean_delta_duration_ms": -85.25,
+            "mean_delta_total_damage": 3561.6148713656876,
+            "mean_dps": 1539.3708850093906,
+            "selection_lower_delta_dps": -6.561844985520942
+          },
+          "S4_ALL_IN": {
+            "lower95_delta_dps": -36.75160991104856,
+            "mean_delta_dps": 5.6082628166785184,
+            "mean_delta_duration_ms": -75.0,
+            "mean_delta_total_damage": 510.22213901192663,
+            "mean_dps": 1511.957539940617,
+            "selection_lower_delta_dps": -19.823555706534737
+          },
+          "S4_EARLY_SS_DOUBLE_USE": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1506.3492771239385,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S4_HOLD_SS_FOR_S6": {
+            "lower95_delta_dps": -58.026389098700186,
+            "mean_delta_dps": 2.829134555755516,
+            "mean_delta_duration_ms": 104.75,
+            "mean_delta_total_damage": 489.5741204895221,
+            "mean_dps": 1509.178411679694,
+            "selection_lower_delta_dps": -33.70701473022164
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -53.08107530069759,
+            "mean_delta_dps": 17.937496023306224,
+            "mean_delta_duration_ms": -107.75,
+            "mean_delta_total_damage": 1846.5458192306633,
+            "mean_dps": 1524.2867731472445,
+            "selection_lower_delta_dps": -24.700295390729835
+          }
+        },
+        "S4": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 3140.9427824755153,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -293.7362439076111,
+            "mean_delta_dps": -152.06409868639483,
+            "mean_delta_duration_ms": 431.5625,
+            "mean_delta_total_damage": -1948.966721846723,
+            "mean_dps": 2988.8786837891207,
+            "selection_lower_delta_dps": -237.1205460987573
+          },
+          "S4_ALL_IN": {
+            "lower95_delta_dps": -65.58424769570338,
+            "mean_delta_dps": 37.42195907664134,
+            "mean_delta_duration_ms": 105.4375,
+            "mean_delta_total_damage": 1172.4977829954437,
+            "mean_dps": 3178.364741552157,
+            "selection_lower_delta_dps": -24.420416471483065
+          },
+          "S4_WW_CLEAVE_THEN_SS": {
+            "lower95_delta_dps": -281.9337528749386,
+            "mean_delta_dps": -45.68163719629155,
+            "mean_delta_duration_ms": 274.125,
+            "mean_delta_total_damage": -70.10230636332108,
+            "mean_dps": 3095.261145279224,
+            "selection_lower_delta_dps": -187.52155655307777
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -335.6437752795174,
+            "mean_delta_dps": -205.88564472375506,
+            "mean_delta_duration_ms": 80.875,
+            "mean_delta_total_damage": -4165.585785154139,
+            "mean_dps": 2935.0571377517604,
+            "selection_lower_delta_dps": -283.78921278725215
+          }
+        },
+        "S5": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1166.560158763201,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -31.01901860574252,
+            "mean_delta_dps": -7.091423058288356,
+            "mean_delta_duration_ms": 22.5,
+            "mean_delta_total_damage": -443.8089672398769,
+            "mean_dps": 1159.4687357049124,
+            "selection_lower_delta_dps": -21.456958846628567
+          },
+          "S5_OPENER_DW_THEN_STANCE": {
+            "lower95_delta_dps": -41.39146660475128,
+            "mean_delta_dps": -3.448256443728326,
+            "mean_delta_duration_ms": -8.75,
+            "mean_delta_total_damage": -237.16936732260274,
+            "mean_dps": 1163.1119023194726,
+            "selection_lower_delta_dps": -26.228420142653924
+          },
+          "S5_OPENER_RECK_STACK_DW": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1166.560158763201,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S5_OPENER_RECK_SUNDER5_OR_EXEC": {
+            "lower95_delta_dps": -2.8078147982537303,
+            "mean_delta_dps": 48.196458707926,
+            "mean_delta_duration_ms": -120.5,
+            "mean_delta_total_damage": 2999.395826778223,
+            "mean_dps": 1214.756617471127,
+            "selection_lower_delta_dps": 17.57475604005074
+          },
+          "S5_OPENER_STANCE_FIRST": {
+            "lower95_delta_dps": -37.02767828496128,
+            "mean_delta_dps": 0.5462588507434702,
+            "mean_delta_duration_ms": -40.0,
+            "mean_delta_total_damage": -6.080996914199659,
+            "mean_dps": 1167.1064176139444,
+            "selection_lower_delta_dps": -22.012202469004222
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -35.95804654755163,
+            "mean_delta_dps": -5.50967654426406,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": -360.02672819257214,
+            "mean_dps": 1161.0504822189368,
+            "selection_lower_delta_dps": -23.790123825787557
+          }
+        },
+        "S6": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1697.8677664087372,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -87.7504092366471,
+            "mean_delta_dps": -17.545483574473934,
+            "mean_delta_duration_ms": -125.0,
+            "mean_delta_total_damage": -1627.8785705586051,
+            "mean_dps": 1680.3222828342632,
+            "selection_lower_delta_dps": -59.69478228347096
+          },
+          "S6_DELEGATE_NATIVE": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1697.8677664087372,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S6_HOLD_BURST_FOR_CLEAVE_OR_SUNDER": {
+            "lower95_delta_dps": -99.48118619944502,
+            "mean_delta_dps": -9.971962348660512,
+            "mean_delta_duration_ms": -66.0,
+            "mean_delta_total_damage": -922.2132544984006,
+            "mean_dps": 1687.8958040600767,
+            "selection_lower_delta_dps": -63.7110836099195
+          },
+          "S6_SS_ADD_WINDOW_ONLY": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1697.8677664087372,
+            "selection_lower_delta_dps": 0.0
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -89.62885344873224,
+            "mean_delta_dps": -24.210875622540797,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": -1957.0997649629599,
+            "mean_dps": 1673.6568907861965,
+            "selection_lower_delta_dps": -63.48620940186775
+          }
+        }
+      },
+      "selected": {
+        "R1-A": "DELEGATE_ALL",
+        "R1-B": "SAVE_LONG_FOR_BOSS",
+        "R1-C": "M_E",
+        "S4": "DELEGATE_ALL",
+        "S5": "S5_OPENER_RECK_SUNDER5_OR_EXEC",
+        "S6": "DELEGATE_ALL"
+      },
+      "train_seeds": [
+        3046120017,
+        3046120018,
+        3046120019,
+        3046120020,
+        3046120021,
+        3046120022,
+        3046120023,
+        3046120024,
+        3046120025,
+        3046120026,
+        3046120027,
+        3046120028,
+        3046120029,
+        3046120030,
+        3046120031,
+        3046120032
+      ],
+      "trigger_min_targets": {
+        "S6_HOLD_BURST_FOR_CLEAVE_OR_SUNDER": {
+          "death_wish": 2,
+          "goblin_sapper_charge": 2,
+          "recklessness": 2,
+          "trinket_slot_13": 2,
+          "trinket_slot_14": 2
+        },
+        "S6_SS_ADD_WINDOW_ONLY": {
+          "sweeping_strikes": 2
+        }
+      }
+    },
+    "hysteresis_switcher": {
+      "base_expert": "hysteresis_switcher",
+      "bridge_sha256": "047b00939fb29d30060f1652c6de81272e15398717d7979ad7632b5498f683dc",
+      "config": {
+        "factors": null,
+        "margin": 0.0,
+        "options_enabled": true,
+        "prior_seeds": 4,
+        "require_s6_fixture": true,
+        "s6_empirical_armor": true,
+        "s6_per_target_background": true,
+        "selection_z": 1.28,
+        "v30_profile": "v30_B"
+      },
+      "route_priors": {
+        "R1-A": [
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 19000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 6288.851979621581,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                0
+              ],
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ],
+              [
+                "recklessness",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": 4882.029942863477,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                2000
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "48446e1a-6bac-443b-8efe-c53ca26e7ca9",
+            "gain": -58.20865260242272,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 19000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5125
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 8000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": -3360.9800737129653,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 1,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                95
+              ],
+              [
+                "juju_flurry",
+                95
+              ],
+              [
+                "recklessness",
+                95
+              ],
+              [
+                "mighty_rage_potion",
+                345
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "fe7673c3-85fd-4162-a2cb-005696b425f5",
+            "gain": -1789.5500464693162,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-1",
+            "support": 3,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                36
+              ],
+              [
+                "juju_flurry",
+                36
+              ],
+              [
+                "recklessness",
+                36
+              ],
+              [
+                "mighty_rage_potion",
+                286
+              ],
+              [
+                "trinket_slot_14",
+                6536
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 27000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 17008.84754409402,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                98
+              ],
+              [
+                "juju_flurry",
+                98
+              ],
+              [
+                "recklessness",
+                98
+              ],
+              [
+                "trinket_slot_14",
+                98
+              ],
+              [
+                "mighty_rage_potion",
+                348
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 2623.054727655096,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                298
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "33865269-2ea6-4447-9652-c819b56364e2",
+            "gain": 50.89335821104669,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 27000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                6173
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 63000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 15417.219020943083,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                74
+              ],
+              [
+                "juju_flurry",
+                74
+              ],
+              [
+                "recklessness",
+                74
+              ],
+              [
+                "trinket_slot_14",
+                74
+              ],
+              [
+                "mighty_rage_potion",
+                324
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 6157.395019662108,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                199
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "1ddddce1-c307-4b28-b6ac-49a33046b428",
+            "gain": 6268.261456241631,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 63000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5899
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 62000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 28382.97178665125,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 1,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "death_wish",
+                206
+              ],
+              [
+                "goblin_sapper_charge",
+                206
+              ],
+              [
+                "juju_flurry",
+                206
+              ],
+              [
+                "trinket_slot_14",
+                206
+              ],
+              [
+                "mighty_rage_potion",
+                456
+              ],
+              [
+                "recklessness",
+                1706
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 10081.11630726468,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-1",
+            "support": 3,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "death_wish",
+                106
+              ],
+              [
+                "goblin_sapper_charge",
+                106
+              ],
+              [
+                "juju_flurry",
+                106
+              ],
+              [
+                "trinket_slot_14",
+                106
+              ],
+              [
+                "mighty_rage_potion",
+                356
+              ],
+              [
+                "recklessness",
+                1606
+              ],
+              [
+                "juju_flurry",
+                60106
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 6375.943077595268,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                14981
+              ],
+              [
+                "sweeping_strikes",
+                46356
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "18fe3e29-2851-4b7d-9434-0d22ff333967",
+            "gain": 6375.943077595268,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 62000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                14981
+              ],
+              [
+                "sweeping_strikes",
+                46356
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ],
+        "R1-B": [
+          {
+            "encounter_id": "c857d3e3-cd07-45e8-b68e-d8b546b238f4",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 11000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "c857d3e3-cd07-45e8-b68e-d8b546b238f4",
+            "gain": -1603.5614918081244,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 11000,
+            "uses": [
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "d0a5eff4-c75c-44de-bcce-25d703879452",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 5000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "d0a5eff4-c75c-44de-bcce-25d703879452",
+            "gain": 401.57942869890854,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "juju_flurry",
+                134
+              ],
+              [
+                "mighty_rage_potion",
+                134
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 5000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": 3551.1204652485076,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "juju_flurry",
+                35
+              ],
+              [
+                "mighty_rage_potion",
+                35
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "c543f6b2-dad8-4df1-85d4-698ea05243d6",
+            "gain": -620.9884381867075,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 5000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                110
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 8000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": 2242.13455984333,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "juju_flurry",
+                56
+              ],
+              [
+                "mighty_rage_potion",
+                56
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "59709e5a-b04a-4159-89c7-b63abb56e203",
+            "gain": -1212.4675893360516,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 8000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                311
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 40000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 7214.723239016188,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "juju_flurry",
+                118
+              ],
+              [
+                "mighty_rage_potion",
+                118
+              ],
+              [
+                "trinket_slot_13",
+                3793
+              ],
+              [
+                "death_wish",
+                23368
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": -2417.8402319307233,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                170
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "6daa4d85-bcd2-454d-97bf-600264cd6267",
+            "gain": 1205.0621664213677,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 40000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5920
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 88000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 5616.365521139116,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "death_wish",
+                115
+              ],
+              [
+                "juju_flurry",
+                115
+              ],
+              [
+                "trinket_slot_13",
+                115
+              ],
+              [
+                "mighty_rage_potion",
+                365
+              ],
+              [
+                "juju_flurry",
+                61465
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 10915.821989626169,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                228
+              ],
+              [
+                "sweeping_strikes",
+                40515
+              ],
+              [
+                "sweeping_strikes",
+                73654
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "71859304-9a92-4d55-8e62-e1a0d75f027e",
+            "gain": 8968.174829585616,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 88000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5465
+              ],
+              [
+                "sweeping_strikes",
+                40490
+              ],
+              [
+                "sweeping_strikes",
+                74715
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ],
+        "R1-C": [
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 0,
+            "group": "",
+            "kind": "TRASH",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 31000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 11592.983137868023,
+            "group": "burst",
+            "kind": "TRASH",
+            "package_id": "burst-0-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                0
+              ],
+              [
+                "juju_flurry",
+                0
+              ],
+              [
+                "mighty_rage_potion",
+                0
+              ],
+              [
+                "recklessness",
+                0
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": -1797.5955584508047,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                1000
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "13c574ff-ba71-4fb9-bcee-8ab900cc524f",
+            "gain": 4652.03729504484,
+            "group": "sweep",
+            "kind": "TRASH",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 31000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                5500
+              ]
+            ],
+            "window_id": "delay-5000"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 0,
+            "group": "",
+            "kind": "BOSS",
+            "package_id": "",
+            "support": 0,
+            "typical_ms": 81000,
+            "uses": [],
+            "window_id": ""
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 33033.95024289063,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-0",
+            "support": 3,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "death_wish",
+                244
+              ],
+              [
+                "goblin_sapper_charge",
+                244
+              ],
+              [
+                "juju_flurry",
+                244
+              ],
+              [
+                "mighty_rage_potion",
+                494
+              ],
+              [
+                "recklessness",
+                1744
+              ],
+              [
+                "trinket_slot_13",
+                46744
+              ],
+              [
+                "juju_flurry",
+                60744
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 28305.328562768467,
+            "group": "burst",
+            "kind": "BOSS",
+            "package_id": "burst-0-1",
+            "support": 1,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "goblin_sapper_charge",
+                181
+              ],
+              [
+                "juju_flurry",
+                181
+              ],
+              [
+                "recklessness",
+                181
+              ],
+              [
+                "mighty_rage_potion",
+                431
+              ],
+              [
+                "death_wish",
+                2931
+              ],
+              [
+                "trinket_slot_13",
+                47681
+              ],
+              [
+                "juju_flurry",
+                60181
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 2807.3795532591903,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-0-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                494
+              ],
+              [
+                "sweeping_strikes",
+                52994
+              ]
+            ],
+            "window_id": "delay-0"
+          },
+          {
+            "encounter_id": "9c66e0de-f019-49c0-94ec-215178b9ab65",
+            "gain": 1956.9664574583694,
+            "group": "sweep",
+            "kind": "BOSS",
+            "package_id": "sweep-5000-0",
+            "support": 4,
+            "typical_ms": 81000,
+            "uses": [
+              [
+                "sweeping_strikes",
+                6869
+              ],
+              [
+                "sweeping_strikes",
+                54369
+              ]
+            ],
+            "window_id": "delay-5000"
+          }
+        ]
+      },
+      "schema": "track_a_macro_policy/v2",
+      "scores": {
+        "R1-A": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1324.2519989134737,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -95.13457806911407,
+            "mean_delta_dps": -43.36087168899864,
+            "mean_delta_duration_ms": 181.25,
+            "mean_delta_total_damage": -7511.073951018492,
+            "mean_dps": 1280.891127224475,
+            "selection_lower_delta_dps": -74.44452279901165
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": 12.766107500279197,
+            "mean_delta_dps": 52.49975920287444,
+            "mean_delta_duration_ms": 171.875,
+            "mean_delta_total_damage": 9602.413675657877,
+            "mean_dps": 1376.7517581163481,
+            "selection_lower_delta_dps": 28.644658743530208
+          },
+          "SAVE_LONG_FOR_BOSS": {
+            "lower95_delta_dps": -33.500802373819894,
+            "mean_delta_dps": 9.976794408338662,
+            "mean_delta_duration_ms": 268.75,
+            "mean_delta_total_damage": 2144.8061067335857,
+            "mean_dps": 1334.2287933218124,
+            "selection_lower_delta_dps": -16.126077956184297
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": 12.766107500279197,
+            "mean_delta_dps": 52.49975920287444,
+            "mean_delta_duration_ms": 171.875,
+            "mean_delta_total_damage": 9602.413675657877,
+            "mean_dps": 1376.7517581163481,
+            "selection_lower_delta_dps": 28.644658743530208
+          }
+        },
+        "R1-B": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1252.3299322010841,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -53.25220028492867,
+            "mean_delta_dps": 4.505920819497035,
+            "mean_delta_duration_ms": 459.375,
+            "mean_delta_total_damage": 1279.5697552171805,
+            "mean_dps": 1256.8358530205812,
+            "selection_lower_delta_dps": -30.17062468409813
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -28.308360962699737,
+            "mean_delta_dps": 21.578813996965863,
+            "mean_delta_duration_ms": 306.25,
+            "mean_delta_total_damage": 3797.184226669984,
+            "mean_dps": 1273.90874619805,
+            "selection_lower_delta_dps": -8.372210369062266
+          },
+          "SAVE_LONG_FOR_BOSS": {
+            "lower95_delta_dps": 3.4776846458234942,
+            "mean_delta_dps": 52.71381574207952,
+            "mean_delta_duration_ms": 106.25,
+            "mean_delta_total_damage": 8457.614548121095,
+            "mean_dps": 1305.0437479431637,
+            "selection_lower_delta_dps": 23.15366198822975
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -28.308360962699737,
+            "mean_delta_dps": 21.578813996965863,
+            "mean_delta_duration_ms": 306.25,
+            "mean_delta_total_damage": 3797.184226669984,
+            "mean_dps": 1273.90874619805,
+            "selection_lower_delta_dps": -8.372210369062266
+          }
+        },
+        "R1-C": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1528.1676856902777,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": 4.02749109137028,
+            "mean_delta_dps": 46.2324893486273,
+            "mean_delta_duration_ms": -32.3125,
+            "mean_delta_total_damage": 5090.848712793704,
+            "mean_dps": 1574.400175038905,
+            "selection_lower_delta_dps": 20.89365362194391
+          },
+          "ROUTE_OPPORTUNITY_COST": {
+            "lower95_delta_dps": -77.50434296076196,
+            "mean_delta_dps": -12.9325140749893,
+            "mean_delta_duration_ms": 37.5,
+            "mean_delta_total_damage": -1370.5554720885284,
+            "mean_dps": 1515.2351716152884,
+            "selection_lower_delta_dps": -51.699840985772134
+          },
+          "S4_ALL_IN": {
+            "lower95_delta_dps": -40.738824667569055,
+            "mean_delta_dps": -5.269235380932045,
+            "mean_delta_duration_ms": -34.375,
+            "mean_delta_total_damage": -641.7355607687041,
+            "mean_dps": 1522.8984503093457,
+            "selection_lower_delta_dps": -26.564298367280717
+          },
+          "S4_EARLY_SS_DOUBLE_USE": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1528.1676856902777,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S4_HOLD_SS_FOR_S6": {
+            "lower95_delta_dps": -48.613824144448145,
+            "mean_delta_dps": 3.295602415381353,
+            "mean_delta_duration_ms": 78.125,
+            "mean_delta_total_damage": 496.43907982870405,
+            "mean_dps": 1531.463288105659,
+            "selection_lower_delta_dps": -27.869531729356805
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -77.66987477952648,
+            "mean_delta_dps": -13.04507797936131,
+            "mean_delta_duration_ms": -21.875,
+            "mean_delta_total_damage": -1468.4700149734326,
+            "mean_dps": 1515.1226077109163,
+            "selection_lower_delta_dps": -51.844205514169666
+          }
+        },
+        "S4": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 3140.9427824755153,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -293.7362439076111,
+            "mean_delta_dps": -152.06409868639483,
+            "mean_delta_duration_ms": 431.5625,
+            "mean_delta_total_damage": -1948.966721846723,
+            "mean_dps": 2988.8786837891207,
+            "selection_lower_delta_dps": -237.1205460987573
+          },
+          "S4_ALL_IN": {
+            "lower95_delta_dps": -65.58424769570338,
+            "mean_delta_dps": 37.42195907664134,
+            "mean_delta_duration_ms": 105.4375,
+            "mean_delta_total_damage": 1172.4977829954437,
+            "mean_dps": 3178.364741552157,
+            "selection_lower_delta_dps": -24.420416471483065
+          },
+          "S4_WW_CLEAVE_THEN_SS": {
+            "lower95_delta_dps": -281.9337528749386,
+            "mean_delta_dps": -45.68163719629155,
+            "mean_delta_duration_ms": 274.125,
+            "mean_delta_total_damage": -70.10230636332108,
+            "mean_dps": 3095.261145279224,
+            "selection_lower_delta_dps": -187.52155655307777
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -335.6437752795174,
+            "mean_delta_dps": -205.88564472375506,
+            "mean_delta_duration_ms": 80.875,
+            "mean_delta_total_damage": -4165.585785154139,
+            "mean_dps": 2935.0571377517604,
+            "selection_lower_delta_dps": -283.78921278725215
+          }
+        },
+        "S5": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1194.4127986587368,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -91.85721818976302,
+            "mean_delta_dps": -40.30202777086384,
+            "mean_delta_duration_ms": 50.0625,
+            "mean_delta_total_damage": -2576.4872218073324,
+            "mean_dps": 1154.1107708878728,
+            "selection_lower_delta_dps": -71.25448730941494
+          },
+          "S5_OPENER_DW_THEN_STANCE": {
+            "lower95_delta_dps": -80.93262002667394,
+            "mean_delta_dps": -29.026166081903824,
+            "mean_delta_duration_ms": 62.5,
+            "mean_delta_total_damage": -1831.4400513913179,
+            "mean_dps": 1165.3866325768329,
+            "selection_lower_delta_dps": -60.18951554217857
+          },
+          "S5_OPENER_RECK_STACK_DW": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1194.4127986587368,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S5_OPENER_RECK_SUNDER5_OR_EXEC": {
+            "lower95_delta_dps": -55.74348848811417,
+            "mean_delta_dps": 8.839061833092984,
+            "mean_delta_duration_ms": 3.1875,
+            "mean_delta_total_damage": 571.4315457904318,
+            "mean_dps": 1203.2518604918298,
+            "selection_lower_delta_dps": -29.93470196200324
+          },
+          "S5_OPENER_STANCE_FIRST": {
+            "lower95_delta_dps": -66.33385155457992,
+            "mean_delta_dps": -4.374042775408157,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": -248.80505570351625,
+            "mean_dps": 1190.0387558833286,
+            "selection_lower_delta_dps": -41.5731775021154
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -66.37586567211659,
+            "mean_delta_dps": -24.809993880152327,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": -1586.8687057846714,
+            "mean_dps": 1169.6028047785844,
+            "selection_lower_delta_dps": -49.765113905346624
+          }
+        },
+        "S6": {
+          "DELEGATE_ALL": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1699.6375731668822,
+            "selection_lower_delta_dps": 0.0
+          },
+          "M_E": {
+            "lower95_delta_dps": -99.45768721572131,
+            "mean_delta_dps": -21.45900815092682,
+            "mean_delta_duration_ms": -125.0,
+            "mean_delta_total_damage": -1943.8171090438373,
+            "mean_dps": 1678.1785650159554,
+            "selection_lower_delta_dps": -68.28748338682595
+          },
+          "S6_DELEGATE_NATIVE": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1699.6375731668822,
+            "selection_lower_delta_dps": 0.0
+          },
+          "S6_HOLD_BURST_FOR_CLEAVE_OR_SUNDER": {
+            "lower95_delta_dps": -140.43312607197805,
+            "mean_delta_dps": -71.28083595838453,
+            "mean_delta_duration_ms": 31.25,
+            "mean_delta_total_damage": -5714.7247243272,
+            "mean_dps": 1628.3567372084979,
+            "selection_lower_delta_dps": -112.7981583530373
+          },
+          "S6_SS_ADD_WINDOW_ONLY": {
+            "lower95_delta_dps": 0.0,
+            "mean_delta_dps": 0.0,
+            "mean_delta_duration_ms": 0.0,
+            "mean_delta_total_damage": 0.0,
+            "mean_dps": 1699.6375731668822,
+            "selection_lower_delta_dps": 0.0
+          },
+          "UNIVERSAL_TRACK_A_V2": {
+            "lower95_delta_dps": -83.78211780230012,
+            "mean_delta_dps": -22.926508092207982,
+            "mean_delta_duration_ms": -62.5,
+            "mean_delta_total_damage": -1953.123355195652,
+            "mean_dps": 1676.7110650746743,
+            "selection_lower_delta_dps": -59.46270904385805
+          }
+        }
+      },
+      "selected": {
+        "R1-A": "ROUTE_OPPORTUNITY_COST",
+        "R1-B": "SAVE_LONG_FOR_BOSS",
+        "R1-C": "M_E",
+        "S4": "DELEGATE_ALL",
+        "S5": "DELEGATE_ALL",
+        "S6": "DELEGATE_ALL"
+      },
+      "train_seeds": [
+        3046120017,
+        3046120018,
+        3046120019,
+        3046120020,
+        3046120021,
+        3046120022,
+        3046120023,
+        3046120024,
+        3046120025,
+        3046120026,
+        3046120027,
+        3046120028,
+        3046120029,
+        3046120030,
+        3046120031,
+        3046120032
+      ],
+      "trigger_min_targets": {
+        "S6_HOLD_BURST_FOR_CLEAVE_OR_SUNDER": {
+          "death_wish": 2,
+          "goblin_sapper_charge": 2,
+          "recklessness": 2,
+          "trinket_slot_13": 2,
+          "trinket_slot_14": 2
+        },
+        "S6_SS_ADD_WINDOW_ONLY": {
+          "sweeping_strikes": 2
+        }
+      }
+    }
+  }
+}

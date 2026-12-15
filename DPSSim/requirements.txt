@@ -1,0 +1,5 @@
+numpy>=1.21.0
+dataclasses
+typing
+enum34
+

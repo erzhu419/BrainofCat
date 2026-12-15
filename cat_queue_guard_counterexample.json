@@ -1,0 +1,25 @@
+{
+  "scope": "ISOLATED_FORMULA_CHECK_NOT_FULL_POLICY_OR_DPS_EXPERIMENT",
+  "commit": "57c5cec514894f46fcb722ff3d5384ae02fa5bec",
+  "state": {
+    "weapon_mode": "TWO_HAND",
+    "nearby_enemies": 1,
+    "target_health_pct": 50,
+    "rage": 80,
+    "bloodthirst_known": true,
+    "bloodthirst_ready_in_s": 0,
+    "whirlwind_ready_in_s": 0,
+    "heroic_strike_cost": 15,
+    "whirlwind_cost": 25,
+    "queued_swing": "KEEP_NO_EXISTING_QUEUE",
+    "cat_dynamic_queue": true,
+    "cat_whirlwind_enabled": true
+  },
+  "cat_reserve": 85,
+  "cat_queues_heroic_strike": false,
+  "candidate_relevant_axis_combinations": 378,
+  "candidate_reserve_min": 45,
+  "candidate_reserve_max": 75,
+  "candidate_combinations_that_queue": 378,
+  "interpretation": "The 13-axis controller cannot reproduce Cat's no-new-queue choice at this state. This does not establish which choice has greater return or how often the state occurs."
+}

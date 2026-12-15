@@ -1,0 +1,69 @@
+# ==============================================================================
+# BrainOfCat / O2O-DPS Root .gitignore
+# Source-only publication: exclude corpora, binaries, caches, logs, and secrets.
+# ==============================================================================
+
+# Local toolchains, Go caches, build byproducts, temp dirs
+.gocache/
+.gopath/
+.toolchains/
+.pytest_cache/
+.mypy_cache/
+.tmp/
+tmp/
+logs/
+__pycache__/
+*.py[cod]
+*.exe
+*.dll
+*.so
+*.dylib
+*.bin
+*.log
+*.pid
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store
+
+# Local secrets & machine-specific topology
+.env
+.env.*
+!.env.example
+o2o-dps/configs/hpc/site.local.json
+o2o-dps/.hpc-local/
+o2o-dps/.local/
+
+# Large datasets, offline corpora, simulation dumps, archives, PDFs
+o2o-dps/offline_data/
+o2o-dps/bin/
+o2o-dps/results/
+dps board/
+ScienceDirect_articles*.zip
+*.jsonl
+*.jsonl.zst
+*.zst
+*.gz
+*.zip
+*.tar
+*.tar.gz
+*.pdf
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+
+# Local conversation history exports (may contain local IDE tab context)
+docs/codex_history/
+reviews/
+
+# Third-party upstream repositories & addon distributions (keep our patches/adapters)
+Cat/
+Cat2/
+Cat2_new/
+Contra/
+Contra_new/
+wowsims-turtle/
+.research_chronicle_004acd/
+.research_chronicle_companion/
+node_modules/

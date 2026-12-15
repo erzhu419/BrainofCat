@@ -1,0 +1,25 @@
+## Interface: 11200
+## Title: |cff6bc7e0BrainOfCat|r O2O Policy Brain
+## Title-zhCN: |cff6bc7e0BrainOfCat|r O2O 策略大脑
+## Notes: Cat2 狂暴战 O2O PolicyBrain 独立扩展
+## Author: BrainOfCat Project
+## Version: 0.1.0
+## Dependencies: Cat2
+## SavedVariablesPerCharacter: BrainOfCatCharacterDB
+
+addon\Runtime.lua
+addon\O2OWarriorActionCards.lua
+addon\FuryWarriorBaseline.lua
+addon\GeneratedPolicy.lua
+addon\FuryCombinedCandidateShadowV1.lua
+addon\O2OPolicyBrainCard.lua
+addon\Cat2ZeroConfigBridge.lua
+addon\CalibrationLogger.lua
+addon\CalibrationTasks.lua
+addon\TimerCalibrationCampaign.lua
+addon\TimerCalibrationDebug.lua
+addon\ContraMacroQueueProbe.lua
+addon\ShadowCheckpoint.lua
+addon\ShadowCheckpointSmoke.lua
+addon\ShadowPairExport.lua
+addon\ExpertTrace.lua

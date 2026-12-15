@@ -1,0 +1,182 @@
+{
+  "schema": "offline_route_d14_complete_source_comparison/v1",
+  "frozen_candidate_id": "d14-g2-block-candidate-0049",
+  "paired_seed_count": 512,
+  "same_complete_cat_endpoints_reproduced": true,
+  "comparisons": [
+    {
+      "baseline_id": "d12-native-inventory-full-source::CAT",
+      "baseline_beaten": false,
+      "nominee_mean_effective_damage": 3705.7910560040727,
+      "baseline_mean_effective_damage": 3643.0273973479357,
+      "nominee_clear_count": 455,
+      "baseline_clear_count": 456,
+      "comparison": {
+        "successor_completion_rate_delta_vs_retention": -0.001953125,
+        "mean_successor_residual_health_fraction_delta_vs_retention": -0.00021355108428445894,
+        "mean_successor_focal_effective_damage_delta_vs_retention": 62.76365865613707,
+        "completion_gate_passed": false,
+        "residual_health_gate_passed": true,
+        "objective_gate_passed": true,
+        "feasible_vs_retention": false,
+        "paired_support": {
+          "rule": {
+            "method": "ONE_SIDED_EXACT_PAIRED_SIGN_TEST",
+            "alternative": "CANDIDATE_BETTER_THAN_RETENTION",
+            "alpha": 0.05,
+            "ties": "EXCLUDED_FROM_EXACT_SIGN_TAIL",
+            "paired_win": "COMPLETION_NOT_WORSE_AND_RESIDUAL_NOT_WORSE_AND_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_HIGHER",
+            "paired_loss": "COMPLETION_WORSE_OR_RESIDUAL_WORSE_OR_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_LOWER",
+            "zero_decisive_pairs_pass": false,
+            "aggregate_objective_gate": "MEAN_SUCCESSOR_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_GT_RETENTION",
+            "selection_interpretation": "NOMINATION_ONLY",
+            "heldout_interpretation": "PROMOTION_DECISION_NO_RESELECTION"
+          },
+          "seed_pair_count": 512,
+          "paired_win_count": 46,
+          "paired_tie_count": 451,
+          "paired_loss_count": 15,
+          "decisive_pair_count": 61,
+          "one_sided_exact_sign_pvalue": 4.418778163779377e-05,
+          "gate_passed": true,
+          "ineligible_reason": null
+        },
+        "paired_support_gate_passed": true,
+        "eligible_for_heldout_nomination": false,
+        "ineligible_reason": "AGGREGATE_SAFETY_GATE_FAILED"
+      },
+      "paired_mean_damage_support": {
+        "method": "PAIRED_PERCENTILE_BOOTSTRAP_MEAN_DAMAGE_DELTA",
+        "seed_pair_count": 512,
+        "mean_damage_delta": 62.763658656136826,
+        "confidence_level": 0.95,
+        "confidence_interval_lower": 35.35152320213308,
+        "confidence_interval_upper": 91.81952206552982,
+        "bootstrap_draw_count": 20000,
+        "bootstrap_rng_seed": 2026102801,
+        "paired_damage_win_count": 46,
+        "paired_damage_loss_count": 15,
+        "paired_damage_tie_count": 451,
+        "paired_damage_win_rate": 0.08984375,
+        "gate_passed": true
+      }
+    },
+    {
+      "baseline_id": "d12-native-inventory-full-source::CONTRA_NEW",
+      "baseline_beaten": true,
+      "nominee_mean_effective_damage": 3705.7910560040727,
+      "baseline_mean_effective_damage": 3320.1955447715122,
+      "nominee_clear_count": 455,
+      "baseline_clear_count": 452,
+      "comparison": {
+        "successor_completion_rate_delta_vs_retention": 0.005859375,
+        "mean_successor_residual_health_fraction_delta_vs_retention": -0.000743811891312493,
+        "mean_successor_focal_effective_damage_delta_vs_retention": 385.5955112325605,
+        "completion_gate_passed": true,
+        "residual_health_gate_passed": true,
+        "objective_gate_passed": true,
+        "feasible_vs_retention": true,
+        "paired_support": {
+          "rule": {
+            "method": "ONE_SIDED_EXACT_PAIRED_SIGN_TEST",
+            "alternative": "CANDIDATE_BETTER_THAN_RETENTION",
+            "alpha": 0.05,
+            "ties": "EXCLUDED_FROM_EXACT_SIGN_TAIL",
+            "paired_win": "COMPLETION_NOT_WORSE_AND_RESIDUAL_NOT_WORSE_AND_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_HIGHER",
+            "paired_loss": "COMPLETION_WORSE_OR_RESIDUAL_WORSE_OR_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_LOWER",
+            "zero_decisive_pairs_pass": false,
+            "aggregate_objective_gate": "MEAN_SUCCESSOR_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_GT_RETENTION",
+            "selection_interpretation": "NOMINATION_ONLY",
+            "heldout_interpretation": "PROMOTION_DECISION_NO_RESELECTION"
+          },
+          "seed_pair_count": 512,
+          "paired_win_count": 355,
+          "paired_tie_count": 0,
+          "paired_loss_count": 157,
+          "decisive_pair_count": 512,
+          "one_sided_exact_sign_pvalue": 5.80725299309155e-19,
+          "gate_passed": true,
+          "ineligible_reason": null
+        },
+        "paired_support_gate_passed": true,
+        "eligible_for_heldout_nomination": true,
+        "ineligible_reason": null
+      },
+      "paired_mean_damage_support": {
+        "method": "PAIRED_PERCENTILE_BOOTSTRAP_MEAN_DAMAGE_DELTA",
+        "seed_pair_count": 512,
+        "mean_damage_delta": 385.5955112325603,
+        "confidence_level": 0.95,
+        "confidence_interval_lower": 300.4190276465133,
+        "confidence_interval_upper": 469.88779686908464,
+        "bootstrap_draw_count": 20000,
+        "bootstrap_rng_seed": 2026102801,
+        "paired_damage_win_count": 355,
+        "paired_damage_loss_count": 157,
+        "paired_damage_tie_count": 0,
+        "paired_damage_win_rate": 0.693359375,
+        "gate_passed": true
+      }
+    },
+    {
+      "baseline_id": "d12-native-inventory-full-source::CONTRA_DEPLOYED",
+      "baseline_beaten": true,
+      "nominee_mean_effective_damage": 3705.7910560040727,
+      "baseline_mean_effective_damage": 2697.0622753065395,
+      "nominee_clear_count": 455,
+      "baseline_clear_count": 446,
+      "comparison": {
+        "successor_completion_rate_delta_vs_retention": 0.017578125,
+        "mean_successor_residual_health_fraction_delta_vs_retention": -0.001512949047881091,
+        "mean_successor_focal_effective_damage_delta_vs_retention": 1008.7287806975332,
+        "completion_gate_passed": true,
+        "residual_health_gate_passed": true,
+        "objective_gate_passed": true,
+        "feasible_vs_retention": true,
+        "paired_support": {
+          "rule": {
+            "method": "ONE_SIDED_EXACT_PAIRED_SIGN_TEST",
+            "alternative": "CANDIDATE_BETTER_THAN_RETENTION",
+            "alpha": 0.05,
+            "ties": "EXCLUDED_FROM_EXACT_SIGN_TAIL",
+            "paired_win": "COMPLETION_NOT_WORSE_AND_RESIDUAL_NOT_WORSE_AND_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_HIGHER",
+            "paired_loss": "COMPLETION_WORSE_OR_RESIDUAL_WORSE_OR_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_LOWER",
+            "zero_decisive_pairs_pass": false,
+            "aggregate_objective_gate": "MEAN_SUCCESSOR_FOCAL_EFFECTIVE_DAMAGE_STRICTLY_GT_RETENTION",
+            "selection_interpretation": "NOMINATION_ONLY",
+            "heldout_interpretation": "PROMOTION_DECISION_NO_RESELECTION"
+          },
+          "seed_pair_count": 512,
+          "paired_win_count": 428,
+          "paired_tie_count": 1,
+          "paired_loss_count": 83,
+          "decisive_pair_count": 511,
+          "one_sided_exact_sign_pvalue": 2.557251301542089e-57,
+          "gate_passed": true,
+          "ineligible_reason": null
+        },
+        "paired_support_gate_passed": true,
+        "eligible_for_heldout_nomination": true,
+        "ineligible_reason": null
+      },
+      "paired_mean_damage_support": {
+        "method": "PAIRED_PERCENTILE_BOOTSTRAP_MEAN_DAMAGE_DELTA",
+        "seed_pair_count": 512,
+        "mean_damage_delta": 1008.7287806975328,
+        "confidence_level": 0.95,
+        "confidence_interval_lower": 909.8708074121139,
+        "confidence_interval_upper": 1107.8264295184886,
+        "bootstrap_draw_count": 20000,
+        "bootstrap_rng_seed": 2026102801,
+        "paired_damage_win_count": 428,
+        "paired_damage_loss_count": 83,
+        "paired_damage_tie_count": 1,
+        "paired_damage_win_rate": 0.8359375,
+        "gate_passed": true
+      }
+    }
+  ],
+  "all_complete_source_baselines_beaten": false,
+  "nominee_reselection_allowed": false,
+  "primary_cat_promotion_decision": "NOT_PROMOTED"
+}

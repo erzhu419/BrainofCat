@@ -1,0 +1,14 @@
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_player
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_player_100sp
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_player_10cc
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_player_10hs
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_player_5hc
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_moon_idol
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_tidal_idol
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_t3_4piece
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_t3_6piece
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_t3_8piece
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_t3_5piece
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_sapphiron_essence
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_dual_trinkets
+python run_multiple_tests.py 300 -n 500 -s eclipse_optimization_rotation -t druid_balance_spec -j 50 -q -p druid_elune_scythe

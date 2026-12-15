@@ -1,0 +1,85 @@
+{
+  "schema": "o2o_review_ablation_proposal/v1",
+  "status": "PROPOSED_NOT_EXECUTED_NOT_REGISTERED",
+  "reviewed_commit": "cde48da22c774ddb3e020531e8a47f9c1229852e",
+  "question": "Separate Death Wish scheduling, Cleave queue mutation and their interaction from short-cooldown rotation gains.",
+  "parent": "frozen V8 proposal-005 on contra_turtle_burst__rage / live_bonereaver",
+  "cells": [
+    {
+      "id": "A0",
+      "parent": "exact Cat",
+      "death_wish_mutation": false,
+      "cleave_mutation": false
+    },
+    {
+      "id": "A1",
+      "parent": "exact Cat",
+      "death_wish_mutation": true,
+      "cleave_mutation": false
+    },
+    {
+      "id": "A2",
+      "parent": "exact Cat",
+      "death_wish_mutation": false,
+      "cleave_mutation": true
+    },
+    {
+      "id": "A3",
+      "parent": "exact Cat",
+      "death_wish_mutation": true,
+      "cleave_mutation": true,
+      "require": "exactly reproduce frozen V8 program"
+    },
+    {
+      "id": "A4",
+      "parent": "Cat",
+      "control": "same observably triggered burst/queue planner; no additional short-CD rotation modifications"
+    },
+    {
+      "id": "A5",
+      "parent": "deployed Contra",
+      "control": "same inventory and external burst/queue planner, preserving source rotation and provenance"
+    },
+    {
+      "id": "A6",
+      "parent": "Contra260817",
+      "control": "same inventory and external burst/queue planner, preserving source rotation and provenance"
+    }
+  ],
+  "common_conditions": [
+    "exact build and inventory",
+    "precombat state",
+    "same mechanism and environment version",
+    "one actuator model per panel",
+    "predeclared exogenous randomization blocks",
+    "failure handling and scoring definition"
+  ],
+  "required_metrics": [
+    "per-seed own effective damage",
+    "per-wave and full-route elapsed time",
+    "paired deltas",
+    "intervention frequency",
+    "DW timing and useful uptime",
+    "Cleave accepted/queued/resolved outcomes",
+    "Battle Shout timing/uptime",
+    "MH/OH timing",
+    "remaining rage and cooldowns",
+    "all failure and fallback reasons"
+  ],
+  "additional_panels": [
+    "original event-driven model for reproduction",
+    "shared external press clock and measured execution conditions",
+    "pre-shouted versus no initial shout",
+    "DW initially ready versus unavailable",
+    "different HP/armor/team strengths",
+    "event-driven versus fixed second-wave start"
+  ],
+  "statistical_notes": [
+    "New outcomes are required; reviewed heldout sets cannot be relabeled as untouched.",
+    "Choose sample budgets before outcomes or use a valid sequential design; do not stop solely when p passes.",
+    "Fresh seeds on two fixed waves test RNG generalization, not new-wave, new-build or live-game generalization.",
+    "Within-state joint mutation must be validated in actual operation order; separate legality flags are insufficient."
+  ],
+  "interaction_definition": "I = J(A3)-J(A1)-J(A2)+J(A0)",
+  "no_native_runtime_or_hpc_execution_performed": true
+}

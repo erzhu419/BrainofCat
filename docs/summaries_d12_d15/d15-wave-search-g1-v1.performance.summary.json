@@ -1,0 +1,254 @@
+{
+  "schema": "development_offline_route_d15_performance_summary/v1",
+  "campaign_id": "d15-wave-search-g1-v1",
+  "scheduler_status_counts": {
+    "done": 256
+  },
+  "completed_shards": 256,
+  "evaluated_lanes": 33536,
+  "technical_valid_lane_count": 31947,
+  "technical_invalid_lane_count": 1589,
+  "technically_valid_but_undefined_rate_count": 0,
+  "scheduler_lifecycle": {
+    "first_start_utc": "2026-10-11T08:55:36.671667+00:00",
+    "latest_marked_finish_utc": "2026-10-11T09:32:19.124348+00:00",
+    "wall_span_s_including_finish_detection": 2202.453
+  },
+  "native_file_timeline": {
+    "estimated_first_start_utc": "2026-10-11T08:59:49.506969+00:00",
+    "last_file_commit_utc": "2026-10-11T09:36:20.580896+00:00",
+    "estimated_wall_span_s": 2191.074,
+    "source": "shared-filesystem mtime minus recorded elapsed; do not mix absolute times with WSL lifecycle clock"
+  },
+  "allocated_cpu4_slot_seconds_proxy": 636993.8,
+  "lane_wall_seconds_sum_proxy": 627608.377,
+  "cpu_time_is_measured": false,
+  "cpu_proxy_definition": "sum(shard.elapsed_s * shard.lane_workers) is allocated-slot time proxy; summed lane wall_seconds also includes wait/I/O, neither is measured CPU time",
+  "invalid_reason_counts": {
+    "ResponsiveTeamBridgeAdapterV1Error: bridge authoritative health differs from synchronized model prefix": 1237,
+    "CausalActionProgramError: optional off-GCD prefix is advertised as GCD-triggering": 352
+  },
+  "scenes": [
+    {
+      "scene_id": "d15-wave70-single-short::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_ZERO_RAGE",
+      "shard_count": 32,
+      "elapsed_median_s": 207.144,
+      "elapsed_max_s": 311.007,
+      "elapsed_total_s": 6566.791,
+      "allocated_cpu4_slot_seconds_proxy": 26267.164,
+      "lane_wall_seconds_sum_proxy": 25803.86,
+      "technical_valid_lane_count": 4192,
+      "technical_invalid_lane_count": 0,
+      "invalid_counts": {
+        "health_prefix_mismatch": 0,
+        "optional_off_gcd_advertised_as_gcd": 0
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 0,
+        "CONTRA_DEPLOYED": 0
+      }
+    },
+    {
+      "scene_id": "d15-wave70-single-short::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_35_RAGE_PENDING_GCD_BT",
+      "shard_count": 32,
+      "elapsed_median_s": 211.183,
+      "elapsed_max_s": 272.48,
+      "elapsed_total_s": 6541.011,
+      "allocated_cpu4_slot_seconds_proxy": 26164.044,
+      "lane_wall_seconds_sum_proxy": 25667.437,
+      "technical_valid_lane_count": 4192,
+      "technical_invalid_lane_count": 0,
+      "invalid_counts": {
+        "health_prefix_mismatch": 0,
+        "optional_off_gcd_advertised_as_gcd": 0
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 0,
+        "CONTRA_DEPLOYED": 0
+      }
+    },
+    {
+      "scene_id": "d15-wave69-three-medium::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_ZERO_RAGE",
+      "shard_count": 32,
+      "elapsed_median_s": 741.956,
+      "elapsed_max_s": 854.539,
+      "elapsed_total_s": 22121.945,
+      "allocated_cpu4_slot_seconds_proxy": 88487.78,
+      "lane_wall_seconds_sum_proxy": 87135.569,
+      "technical_valid_lane_count": 3636,
+      "technical_invalid_lane_count": 556,
+      "invalid_counts": {
+        "health_prefix_mismatch": 556,
+        "optional_off_gcd_advertised_as_gcd": 0
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 9,
+        "CONTRA_NEW": 11,
+        "CONTRA_DEPLOYED": 8
+      }
+    },
+    {
+      "scene_id": "d15-wave69-three-medium::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_35_RAGE_PENDING_GCD_BT",
+      "shard_count": 32,
+      "elapsed_median_s": 668.715,
+      "elapsed_max_s": 782.996,
+      "elapsed_total_s": 21330.799,
+      "allocated_cpu4_slot_seconds_proxy": 85323.196,
+      "lane_wall_seconds_sum_proxy": 84314.212,
+      "technical_valid_lane_count": 3584,
+      "technical_invalid_lane_count": 608,
+      "invalid_counts": {
+        "health_prefix_mismatch": 608,
+        "optional_off_gcd_advertised_as_gcd": 0
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 32,
+        "CONTRA_DEPLOYED": 0
+      }
+    },
+    {
+      "scene_id": "d15-short-multiple::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_ZERO_RAGE",
+      "shard_count": 32,
+      "elapsed_median_s": 198.27,
+      "elapsed_max_s": 249.955,
+      "elapsed_total_s": 6225.577,
+      "allocated_cpu4_slot_seconds_proxy": 24902.308,
+      "lane_wall_seconds_sum_proxy": 24417.037,
+      "technical_valid_lane_count": 4140,
+      "technical_invalid_lane_count": 52,
+      "invalid_counts": {
+        "health_prefix_mismatch": 52,
+        "optional_off_gcd_advertised_as_gcd": 0
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 1,
+        "CONTRA_DEPLOYED": 1
+      }
+    },
+    {
+      "scene_id": "d15-short-multiple::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_35_RAGE_PENDING_GCD_BT",
+      "shard_count": 32,
+      "elapsed_median_s": 170.582,
+      "elapsed_max_s": 215.154,
+      "elapsed_total_s": 5512.939,
+      "allocated_cpu4_slot_seconds_proxy": 22051.756,
+      "lane_wall_seconds_sum_proxy": 21570.127,
+      "technical_valid_lane_count": 4192,
+      "technical_invalid_lane_count": 0,
+      "invalid_counts": {
+        "health_prefix_mismatch": 0,
+        "optional_off_gcd_advertised_as_gcd": 0
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 0,
+        "CONTRA_DEPLOYED": 0
+      }
+    },
+    {
+      "scene_id": "d15-long-multiple::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_ZERO_RAGE",
+      "shard_count": 32,
+      "elapsed_median_s": 1471.417,
+      "elapsed_max_s": 1671.293,
+      "elapsed_total_s": 46989.346,
+      "allocated_cpu4_slot_seconds_proxy": 187957.384,
+      "lane_wall_seconds_sum_proxy": 185524.181,
+      "technical_valid_lane_count": 4027,
+      "technical_invalid_lane_count": 165,
+      "invalid_counts": {
+        "health_prefix_mismatch": 5,
+        "optional_off_gcd_advertised_as_gcd": 160
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 0,
+        "CONTRA_DEPLOYED": 0
+      }
+    },
+    {
+      "scene_id": "d15-long-multiple::NORMAL_SHOUT_PERSISTENT_HYPOTHESIS::CONTROLLED_35_RAGE_PENDING_GCD_BT",
+      "shard_count": 32,
+      "elapsed_median_s": 1386.87,
+      "elapsed_max_s": 1568.226,
+      "elapsed_total_s": 43960.042,
+      "allocated_cpu4_slot_seconds_proxy": 175840.168,
+      "lane_wall_seconds_sum_proxy": 173175.954,
+      "technical_valid_lane_count": 3984,
+      "technical_invalid_lane_count": 208,
+      "invalid_counts": {
+        "health_prefix_mismatch": 16,
+        "optional_off_gcd_advertised_as_gcd": 192
+      },
+      "baseline_invalid_seed_count": {
+        "CAT": 0,
+        "CONTRA_NEW": 0,
+        "CONTRA_DEPLOYED": 0
+      }
+    }
+  ],
+  "resource_probe": [
+    {
+      "name": "node001",
+      "alive": true,
+      "free_cpu": 96,
+      "total_cpu": 96,
+      "free_ram_mb": 183523,
+      "loadavg": 0.32
+    },
+    {
+      "name": "node002",
+      "alive": true,
+      "free_cpu": 45,
+      "total_cpu": 96,
+      "free_ram_mb": 158091,
+      "loadavg": 51.15
+    },
+    {
+      "name": "node003",
+      "alive": true,
+      "free_cpu": 0,
+      "total_cpu": 96,
+      "free_ram_mb": 149083,
+      "loadavg": 98.54
+    },
+    {
+      "name": "node004",
+      "alive": true,
+      "free_cpu": 96,
+      "total_cpu": 96,
+      "free_ram_mb": 184444,
+      "loadavg": 0.03
+    },
+    {
+      "name": "node005",
+      "alive": true,
+      "free_cpu": 96,
+      "total_cpu": 96,
+      "free_ram_mb": 183835,
+      "loadavg": 0
+    },
+    {
+      "name": "node006",
+      "alive": true,
+      "free_cpu": 96,
+      "total_cpu": 96,
+      "free_ram_mb": 184342,
+      "loadavg": 0.08
+    }
+  ],
+  "g2_recommendation": {
+    "ready_to_launch": false,
+    "blocked_on": "repair G1 reachable mechanism invalids and confirm native proof",
+    "lane_workers": 4,
+    "scheduler_cpu": 4,
+    "scheduler_ram_mb": 4096,
+    "GOMAXPROCS": 1,
+    "placement": "soft preferred with allowed node001-node006; do not hard-pin saturated node003",
+    "submission_order": "long-multiple first, medium second, short last to reduce long tail; frozen scene panels/seed pairs need not change"
+  },
+  "native_rows_returned": false
+}

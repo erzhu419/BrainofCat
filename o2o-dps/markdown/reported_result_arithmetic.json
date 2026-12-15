@@ -1,0 +1,45 @@
+{
+  "kind": "ARITHMETIC_FROM_REPORTED_SUMMARY_NOT_NEW_ROLLOUT",
+  "repository_commit": "cde48da22c774ddb3e020531e8a47f9c1229852e",
+  "source": "UPPER_KARA_CAUSAL_V8_2026-09-20.md",
+  "reported_mean_effective_damage": {
+    "candidate": 19376.12,
+    "cat": 17052.97,
+    "contra_deployed": 13268.21,
+    "contra260817": 13593.44
+  },
+  "differences_from_rounded_report": {
+    "cat": {
+      "damage_delta": 2323.15,
+      "relative_pct": 13.623140133360923
+    },
+    "contra_deployed": {
+      "damage_delta": 6107.91,
+      "relative_pct": 46.03416738203572
+    },
+    "contra260817": {
+      "damage_delta": 5782.68,
+      "relative_pct": 42.540225285137524
+    }
+  },
+  "cat_win_tie_loss": {
+    "wins": 163,
+    "ties": 42,
+    "losses": 51,
+    "n": 256,
+    "win_fraction": 0.63671875,
+    "loss_fraction": 0.19921875
+  },
+  "cat_reported_damage_delta_ci95": [
+    1859.26,
+    2787.03
+  ],
+  "scope": "one build, one selected loadout, composed two-source-wave model; six fixed arrival conditions",
+  "not_verified_here": [
+    "raw seed rows",
+    "reported CI recomputation",
+    "native bridge rerun",
+    "source Lua parity",
+    "live-game superiority"
+  ]
+}

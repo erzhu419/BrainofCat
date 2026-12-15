@@ -120,11 +120,11 @@ class SimulatorBridgeDynamicV5(_v4.SimulatorBridgeDynamicV4):
         config: _v4.DynamicTargetSemanticsConfigV4,
         player_state: PlayerStateCheckpointV1,
     ) -> _v4.DynamicLoadResultV4:
+        self._clear_dynamic_bindings()
         if not isinstance(config, _v4.DynamicTargetSemanticsConfigV4):
             raise TypeError("config must be DynamicTargetSemanticsConfigV4")
         if not isinstance(player_state, PlayerStateCheckpointV1):
             raise TypeError("player_state must be PlayerStateCheckpointV1")
-        self._dynamic_binding = None
         request_copy = _v2._strict_json_object_v2(request, "RaidSimRequest")
         _v4._validate_request_binding_v4(request_copy, config)
         response = self._request(
@@ -155,7 +155,7 @@ class SimulatorBridgeDynamicV5(_v4.SimulatorBridgeDynamicV4):
         for cooldown in player_state.cooldowns:
             observed = actions.get((cooldown.spell_id, cooldown.tag))
             if observed != cooldown.remaining_ms:
-                self._dynamic_binding = None
+                self._clear_dynamic_bindings()
                 raise SimBridgeProtocolError(
                     f"restored cooldown {(cooldown.spell_id, cooldown.tag)} "
                     f"is {observed!r} ms, expected {cooldown.remaining_ms} ms"

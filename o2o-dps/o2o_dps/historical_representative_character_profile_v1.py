@@ -30,6 +30,7 @@ from .historical_representative_build_selector_v1 import (
     HistoricalRepresentativeBuildSelectorError,
     _exact_features,
 )
+from .manifest_paths import resolve_manifest_path
 from .wowsims_profile import ProfileSelection
 
 
@@ -86,10 +87,6 @@ def _declared_file(
     relocated: str | Path | None = None,
 ) -> Path:
     text = _trimmed_text(value, label=label)
-    candidate = Path(text).expanduser()
-    if not candidate.is_absolute():
-        candidate = base / candidate
-    resolved = candidate.resolve()
     if relocated is not None:
         relocated_path = Path(relocated).expanduser().resolve()
         if not relocated_path.is_file():
@@ -112,6 +109,10 @@ def _declared_file(
                 f"{label} relocated path does not match its declared locator"
             )
         return relocated_path
+    try:
+        resolved = resolve_manifest_path(text, base=base)
+    except ValueError as error:
+        raise HistoricalRepresentativeCharacterProfileV1Error(f"{label} {error}") from error
     if not resolved.is_file():
         raise HistoricalRepresentativeCharacterProfileV1Error(
             f"{label} does not exist: {resolved}"

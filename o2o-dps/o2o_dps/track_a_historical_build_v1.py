@@ -49,6 +49,7 @@ class TrackATargetV1:
     classification: str
     name: str
     max_hp: float
+    allowed_schools: tuple[str, ...] | None = None
 
     def __post_init__(self) -> None:
         if not all(isinstance(s, str) and s.strip() for s in (self.guid, self.name)):
@@ -194,6 +195,8 @@ def build_track_a_historical_v1(
     background_damage_events: Sequence[BackgroundDamageEventV1] = (),
     attackability_events: Sequence[DynamicAttackabilityEventV2] = (),
     route_gates: RouteDeathGateConfigV1 | None = None,
+    initial_stance: str | None = None,
+    v30_calibration: dict | None = None,
 ) -> TrackAHistoricalBuildV1:
     """Build inputs for load(request), load_dynamic_v4 or load_dynamic_v6.
 
@@ -207,6 +210,8 @@ def build_track_a_historical_v1(
         raise ValueError("base_armor must be finite and nonnegative")
     if isinstance(starting_rage, bool) or not 0 <= starting_rage <= 100:
         raise ValueError("starting_rage must be in [0, 100]")
+    if initial_stance is not None:
+        stance = initial_stance
     if stance not in ("WarriorStanceBattle", "WarriorStanceBerserker"):
         raise ValueError("expected an opening Battle or Berserker stance")
     if armor_mode is None:
@@ -224,12 +229,20 @@ def build_track_a_historical_v1(
             replace(event, schedule_index=event.schedule_index + len(locks))
             for event in attackability_events
         )
+    if v30_calibration is not None and target_registry:
+        schools = {str(t.target_index): list(t.allowed_schools)
+                   for t in target_registry if t.allowed_schools}
+        if schools:
+            v30_calibration = {**v30_calibration, "target_allowed_schools": {
+                **schools, **v30_calibration.get("target_allowed_schools", {}),
+            }}
     dynamic = DynamicTargetSemanticsConfigV4(
         target_health=tuple(DynamicTargetHealthV4(i, hp, hp) for i, hp in enumerate(target_health)),
         idle_advance_horizon_ms=duration_ms,
         effective_armor_events=tuple(effective_armor_events),
         background_damage_events=tuple(background_damage_events),
         attackability_events=locks + tuple(attackability_events),
+        track_a_v30_calibration=v30_calibration,
     )
     if route_gates is not None:
         route_gates.validate_against(dynamic)

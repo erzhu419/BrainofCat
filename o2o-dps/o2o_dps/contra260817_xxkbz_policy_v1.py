@@ -11,7 +11,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 from .track_a_native_capabilities_v1 import (
-    ACTION_RESOURCES, RESOURCE_ACTION_KEYS, SWEEPING_COST, TRINKET_ACTIVATION_MAP, TrackAStateV1,
+    ACTION_RESOURCES, RESOURCE_ACTION_KEYS, TRINKET_ACTIVATION_MAP, TrackAStateV1,
 )
 
 _WW = "warrior.whirlwind"
@@ -161,7 +161,7 @@ class ContraXXKBZProfileV1:
         if self.burst_enabled:
             keys.update(ACTION_RESOURCES[k] for k in _burst(state, self) if k in ACTION_RESOURCES)
         if (state.melee_count > 1 and _wants_sweeping(state, self)
-                and state.stance == "battle" and state.rage >= SWEEPING_COST):
+                and state.stance == "battle" and state.rage >= state.sweeping_strikes_cost):
             keys.add("sweeping_strikes")
         if (self.bloodrage_enabled and state.in_combat and state.distance_yards <= 5
                 and "warrior.enrage" not in state.buffs):
@@ -369,14 +369,13 @@ def _attempts(s: TrackAStateV1, p: ContraXXKBZProfileV1, aoe: bool) -> Iterator[
     if aoe and _wants_sweeping(s, p):
         if p.sweeping_stance_mode == "source_faithful":
             # XXKBZ_B attempts Sweep, then Berserker even if Sweep failed.
-            if s.stance == "battle" and s.rage >= SWEEPING_COST:
+            if s.stance == "battle" and s.rage >= s.sweeping_strikes_cost:
                 yield _SWEEP
         else:
-            # Native v29 needs Battle and 30 rage. Tactical Mastery keeps
-            # only 25 on the switch, so pool until the next swing/rage tick.
+            # Tactical Mastery keeps at most 25. Pool only below the live cost.
             if s.stance != "battle":
                 yield "warrior.battle_stance"
-            elif s.rage >= SWEEPING_COST:
+            elif s.rage >= s.sweeping_strikes_cost:
                 yield _SWEEP
             return
     if s.stance != "berserker":
@@ -396,6 +395,8 @@ def choose_contra_xxkbz_action(
     state: TrackAStateV1, profile: ContraXXKBZProfileV1 = ContraXXKBZProfileV1(),
 ) -> str | None:
     """Return one ready canonical action, stop_cast, or None to wait."""
+    if state.physical_retarget:
+        return state.physical_retarget
     aoe = contra_xxkbz_mode(state) == "XXKBZ_B"
     if state.slam_remaining_ms > 0:
         return "stop_cast" if _stop_slam(state, aoe) else None

@@ -20,6 +20,11 @@ import statistics
 import sys
 from typing import Any
 
+if __package__:
+    from .manifest_paths import resolve_manifest_path
+else:  # Standalone CLI
+    from manifest_paths import resolve_manifest_path
+
 
 SCHEMA = "fury_timer_source_recovery_summary/v1"
 SCHEMA_VERSION = 1
@@ -189,8 +194,11 @@ def _linked_trace_path(
         isinstance(raw_bundle, str) and bool(raw_bundle.strip()),
         f"composite.{bundle_key} must be a path",
     )
-    trace = Path(raw_trace).expanduser().resolve()
-    expected = Path(raw_bundle).expanduser().resolve() / "trace.jsonl"
+    try:
+        trace = resolve_manifest_path(raw_trace)
+        expected = resolve_manifest_path(raw_bundle) / "trace.jsonl"
+    except ValueError as error:
+        raise FuryTimerSourceRecoverySummaryError(f"composite {key} {error}") from error
     _require(
         _path_key(trace) == _path_key(expected),
         f"composite {key} does not link exactly to {bundle_key}/trace.jsonl",

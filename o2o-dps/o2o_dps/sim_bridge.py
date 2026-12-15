@@ -20,9 +20,11 @@ import math
 import os
 from pathlib import Path
 import re
+import select
 import struct
 import subprocess
 import threading
+import time
 from typing import Any, Mapping, Sequence
 
 
@@ -448,8 +450,15 @@ class SimulatorBridge:
         arguments: Sequence[str] = (),
         cwd: str | os.PathLike[str] | None = None,
         environment: Mapping[str, str] | None = None,
+        response_timeout_s: float | None = 60.0,
     ) -> None:
+        if response_timeout_s is not None and (
+            not math.isfinite(response_timeout_s) or response_timeout_s <= 0
+        ):
+            raise ValueError("response_timeout_s must be finite and positive or None")
+        self._response_timeout_s = response_timeout_s
         executable_path = Path(executable)
+        self.executable_path = (Path(cwd or ".") / executable_path).resolve()
         if isinstance(arguments, (str, bytes)) or not isinstance(arguments, Sequence):
             raise TypeError("arguments must be a sequence of strings")
         if any(not isinstance(value, str) or not value.strip() for value in arguments):
@@ -961,6 +970,10 @@ class SimulatorBridge:
         return self
 
     def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:
+        if isinstance(exc, TimeoutError) and self._process.poll() is None:
+            # A caller's watchdog interrupted an RPC. Do not wait for another reply.
+            self._process.kill()
+            self._process.wait(timeout=2)
         self.close()
 
     def _drain_stderr(self) -> None:
@@ -970,6 +983,34 @@ class SimulatorBridge:
                 self._stderr_tail.append(line.rstrip())
         except (OSError, ValueError):
             return
+
+    def _read_response(self, command: str) -> str:
+        stdout = self._process.stdout
+        timeout = self._response_timeout_s
+        if timeout is None or os.name != "posix" or not hasattr(stdout, "fileno"):
+            return stdout.readline()
+
+        # A readable pipe can contain only a partial line. Apply one deadline
+        # to every chunk, avoiding a blocking readline after the first byte.
+        fd = stdout.fileno()
+        deadline = time.monotonic() + timeout
+        chunks = []
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+                self._process.kill()
+                self._process.wait(timeout=2)
+                raise SimBridgeProtocolError(
+                    f"simulator bridge response timeout after {timeout:g}s for {command}"
+                    f"{self._stderr_suffix()}"
+                )
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            if b"\n" in chunk:
+                break
+        return b"".join(chunks).decode("utf-8", errors="replace")
 
     def _request(self, command: str, **payload: Any) -> JSONMap:
         if self._closed:
@@ -989,6 +1030,8 @@ class SimulatorBridge:
             try:
                 self._process.stdin.write(encoded + "\n")
                 self._process.stdin.flush()
+            except TimeoutError:
+                raise
             except (BrokenPipeError, OSError, ValueError) as error:
                 exit_code = self._process.poll()
                 detail = "unknown" if exit_code is None else str(exit_code)
@@ -997,7 +1040,7 @@ class SimulatorBridge:
                     f"(exit code {detail}){self._stderr_suffix()}"
                 ) from error
 
-            line = self._process.stdout.readline()
+            line = self._read_response(command)
 
         if line == "":
             exit_code = self._process.poll()

@@ -6,7 +6,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 from .track_a_native_capabilities_v1 import (
-    ACTION_RESOURCES, SLAM_COST, SWEEPING_COST, TRINKET_ACTIVATION_MAP, TrackAStateV1,
+    ACTION_RESOURCES, SLAM_COST, TRINKET_ACTIVATION_MAP, TrackAStateV1,
 )
 
 _WW = "warrior.whirlwind"
@@ -76,11 +76,11 @@ class WarriorEvilProfileV1:
             return set()
         keys = {ACTION_RESOURCES[k] for k in _burst(state, self) if k in ACTION_RESOURCES}
         if (_wants_sweeping(state, self) and state.stance == "battle"
-                and state.rage >= SWEEPING_COST):
+                and state.rage >= state.sweeping_strikes_cost):
             keys.add("sweeping_strikes")
         if state.in_combat:
             if (self.bloodrage_enabled and self.sweeping_stance_mode == "v29_30rage_adapted"
-                    and state.stance == "battle" and state.rage < SWEEPING_COST
+                    and state.stance == "battle" and state.rage < state.sweeping_strikes_cost
                     and _wants_sweeping(state, self)):
                 keys.add("bloodrage")
             if (state.distance_yards <= 5
@@ -131,7 +131,7 @@ def _wants_sweeping(s: TrackAStateV1, p: WarriorEvilProfileV1) -> bool:
         # CatEvent-Warrior.lua:597-612 changes only the attempt threshold.
         threshold = 10 if s.dreadnaught_piece_count >= 2 else 20
         return s.rage >= threshold and (s.stance == "battle" or s.rage < p.sweeping_rage_cap)
-    return s.stance == "battle" or not s.in_combat or SWEEPING_COST <= s.rage < p.sweeping_rage_cap
+    return s.stance == "battle" or not s.in_combat or s.sweeping_strikes_cost <= s.rage < p.sweeping_rage_cap
 
 
 def choose_cat_warrior_evil_action(
@@ -139,6 +139,8 @@ def choose_cat_warrior_evil_action(
     *, once: bool = False,
 ) -> str | None:
     """Choose one native key or control. None means abstain on this press."""
+    if state.physical_retarget:
+        return state.physical_retarget
     s, p = state, profile
     aoe = not once and s.nearby_count > 1
     battle = s.stance == "battle"
@@ -165,7 +167,7 @@ def choose_cat_warrior_evil_action(
     if sweep:
         if not battle:
             return "warrior.battle_stance" if s.ready("warrior.battle_stance") else None
-        if s.rage >= SWEEPING_COST:
+        if s.rage >= s.sweeping_strikes_cost:
             return _SWEEP if s.ready(_SWEEP) else None
         # waitHS: a stance change retains at most 25 rage. Keep Battle
         # through the next rage gain instead of bouncing out at 25.

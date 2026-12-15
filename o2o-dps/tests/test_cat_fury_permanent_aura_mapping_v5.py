@@ -16,7 +16,7 @@ from test_offline_route_baseline_program_v1 import _fixture
 
 
 SHOUT = ActionRef(spell_id=25289)
-TARGET = {"target_index": 0, "target_health_pct": 100,
+TARGET = {"target_index": 0, "target_health_pct": 100, "target_max_health": 200,
           "target_classification": "worldboss", "target_name": "Target 0",
           "target_distance_yards": 3}
 

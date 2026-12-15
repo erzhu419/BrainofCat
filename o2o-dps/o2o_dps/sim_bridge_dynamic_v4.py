@@ -94,6 +94,7 @@ class DynamicTargetSemanticsConfigV4:
     idle_advance_mode: str = _v3.DYNAMIC_IDLE_ADVANCE_MODE_V3
     same_timestamp_order: str = DYNAMIC_SAME_TIMESTAMP_ORDER_V4
     retarget_mode: str = "NEXT_ALIVE_CYCLIC"
+    track_a_v30_calibration: dict | None = None
     content_sha256: str = field(init=False)
 
     def __post_init__(self) -> None:
@@ -147,6 +148,8 @@ class DynamicTargetSemanticsConfigV4:
             "idle_advance_horizon_ms": self.idle_advance_horizon_ms,
             "same_timestamp_order": self.same_timestamp_order,
             "retarget_mode": self.retarget_mode,
+            **({"track_a_v30_calibration": self.track_a_v30_calibration}
+               if self.track_a_v30_calibration is not None else {}),
         }
 
 
@@ -236,7 +239,7 @@ def dynamic_target_semantics_config_from_wire_v4(
     value: Mapping[str, Any],
 ) -> DynamicTargetSemanticsConfigV4:
     try:
-        raw = _v2._exact_mapping(
+        raw = _v2._mapping_with_optional(
             value,
             {
                 "schema",
@@ -250,7 +253,9 @@ def dynamic_target_semantics_config_from_wire_v4(
                 "same_timestamp_order",
                 "retarget_mode",
             },
+            {"track_a_v30_calibration"},
             "dynamic-v4 config",
+            protocol=False,
         )
         if raw["schema"] != DYNAMIC_TARGET_SEMANTICS_SCHEMA_V4:
             raise DynamicV4ConfigError(
@@ -333,26 +338,7 @@ def dynamic_target_semantics_config_from_wire_v4(
                 for index, row in enumerate(attack_rows)
             ),
             effective_armor_events=tuple(
-                DynamicEffectiveArmorEventV2(
-                    schedule_index=_v2._strict_int_field(
-                        _v2._exact_mapping(
-                            row,
-                            {
-                                "schedule_index",
-                                "time_ms",
-                                "target_index",
-                                "effective_armor",
-                            },
-                            f"effective_armor_events[{index}]",
-                        ),
-                        "schedule_index",
-                    ),
-                    time_ms=_v2._strict_int_field(row, "time_ms"),
-                    target_index=_v2._strict_int_field(row, "target_index"),
-                    effective_armor=_v2._number_field(
-                        row, "effective_armor"
-                    ),
-                )
+                _v2._armor_event_from_wire_v2(row, index)
                 for index, row in enumerate(armor_rows)
             ),
             idle_advance_mode=_v2._text_field(raw, "idle_advance_mode"),
@@ -363,9 +349,13 @@ def dynamic_target_semantics_config_from_wire_v4(
                 raw, "same_timestamp_order"
             ),
             retarget_mode=_v2._text_field(raw, "retarget_mode"),
+            track_a_v30_calibration=(
+                _v2._strict_json_object_v2(raw["track_a_v30_calibration"], "track_a_v30_calibration")
+                if "track_a_v30_calibration" in raw else None
+            ),
         )
         digest = _v2._sha256_field(raw, "content_sha256")
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, SimBridgeProtocolError) as error:
         if isinstance(error, DynamicV4ConfigError):
             raise
         raise DynamicV4ConfigError(str(error)) from error
@@ -462,6 +452,8 @@ class DynamicTargetRuntimeStateV4:
     current_health: float
     dead: bool
     death_time_ms: int | None = None
+    base_armor: float | None = None
+    physical_immune: bool = False
 
 
 @dataclass(frozen=True)
@@ -565,11 +557,11 @@ class SimulatorBridgeDynamicV4(_v3.SimulatorBridgeDynamicV3):
         seed: int,
         config: DynamicTargetSemanticsConfigV4,
     ) -> DynamicLoadResultV4:
+        self._clear_dynamic_bindings()
         if not isinstance(request, Mapping):
             raise TypeError("RaidSimRequest must be a mapping")
         if not isinstance(config, DynamicTargetSemanticsConfigV4):
             raise TypeError("config must be DynamicTargetSemanticsConfigV4")
-        self._dynamic_binding = None
         request_copy = _v2._strict_json_object_v2(
             request, "RaidSimRequest"
         )
@@ -656,6 +648,9 @@ class SimulatorBridgeDynamicV4(_v3.SimulatorBridgeDynamicV3):
             receipts=parsed.receipts,
         )
 
+    def _armor_unlock_times_ms(self) -> Mapping[int, int] | None:
+        return None
+
     def dynamic_armor_receipts(
         self, *, cursor: int = 0
     ) -> DynamicArmorReceiptBatchV4 | Any:
@@ -665,21 +660,28 @@ class SimulatorBridgeDynamicV4(_v3.SimulatorBridgeDynamicV3):
             "dynamic_armor_receipts"
         )
         normalized = _v3._strict_nonnegative_int(cursor, "cursor")
-        raw = self._receipt_payload("dynamic_armor_receipts", normalized)
+        # With mixed clocks a cursor is an execution count. Check the full
+        # stream for duplicates and ordering across the cursor boundary.
+        mixed = any(e.relative_to_wave_unlock for e in config.effective_armor_events)
+        start = 0 if mixed else normalized
+        raw = self._receipt_payload("dynamic_armor_receipts", start)
         parsed = _v2._armor_batch_v2(
             _project_envelope_v4_to_v2(raw, config),
-            requested_cursor=normalized,
+            requested_cursor=start,
             generation=generation,
             config=_v2_projection(config),
+            unlock_times_ms=self._armor_unlock_times_ms() if mixed else None,
         )
+        if normalized > parsed.next_cursor:
+            raise SimBridgeProtocolError("armor cursor exceeds receipt stream")
         return DynamicArmorReceiptBatchV4(
             schema=DYNAMIC_TARGET_SEMANTICS_SCHEMA_V4,
             config_digest=config.content_sha256,
             environment_generation=generation,
-            cursor=parsed.cursor,
+            cursor=normalized,
             next_cursor=parsed.next_cursor,
             schedule_complete=parsed.schedule_complete,
-            receipts=parsed.receipts,
+            receipts=parsed.receipts[normalized - start:],
         )
 
     def dynamic_damage_receipts(
@@ -1510,7 +1512,7 @@ def _parse_semantics_state_v4(
                 "current_health",
                 "dead",
             },
-            {"death_time_ms"},
+            {"death_time_ms", "base_armor", "physical_immune"},
             f"dynamic-v4 semantics target[{index}]",
         )
         target = DynamicTargetRuntimeStateV4(
@@ -1519,6 +1521,10 @@ def _parse_semantics_state_v4(
             effective_armor=_v2._nonnegative_number_field(
                 row, "effective_armor"
             ),
+            base_armor=(_v2._nonnegative_number_field(row, "base_armor")
+                        if "base_armor" in row else None),
+            physical_immune=(_v2._strict_bool_field(row, "physical_immune")
+                             if "physical_immune" in row else False),
             maximum_health=_v2._positive_number_field(
                 row, "maximum_health"
             ),

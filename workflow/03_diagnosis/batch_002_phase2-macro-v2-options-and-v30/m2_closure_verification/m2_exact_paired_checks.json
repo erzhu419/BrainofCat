@@ -1,0 +1,368 @@
+{
+  "conf1_fullcat_vs_l8_paired": {
+    "R1-A": {
+      "losses": 12,
+      "mean_delta": 59.6,
+      "p_value": 4.5666107004454105e-07,
+      "wins": 52
+    },
+    "R1-B": {
+      "losses": 32,
+      "mean_delta": 0.15,
+      "p_value": 1.0,
+      "wins": 32
+    },
+    "R1-C": {
+      "losses": 36,
+      "mean_delta": -22.07,
+      "p_value": 0.38173279479333766,
+      "wins": 28
+    },
+    "S4": {
+      "losses": 33,
+      "mean_delta": 6.53,
+      "p_value": 0.9006532462520331,
+      "wins": 31
+    },
+    "S5": {
+      "losses": 34,
+      "mean_delta": 0.3,
+      "p_value": 0.707980754134764,
+      "wins": 30
+    },
+    "S6": {
+      "losses": 18,
+      "mean_delta": 112.96,
+      "p_value": 0.0006173782640671298,
+      "wins": 46
+    },
+    "equal_6": {
+      "losses": 27,
+      "mean_delta": 26.24,
+      "p_value": 0.2604354765766535,
+      "wins": 37
+    }
+  },
+  "conf1_interventions_exact": {
+    "P2_full_cat": {
+      "H1": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3a": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3b_cleave": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3b_ww": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "O1": {
+        "accepted": 937,
+        "accepted_native_submissions": 937,
+        "changed": 1362,
+        "eligible": 12737,
+        "entries": 12516,
+        "waits_acknowledged": 425
+      },
+      "O2": {
+        "accepted": 2316,
+        "accepted_native_submissions": 2316,
+        "changed": 8114,
+        "eligible": 32621,
+        "entries": 6179,
+        "waits_acknowledged": 5798
+      },
+      "O3": {
+        "accepted": 635,
+        "accepted_native_submissions": 635,
+        "changed": 635,
+        "eligible": 7538,
+        "entries": 959,
+        "waits_acknowledged": 0
+      },
+      "O4": {
+        "accepted": 2011,
+        "accepted_native_submissions": 2011,
+        "changed": 3286,
+        "eligible": 9448,
+        "entries": 1154,
+        "waits_acknowledged": 1275
+      },
+      "O5": {
+        "accepted": 38,
+        "accepted_native_submissions": 38,
+        "changed": 40,
+        "eligible": 40,
+        "entries": 40,
+        "waits_acknowledged": 2
+      },
+      "WAIT": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "entries": 0,
+        "waits_acknowledged": 0
+      }
+    },
+    "P2_full_contra": {
+      "H1": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3a": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3b_cleave": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3b_ww": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "O1": {
+        "accepted": 1234,
+        "accepted_native_submissions": 1234,
+        "changed": 2183,
+        "eligible": 18646,
+        "entries": 18413,
+        "waits_acknowledged": 949
+      },
+      "O2": {
+        "accepted": 2269,
+        "accepted_native_submissions": 2269,
+        "changed": 3570,
+        "eligible": 32156,
+        "entries": 5327,
+        "waits_acknowledged": 1301
+      },
+      "O3": {
+        "accepted": 445,
+        "accepted_native_submissions": 445,
+        "changed": 548,
+        "eligible": 7390,
+        "entries": 856,
+        "waits_acknowledged": 103
+      },
+      "O4": {
+        "accepted": 1824,
+        "accepted_native_submissions": 1824,
+        "changed": 2829,
+        "eligible": 8620,
+        "entries": 1081,
+        "waits_acknowledged": 1005
+      },
+      "O5": {
+        "accepted": 94,
+        "accepted_native_submissions": 94,
+        "changed": 156,
+        "eligible": 156,
+        "entries": 156,
+        "waits_acknowledged": 62
+      },
+      "WAIT": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "entries": 0,
+        "waits_acknowledged": 0
+      }
+    },
+    "P2_full_hysteresis": {
+      "H1": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3a": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3b_cleave": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "H3b_ww": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "waits_acknowledged": 0
+      },
+      "O1": {
+        "accepted": 1183,
+        "accepted_native_submissions": 1183,
+        "changed": 2343,
+        "eligible": 16404,
+        "entries": 16189,
+        "waits_acknowledged": 1160
+      },
+      "O2": {
+        "accepted": 2209,
+        "accepted_native_submissions": 2209,
+        "changed": 3812,
+        "eligible": 29832,
+        "entries": 5313,
+        "waits_acknowledged": 1603
+      },
+      "O3": {
+        "accepted": 452,
+        "accepted_native_submissions": 452,
+        "changed": 569,
+        "eligible": 6739,
+        "entries": 804,
+        "waits_acknowledged": 117
+      },
+      "O4": {
+        "accepted": 1929,
+        "accepted_native_submissions": 1929,
+        "changed": 2915,
+        "eligible": 8890,
+        "entries": 1104,
+        "waits_acknowledged": 986
+      },
+      "O5": {
+        "accepted": 1,
+        "accepted_native_submissions": 1,
+        "changed": 1,
+        "eligible": 1,
+        "entries": 1,
+        "waits_acknowledged": 0
+      },
+      "WAIT": {
+        "accepted": 0,
+        "accepted_native_submissions": 0,
+        "changed": 0,
+        "eligible": 0,
+        "entries": 0,
+        "waits_acknowledged": 0
+      }
+    }
+  },
+  "precast_paired_16seed": {
+    "R1-C": {
+      "L1_native_cat": {
+        "losses": 0,
+        "mean_off_same16": 1507.94,
+        "mean_on": 1507.94,
+        "mean_on_minus_off": 0.0,
+        "ties": 16,
+        "wins": 0
+      },
+      "L2_native_contra": {
+        "losses": 0,
+        "mean_off_same16": 1493.18,
+        "mean_on": 1493.18,
+        "mean_on_minus_off": 0.0,
+        "ties": 16,
+        "wins": 0
+      },
+      "P2_full_cat": {
+        "losses": 6,
+        "mean_off_same16": 1503.89,
+        "mean_on": 1562.42,
+        "mean_on_minus_off": 58.53,
+        "ties": 0,
+        "wins": 10
+      },
+      "P2_full_contra": {
+        "losses": 0,
+        "mean_off_same16": 1527.19,
+        "mean_on": 1527.19,
+        "mean_on_minus_off": 0.0,
+        "ties": 16,
+        "wins": 0
+      },
+      "P2_full_hysteresis": {
+        "losses": 0,
+        "mean_off_same16": 1520.3,
+        "mean_on": 1520.3,
+        "mean_on_minus_off": 0.0,
+        "ties": 16,
+        "wins": 0
+      }
+    },
+    "S6": {
+      "L1_native_cat": {
+        "losses": 0,
+        "mean_off_same16": 1663.58,
+        "mean_on": 1663.58,
+        "mean_on_minus_off": 0.0,
+        "ties": 16,
+        "wins": 0
+      },
+      "L2_native_contra": {
+        "losses": 0,
+        "mean_off_same16": 1716.2,
+        "mean_on": 1716.2,
+        "mean_on_minus_off": 0.0,
+        "ties": 16,
+        "wins": 0
+      },
+      "P2_full_cat": {
+        "losses": 5,
+        "mean_off_same16": 1694.13,
+        "mean_on": 1731.1,
+        "mean_on_minus_off": 36.97,
+        "ties": 0,
+        "wins": 11
+      },
+      "P2_full_contra": {
+        "losses": 5,
+        "mean_off_same16": 1714.42,
+        "mean_on": 1749.06,
+        "mean_on_minus_off": 34.64,
+        "ties": 0,
+        "wins": 11
+      },
+      "P2_full_hysteresis": {
+        "losses": 9,
+        "mean_off_same16": 1722.24,
+        "mean_on": 1712.66,
+        "mean_on_minus_off": -9.59,
+        "ties": 0,
+        "wins": 7
+      }
+    }
+  }
+}

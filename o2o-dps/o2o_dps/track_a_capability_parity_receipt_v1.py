@@ -13,6 +13,7 @@ from .contra260817_xxkbz_policy_v1 import ContraXXKBZProfileV1
 from .track_a_historical_build_v1 import TrackAHistoricalBuildV1, TrackATargetV1
 from .track_a_native_capabilities_v1 import (
     NATIVE_ACTION_REFS, RESOURCE_ACTION_KEYS, SWEEPING_COST, TrackAPressSessionV1, cat_target_is_boss,
+    effective_sweeping_cost,
 )
 from .trinket_cooldowns_v1 import TRINKET_ACTIVATION_MAP, TRINKET_CLOCKS, TRINKET_ITEM_BY_EFFECT
 from .wowsims_profile import WARRIOR_TALENT_FIELDS
@@ -124,6 +125,7 @@ class TriggerContextV1:
     melee_windows: tuple[tuple[int, int, tuple[int, ...]], ...]
     # (dead predecessor, successor, minimum cumulative gap)
     gate_delays: tuple[tuple[int, int, int], ...] = ()
+    sweeping_cost: int = SWEEPING_COST
 
     @classmethod
     def from_load(cls, build: TrackAHistoricalBuildV1, state: Mapping[str, Any],
@@ -182,6 +184,7 @@ class TriggerContextV1:
                       for item in build.player["equipment"]["items"]) >= 2 else 20,
             in_range, allow_explicit_retarget, tuple(active_windows), tuple(melee_windows),
             tuple((i, j, gap) for j, delays in paths.items() for i, gap in delays.items()),
+            effective_sweeping_cost(build.dynamic.track_a_v30_calibration),
         )
 
     def sweep_windows(self, p: _Profile, registry: tuple[TrackATargetV1, ...],
@@ -195,7 +198,8 @@ class TriggerContextV1:
                 continue
             precombat = at < combat_start_ms
             if isinstance(p, WarriorEvilProfileV1):
-                threshold = self.cat_source_attempt_rage if p.sweeping_stance_mode == "source_faithful" else SWEEPING_COST
+                threshold = (self.cat_source_attempt_rage if p.sweeping_stance_mode == "source_faithful"
+                             else self.sweeping_cost)
                 if self.battle_at_load or (self.battle_switch_bound and (
                         p.sweeping_rage_cap > threshold or
                         precombat and p.sweeping_stance_mode == "v29_30rage_adapted")):
@@ -219,7 +223,7 @@ class TriggerContextV1:
                 if not p.sweeping_on_boss and target.classification == "WORLDBOSS":
                     continue
                 if p.sweeping_battle_stance and can_prepare or (
-                    rage_trigger and p.sweeping_rage_threshold > SWEEPING_COST
+                    rage_trigger and p.sweeping_rage_threshold > self.sweeping_cost
                 ):
                     first = at if p.sweeping_battle_stance and self.battle_at_load else max(at, combat_start_ms)
                     yield i, first, end - 1, lost
@@ -504,6 +508,12 @@ class TrackACapabilityParityReceiptV1:
     readiness_checks: int = 0
     evidence: tuple[tuple[str, ResourceEvidenceV1], ...] = ()
 
+    @property
+    def runtime_permissions(self) -> dict[str, bool]:
+        """Configured, physically bound grants. Structural windows are offline evidence only."""
+        grants = self.profile.capability_permissions({13: self.gear[12], 14: self.gear[13]})
+        return {r.key: grants[r.key] and r.action is not None and r.quantity != 0 for r in self.resources}
+
     @classmethod
     def _from_native_load(
         cls, policy: str, build: TrackAHistoricalBuildV1, seed: int,
@@ -662,6 +672,7 @@ def _validate_lane(lane: TrackACapabilityParityReceiptV1) -> None:
             or len(lane.evidence) != len(PERMISSION_KEYS)
             or lane.readiness_checks != sum(evidence[f"trinket_slot_{s}"].ready for s in (13, 14))):
         raise ValueError(f"{lane.policy} missing or inconsistent dynamic readiness evidence")
+    runtime = lane.runtime_permissions
     for row in lane.resources:
         e = evidence[row.key]
         key = RESOURCE_ACTION_KEYS[row.key]
@@ -670,7 +681,7 @@ def _validate_lane(lane: TrackACapabilityParityReceiptV1) -> None:
         if row.action != ref and (row.key not in _CONSUMABLES or row.action is not None or row.quantity):
             raise ValueError(f"{lane.policy} invalid activation binding for {row.key}")
         if (not 0 <= e.accepted <= e.eligible <= e.ready <= lane.observations
-                or (e.eligible and not permissions[row.key])
+                or (e.eligible and not runtime[row.key])
                 or (permissions[row.key] and row.action is None)
                 or (row.quantity is not None and (row.quantity < e.accepted
                     or e.quantity_remaining != row.quantity - e.accepted))):

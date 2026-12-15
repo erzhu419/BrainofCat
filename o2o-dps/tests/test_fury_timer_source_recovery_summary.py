@@ -14,6 +14,7 @@ from o2o_dps.fury_timer_source_recovery_summary import (
     main,
     summarize_fury_timer_source_recovery,
 )
+from o2o_dps.manifest_paths import resolve_manifest_path
 
 
 class FuryTimerSourceRecoverySummaryTests(unittest.TestCase):
@@ -196,7 +197,7 @@ class FuryTimerSourceRecoverySummaryTests(unittest.TestCase):
             source_bundle = root / "source_bundle"
             source_bundle.mkdir()
             source_trace = source_bundle / "trace.jsonl"
-            linked_source = Path(original["files"]["source_trace"])
+            linked_source = resolve_manifest_path(original["files"]["source_trace"])
             source_trace.write_text(
                 "".join(
                     line

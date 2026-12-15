@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from o2o_dps.historical_build_catalog_v1 import (
     IMPLEMENTATION_REVISION as CATALOG_IMPLEMENTATION_REVISION,
@@ -17,6 +18,7 @@ from o2o_dps.historical_representative_character_profile_v1 import (
     SELECTION_EVENT,
     SELECTION_MODE,
     HistoricalRepresentativeCharacterProfileV1Error,
+    _declared_file,
     historical_representative_to_character_profile,
     load_historical_representative_character_profile,
 )
@@ -68,6 +70,21 @@ def _write_catalog_row(path: Path, segment: dict[str, object]) -> None:
 
 
 class HistoricalRepresentativeCharacterProfileV1Tests(unittest.TestCase):
+    @unittest.skipIf(Path("Z:/").is_absolute(), "POSIX drive mapping")
+    def test_drive_letter_manifest_uses_exact_mounted_path_only(self) -> None:
+        expected = Path("/mnt/z/Work/offline_data/selector/rows.jsonl")
+        with patch.object(Path, "is_file", autospec=True, side_effect=lambda p: p == expected):
+            for declared in (
+                r"Z:\Work\offline_data\selector\rows.jsonl",
+                "z:/Work/offline_data/selector/rows.jsonl",
+            ):
+                self.assertEqual(
+                    _declared_file(declared, base=expected.parent, label="rows"), expected
+                )
+            for invalid in ("Z:/wrong/rows.jsonl", "Z:/../Work/offline_data/selector/rows.jsonl"):
+                with self.assertRaises(HistoricalRepresentativeCharacterProfileV1Error):
+                    _declared_file(invalid, base=expected.parent, label="rows")
+
     def test_exact_representative_preserves_identity_build_and_ravager(self) -> None:
         segment = _valid_segment()
         segment["equipment"]["slots"][15]["random_suffix"] = 13

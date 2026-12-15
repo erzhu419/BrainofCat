@@ -302,26 +302,7 @@ def dynamic_target_semantics_config_from_wire_v3(
                 for index, row in enumerate(attack_rows)
             ),
             effective_armor_events=tuple(
-                DynamicEffectiveArmorEventV2(
-                    schedule_index=_v2._strict_int_field(
-                        _v2._exact_mapping(
-                            row,
-                            {
-                                "schedule_index",
-                                "time_ms",
-                                "target_index",
-                                "effective_armor",
-                            },
-                            f"effective_armor_events[{index}]",
-                        ),
-                        "schedule_index",
-                    ),
-                    time_ms=_v2._strict_int_field(row, "time_ms"),
-                    target_index=_v2._strict_int_field(row, "target_index"),
-                    effective_armor=_v2._number_field(
-                        row, "effective_armor"
-                    ),
-                )
+                _v2._armor_event_from_wire_v2(row, index)
                 for index, row in enumerate(armor_rows)
             ),
             idle_advance_mode=_v2._text_field(raw, "idle_advance_mode"),
@@ -658,7 +639,7 @@ class SimulatorBridgeDynamicV3(SimulatorBridgeDynamicV2):
                 context="dynamic-v3",
             )
         except Exception:
-            self._dynamic_binding = None
+            self._clear_dynamic_bindings()
             raise
         return result
 
@@ -670,11 +651,11 @@ class SimulatorBridgeDynamicV3(SimulatorBridgeDynamicV2):
         config: DynamicTargetSemanticsConfigV3,
         **command_fields: Any,
     ) -> DynamicLoadResultV3:
+        self._clear_dynamic_bindings()
         if not isinstance(request, Mapping):
             raise TypeError("RaidSimRequest must be a mapping")
         if not isinstance(config, DynamicTargetSemanticsConfigV3):
             raise TypeError("config must be DynamicTargetSemanticsConfigV3")
-        self._dynamic_binding = None
         request_copy = _v2._strict_json_object_v2(request, "RaidSimRequest")
         _validate_request_horizon_v3(request_copy, config)
         response = self._request(

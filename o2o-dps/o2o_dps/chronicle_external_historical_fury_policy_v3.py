@@ -18,6 +18,9 @@ from pathlib import Path
 from typing import Any
 
 from . import chronicle_external_historical_fury_policy_v2 as policy_v2
+from .track_a_native_capabilities_v1 import (
+    ITEM_EFFECTS, NATIVE_ACTION_LANES, NATIVE_ACTION_REFS, OUTCOME_IDS, supported_item_effect,
+)
 from .chronicle_combatant_sidecar import (
     RECORD_SCHEMA as COMBATANT_RECORD_SCHEMA,
     decode_combatant_info_stream,
@@ -92,6 +95,26 @@ _SPEC_BY_NAME = {
     alias: spec for spec in ACTION_ONTOLOGY for alias in spec.name_aliases
 }
 
+TRACK_A_SCHEMA_V4 = "chronicle_external_historical_fury_policy_track_a_v4_diagnostic/v1"
+TRACK_A_EXPANDED_ACTION_ONTOLOGY_V4 = ACTION_ONTOLOGY + (
+    ActionSpec("warrior.sweeping_strikes", frozenset({12292}), _aliases("Sweeping Strikes", "横扫攻击"), "off_gcd", True),
+    ActionSpec("warrior.recklessness", frozenset({1719}), _aliases("Recklessness", "鲁莽"), "gcd", True),
+    ActionSpec("warrior.berserker_rage", frozenset({18499}), _aliases("Berserker Rage", "狂暴之怒"), "gcd", True),
+    # Item effects can emit several GO rows. Retain the evidenced START only.
+    *(ActionSpec(key, frozenset({effect}), frozenset(), NATIVE_ACTION_LANES[key], False)
+      for effect, (_, key) in ITEM_EFFECTS.items()),
+)
+_TRACK_A_BY_ID = {
+    spell: spec for spec in TRACK_A_EXPANDED_ACTION_ONTOLOGY_V4 for spell in spec.spell_ids
+}
+_TRACK_A_BY_NAME = {
+    alias: spec for spec in TRACK_A_EXPANDED_ACTION_ONTOLOGY_V4 for alias in spec.name_aliases
+}
+TRACK_A_ACTIVATIONS_V4 = {
+    effect: NATIVE_ACTION_REFS[spec.action_key] for effect, spec in _TRACK_A_BY_ID.items()
+}
+
+
 # Known autonomous procs.  Unknown GO rows are not asserted to be procs: they
 # remain unresolved because a GO alone does not establish a player decision.
 EXOGENOUS_SPELL_IDS = frozenset({12721, 12966, 12967, 12968, 12969, 12970})
@@ -151,7 +174,9 @@ def _action_spec(spell: Mapping[str, Any]) -> ActionSpec | None:
 
 
 def classify_action_event(
-    *, event_type: str, spell: Mapping[str, Any]
+    *, event_type: str, spell: Mapping[str, Any], track_a: bool = False,
+    equipped_item_ids: Iterable[int] = (), consume_item_ids: Iterable[int] = (),
+    payload_item_id: int | None = None,
 ) -> ActionClassification:
     """Classify one Chronicle START/GO/FAIL without guessing from a GO name."""
 
@@ -162,10 +187,18 @@ def classify_action_event(
         spell_id is None and name in EXOGENOUS_NAMES
     ):
         return ActionClassification(ROLE_EXOGENOUS, None, None, spell_id)
-    if spell_id in CONTROLLED_RESULT_SPELL_IDS:
+    if spell_id in CONTROLLED_RESULT_SPELL_IDS or (track_a and spell_id in OUTCOME_IDS):
         return ActionClassification(ROLE_CONTROLLED_OUTCOME, None, None, spell_id)
 
-    spec = _action_spec(spell)
+    if track_a:
+        spec = _TRACK_A_BY_ID.get(spell_id) if spell_id is not None else _TRACK_A_BY_NAME.get(name)
+        if spell_id in ITEM_EFFECTS and not supported_item_effect(
+            spell_id, equipped_item_ids=equipped_item_ids, consume_item_ids=consume_item_ids,
+            payload_item_id=payload_item_id,
+        ):
+            spec = None
+    else:
+        spec = _action_spec(spell)
     if spec is None:
         role = ROLE_OUT_OF_ONTOLOGY if event_type in {"START", "FAIL"} else ROLE_UNRESOLVED_GO
         return ActionClassification(role, None, None, spell_id)
@@ -517,6 +550,8 @@ def process_player_transitions(
     instance_ref: str,
     encounter_id: str,
     inventory_index: CharacterInventoryIndex | None = None,
+    track_a: bool = False,
+    consume_item_ids: Sequence[int] = (),
 ) -> PlayerDiagnostic:
     """Build V3 labels/contexts for one player without reading future rows."""
 
@@ -541,7 +576,25 @@ def process_player_transitions(
         result.audit["transitions_inspected"] += 1
         event_type = policy_v2._text(label.get("event_type"), "event_type")
         spell = policy_v2._mapping(label.get("spell"), "spell")
-        classification = classify_action_event(event_type=event_type, spell=spell)
+        event_index = order[2]
+        inventory: CharacterInventorySnapshot | None = None
+        join_outcome = "inventory_index_unavailable"
+        if inventory_index is not None:
+            inventory, join_outcome = inventory_index.select(
+                instance_ref=instance_ref,
+                encounter_id=encounter_id,
+                player_guid=focal_guid,
+                event_index=event_index,
+            )
+        payload = label.get("action")
+        classification = classify_action_event(
+            event_type=event_type, spell=spell, track_a=track_a,
+            equipped_item_ids=(
+                slot["item_id"] for slot in inventory.gear_slots if slot["slot_index"] in (12, 13)
+            ) if inventory else (),
+            consume_item_ids=consume_item_ids,
+            payload_item_id=payload.get("item_id") if isinstance(payload, Mapping) else None,
+        )
 
         if (
             label.get("attribution_kind") != "DIRECT_FRIENDLY_PLAYER"
@@ -587,16 +640,6 @@ def process_player_transitions(
             assert identity is not None
             pending_starts[identity] = timestamp_ms
 
-        event_index = order[2]
-        inventory: CharacterInventorySnapshot | None = None
-        join_outcome = "inventory_index_unavailable"
-        if inventory_index is not None:
-            inventory, join_outcome = inventory_index.select(
-                instance_ref=instance_ref,
-                encounter_id=encounter_id,
-                player_guid=focal_guid,
-                event_index=event_index,
-            )
         contexts = _contexts_with_observable_state(
             state=state,
             trace=trace,
@@ -672,11 +715,30 @@ def evaluate_outer_components(
     )
 
 
+def track_a_eligible(
+    player: Mapping[str, Any], inventory: CharacterInventorySnapshot | None = None,
+) -> bool:
+    """Require a clean Warrior and observed talent evidence, independent of BT."""
+    metadata = player.get("player", {})
+    eligibility = player.get("eligibility_observation", {})
+    if (str(metadata.get("class", "")).upper() != "WARRIOR"
+            or eligibility.get("team_behavior_candidate_filter_passed") is not True):
+        return False
+    if inventory is not None:
+        return (inventory.player_guid.casefold() == str(metadata.get("guid", "")).casefold()
+                and inventory.talent_summary == (21, 30, 0))
+    evidence = player.get("warrior_spec_lane", {}).get("source_evidence", {})
+    summary = evidence.get("talent_summary", metadata.get("talent_summary"))
+    return summary in ([21, 30, 0], (21, 30, 0))
+
+
 def analyze_wave_records(
     waves: Iterable[Mapping[str, Any]],
     *,
     node_to_outer_component: Mapping[str, str],
     inventory_by_instance: Mapping[str, CharacterInventoryIndex] | None = None,
+    track_a: bool = False,
+    consumes_by_player: Mapping[str, Sequence[int]] | None = None,
 ) -> JSONMap:
     """Run a bounded in-memory V3 diagnostic over already-selected waves."""
 
@@ -698,11 +760,20 @@ def analyze_wave_records(
             eligibility = policy_v2._mapping(
                 player.get("eligibility_observation"), "eligibility_observation"
             )
-            if (
-                str(metadata.get("class") or "").upper() != "WARRIOR"
-                or spec.get("partition_key") != policy_v2.FURY_LANE
-                or eligibility.get("historical_fury_candidate_filter_passed") is not True
-            ):
+            legacy = (
+                str(metadata.get("class") or "").upper() == "WARRIOR"
+                and spec.get("partition_key") == policy_v2.FURY_LANE
+                and eligibility.get("historical_fury_candidate_filter_passed") is True
+            )
+            inventory_index = (inventory_by_instance or {}).get(instance_ref)
+            snapshot = None
+            if track_a and not legacy and inventory_index and player.get("prefix_transitions"):
+                snapshot, _ = inventory_index.select(
+                    instance_ref=instance_ref, encounter_id=encounter_id,
+                    player_guid=metadata["guid"],
+                    event_index=player["prefix_transitions"][0]["order_key"][2],
+                )
+            if not legacy and not (track_a and track_a_eligible(player, snapshot)):
                 audit["nontraining_or_nonfury_episode_excluded"] += 1
                 continue
             instance_node, player_node, component = policy_v2._episode_nodes_and_outer_component(
@@ -713,7 +784,8 @@ def analyze_wave_records(
                 trace=trace,
                 instance_ref=instance_ref,
                 encounter_id=encounter_id,
-                inventory_index=(inventory_by_instance or {}).get(instance_ref),
+                inventory_index=inventory_index, track_a=track_a,
+                consume_item_ids=(consumes_by_player or {}).get(metadata["guid"], ()),
             )
             diagnostic.aggregate.observe_episode(
                 player_node=player_node, instance_node=instance_node
@@ -722,7 +794,7 @@ def analyze_wave_records(
             audit.update(diagnostic.audit)
             feature_coverage.update(diagnostic.feature_coverage)
     return {
-        "schema": SCHEMA,
+        "schema": TRACK_A_SCHEMA_V4 if track_a else SCHEMA,
         "status": STATUS,
         "split_contract": {
             "unit": "upstream connected component of full-roster instance, guild, and player nodes",

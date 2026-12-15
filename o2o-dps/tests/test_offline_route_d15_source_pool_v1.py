@@ -135,23 +135,29 @@ def test_real_berserker_rage_go_is_a_finite_native_gcd_not_an_optional_prefix():
                    for rule in fragment.off_gcd_once)
     assert BERSERKER_RAGE not in {rule.action_ref for rule in program.tail.gcd_rules}
     row = pool["parent_manifests"][0]["source_guide"]["confirmed_sequence"][0]
-    assert row["lane"] == "gcd" and row["canonical_action_lane_before_native_alignment"] == "off_gcd"
-    assert row["action_lane_alignment_basis"] == "NATIVE_AVAILABLE_ACTION_TRIGGERS_GCD_TRUE"
+    assert row["lane"] == "gcd"
+    assert "canonical_action_lane_before_native_alignment" not in row
+    assert "action_lane_alignment_basis" not in row
     session = _session(program)
     first = session(_observation(0), _available(BERSERKER_RAGE, BT, WW))
     assert first.gcd_action == BERSERKER_RAGE and not first.optional_off_gcd_prefixes
     _accept(session, first)
     second = session(_observation(1500), _available(BERSERKER_RAGE, BT, WW))
     assert second.gcd_action == BT
-    # The older frozen D12/general ontology is unchanged by the D15 repair.
+    # The upstream ontology already agrees with native GCD metadata.
     from o2o_dps.offline_wave_policy_v1 import _LANE_BY_KEY
-    assert _LANE_BY_KEY["warrior.berserker_rage"] == "off_gcd"
+    assert _LANE_BY_KEY["warrior.berserker_rage"] == "gcd"
 
 
 def test_existing_compact_pool_lane_repair_retains_go_order_source_actions_and_full_donor_tail(monkeypatch):
     record = _record(spells=(20600, 18499, 23894, 1680))
     with monkeypatch.context() as legacy:
-        legacy.setattr(source_pool_module, "_native_action_lane_v1", lambda row: dict(row))
+        # Recreate the earlier serialized input explicitly, independent of
+        # the current upstream ontology.
+        def stale_lane(row):
+            return dict(row, lane="off_gcd") if row["action_ref"] == BERSERKER_RAGE.to_wire() else dict(row)
+
+        legacy.setattr(source_pool_module, "_native_action_lane_v1", stale_lane)
         old = build_d15_source_pool_v1((record,), anchor_wave_id="anchor")
     original = deepcopy(old)
     old_program = _program(old)
@@ -169,6 +175,8 @@ def test_existing_compact_pool_lane_repair_retains_go_order_source_actions_and_f
     assert [row["elapsed_ms"] for row in after] == [row["elapsed_ms"] for row in before]
     assert [row["action_ref"] for row in after] == [row["action_ref"] for row in before]
     assert [row["lane"] for row in after] == ["off_gcd", "gcd", "gcd", "gcd"]
+    assert after[1]["canonical_action_lane_before_native_alignment"] == "off_gcd"
+    assert after[1]["action_lane_alignment_basis"] == "NATIVE_AVAILABLE_ACTION_TRIGGERS_GCD_TRUE"
     for fragment in repaired["fragments"]:
         assert not any(rule["action_ref"].get("spell_id") == 18499 for rule in fragment["off_gcd_once"])
     alignment = repaired["coverage"]["native_lane_alignment"]

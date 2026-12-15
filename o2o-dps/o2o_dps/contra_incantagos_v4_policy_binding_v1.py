@@ -11,7 +11,7 @@ is inferred here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Mapping, Sequence
 
 from .contra260817_fury_full_policy_rollout_v4 import (
@@ -62,8 +62,31 @@ class ContraIncantagosV4PolicyBindingV1:
     target_contexts: Mapping[int, TargetSemanticsContextV3]
     dynamic_config_digest: str
     native_target_guids: tuple[str, ...]
-    equipped_item_names: tuple[str, ...]
+    equipped_item_names: tuple[str | None, ...]
     receipt: Mapping[str, Any]
+
+    def bind_weapon_inputs(self, inputs: Contra260817SimulatorInputsV4) -> Contra260817SimulatorInputsV4:
+        """An absent offhand needs both recorded item evidence and a matching request."""
+        names = self.equipped_item_names
+        mainhand, offhand = inputs.equipped_mainhand_name, inputs.equipped_offhand_name
+        items = self.request["raid"]["parties"][0]["players"][0]["equipment"]["items"]
+        if not mainhand or mainhand not in names:
+            raise ValueError("Contra mainhand name differs from the v4 loadout")
+        if offhand is not None:
+            if offhand not in names or (len(items) == 17 and not items[15].get("id")):
+                raise ValueError("Contra offhand name differs from the v4 loadout")
+            return inputs
+        provenance = self.receipt.get("equipment_request_provenance", self.receipt)
+        main_index = 14 if len(names) == 17 else sum(bool(item.get("id")) for item in items[:14])
+        if not (
+            len(items) == 17 and items[14].get("id", 0) > 0 and not items[15].get("id")
+            and main_index < len(names) and names[main_index] == mainhand
+            and provenance.get("weapon_mode") == "TWO_HAND"
+            and provenance.get("offhand_status") == "OBSERVED_EMPTY"
+            and not inputs.offhand_is_shield_after_prelude
+        ):
+            raise ValueError("Contra requires verified TWO_HAND and OBSERVED_EMPTY offhand")
+        return replace(inputs, observed_empty_two_hand=True)
 
     def resolve_target(self, state: Mapping[str, Any]) -> dict[str, Any]:
         """Read live v4 HP, armor and attackability at this decision boundary."""
@@ -92,7 +115,7 @@ def bind_contra_incantagos_v4_policy_v1(
     source_metadata_artifact_sha256: str,
     classification_hypotheses_by_occurrence_id: Mapping[str, str],
     equipment_request: Mapping[str, Any],
-    equipped_item_names: Sequence[str],
+    equipped_item_names: Sequence[str | None],
     equipment_request_provenance: Mapping[str, Any] | None = None,
 ) -> ContraIncantagosV4PolicyBindingV1:
     """Reuse the same frozen metadata/name and gear-slot binding as Cat."""
@@ -176,16 +199,15 @@ def propose_contra260817_incantagos_v4_v1(
     state: Mapping[str, Any],
     available: Sequence[AvailableAction],
     last_gcd_action: str,
+    allow_custom_profile: bool = False,
 ) -> Any:
     """Invoke exact Contra260817 source once; no DynamicRolloutLoadV3 is used."""
 
-    if type(source) is not Contra260817FuryFullPolicyAdapterV3 or source.profile != SOURCE_DEFAULT_PROFILE_V3:
-        raise ValueError("Contra260817 v4 binding requires the unmodified source-default profile")
-    if (
-        inputs.equipped_mainhand_name not in binding.equipped_item_names
-        or inputs.equipped_offhand_name not in binding.equipped_item_names
+    if type(source) is not Contra260817FuryFullPolicyAdapterV3 or (
+        source.profile != SOURCE_DEFAULT_PROFILE_V3 and allow_custom_profile is not True
     ):
-        raise ValueError("Contra source equipment names differ from the v4 loadout hypothesis")
+        raise ValueError("Contra260817 v4 binding requires the unmodified source-default profile")
+    inputs = binding.bind_weapon_inputs(inputs)
     target = binding.resolve_target(state)
     mapper = _contra_state_mapper(
         controls, inputs, binding.dynamic_config_digest

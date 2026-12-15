@@ -41,6 +41,11 @@ from .cat_fury_ordered_sink_executor_v5 import (
 from .fury_dynamic_target_semantics_v4 import DynamicRolloutLoadV2
 from .fury_full_policy_rollout_v3 import TargetSemanticsContextV3
 from .sim_bridge import AvailableAction
+from .track_a_native_capabilities_v1 import (
+    TRINKET_ACTIVATION_MAP,
+    cat_target_is_boss,
+    resolve_dynamic_inventory_readiness,
+)
 from .sim_bridge_dynamic_v2 import (
     DYNAMIC_TARGET_SEMANTICS_SCHEMA_V2,
     DynamicLoadResultV2,
@@ -87,8 +92,31 @@ class CatFurySimulatorInputsV5:
     initial_np_queue_cast_time_spells: bool = True
     initial_np_queue_instant_spells: bool = True
     item_action_bindings: tuple[CatSimulatorItemActionBindingV5, ...] = ()
+    combat_start_ms: int | None = None
+
+    @classmethod
+    def from_equipment(cls, request: Mapping[str, Any]) -> CatFurySimulatorInputsV5:
+        """Bind the registered activation of each equipped native trinket."""
+        player = request["raid"]["parties"][0]["players"][0]
+        items = player.get("equipment", {}).get("items", ())
+        bindings = tuple(
+            CatSimulatorItemActionBindingV5(f"inventory:{slot}", action)
+            for slot in (13, 14) if len(items) >= slot
+            and (action := TRINKET_ACTIVATION_MAP.get(items[slot - 1].get("id"))) is not None
+        )
+        if not bindings:
+            return cls()
+        locators = {row.locator for row in bindings}
+        return cls(
+            item_action_bindings=bindings,
+            combat_elapsed_offset_s=0.0,
+            upper_trinket_supported="inventory:13" in locators,
+            lower_trinket_supported="inventory:14" in locators,
+        )
 
     def __post_init__(self) -> None:
+        if self.combat_start_ms is not None and type(self.combat_start_ms) is not int:
+            raise TypeError("combat_start_ms must be an integer or None")
         for name in (
             "initial_autoattack_active",
             "autoattack_lock",
@@ -127,6 +155,11 @@ class CatFurySimulatorInputsV5:
             "initial_autoattack_active": self.initial_autoattack_active,
             "autoattack_lock": self.autoattack_lock,
             "combat_elapsed_offset_s": self.combat_elapsed_offset_s,
+            "combat_start_ms": self.combat_start_ms,
+            "native_inventory_readiness": {
+                item.locator: "CURRENT_NATIVE_AVAILABLE_ACTIONS"
+                for item in self.item_action_bindings if item.locator.startswith("inventory:")
+            },
             "upper_trinket_supported": self.upper_trinket_supported,
             "upper_trinket_cooldown_s": self.upper_trinket_cooldown_s,
             "lower_trinket_supported": self.lower_trinket_supported,
@@ -204,6 +237,8 @@ def _cat_state_mapper(
     controls: CatSimulatorControlFacadeV5,
     inputs: CatFurySimulatorInputsV5,
 ):
+    bindings = {row.locator: row.action for row in inputs.item_action_bindings}
+
     def mapper(
         state: Mapping[str, Any],
         available: Sequence[AvailableAction],
@@ -236,44 +271,63 @@ def _cat_state_mapper(
             target,
             last_gcd_action=last_gcd_action,
         )
-        used = set(controls.used_locators)
-        inventory = tuple(
-            replace(
-                item,
-                cooldown_remaining_s=(
-                    max(2.0, item.cooldown_remaining_s)
-                    if f"container:{item.bag}:{item.slot}:{item.name}" in used
-                    else item.cooldown_remaining_s
-                ),
-            )
-            for item in inputs.inventory_items
-        )
+        combat = replace(combat, target_is_boss=cat_target_is_boss(
+            target["target_classification"], target["target_max_health"], target["target_name"]
+        ))
+        # The diagnostic sidecar still permits explicit unbound hypotheses.
+        # Once bound, the live spellbook owns readiness across waves and uses.
+        by_action = {row.action: row for row in available}
+        updates = {}
+        if any(key.startswith("inventory:") for key in bindings):
+            player = request["raid"]["parties"][0]["players"][0]
+            items = player.get("equipment", {}).get("items", ())
+            equipped = {slot: items[slot - 1].get("id", 0)
+                        for slot in (13, 14) if len(items) >= slot}
+            ready = resolve_dynamic_inventory_readiness(equipped, available)
+            for slot, label in ((13, "upper"), (14, "lower")):
+                action = bindings.get(f"inventory:{slot}")
+                if action is None:
+                    continue
+                row = by_action.get(action) if action == TRINKET_ACTIVATION_MAP.get(equipped.get(slot)) else None
+                supported = row is not None and not row.triggers_gcd
+                updates[f"{label}_trinket_supported"] = supported
+                updates[f"{label}_trinket_cooldown_s"] = (
+                    0.0 if supported and ready[slot] else
+                    max(0.001, row.ready_in_ms / 1000.0) if supported else 1.0
+                )
+        inventory = []
+        for item in inputs.inventory_items:
+            locator = f"container:{item.bag}:{item.slot}:{item.name}"
+            if locator in bindings:
+                row = by_action.get(bindings[locator])
+                item = replace(item, cooldown_remaining_s=(
+                    row.ready_in_ms / 1000.0 if row and row.legal else
+                    max(2.0, row.ready_in_ms / 1000.0) if row else 2.0
+                ))
+            inventory.append(item)
+        start = state.get("combat_start_ms", inputs.combat_start_ms)
+        # The historical +10s hypothesis belongs to unbound v5 fixtures.
+        # Native loads start at t=0 unless a checkpoint carries an earlier start.
+        if start is None:
+            start = 0 if bindings else -1000 * inputs.combat_elapsed_offset_s
+        age_ms = state.get("combat_elapsed_ms", state["time_ms"] - start)
         target_index = int(target["target_index"])
-        return CatFuryFullPolicyStateV4(
+        result = CatFuryFullPolicyStateV4(
             combat=combat,
             target_banished=target_index in inputs.target_banished_indices,
             autoattack_active=controls.autoattack_active,
             autoattack_lock=inputs.autoattack_lock,
-            combat_elapsed_s=(
-                inputs.combat_elapsed_offset_s + float(state["time_ms"]) / 1000.0
-            ),
+            combat_elapsed_s=max(0.0, age_ms / 1000.0),
             upper_trinket_supported=inputs.upper_trinket_supported,
-            upper_trinket_cooldown_s=(
-                max(1.0, inputs.upper_trinket_cooldown_s)
-                if "inventory:13" in used
-                else inputs.upper_trinket_cooldown_s
-            ),
+            upper_trinket_cooldown_s=inputs.upper_trinket_cooldown_s,
             lower_trinket_supported=inputs.lower_trinket_supported,
-            lower_trinket_cooldown_s=(
-                max(1.0, inputs.lower_trinket_cooldown_s)
-                if "inventory:14" in used
-                else inputs.lower_trinket_cooldown_s
-            ),
+            lower_trinket_cooldown_s=inputs.lower_trinket_cooldown_s,
             player_health_pct=inputs.player_health_pct,
-            inventory_items=inventory,
+            inventory_items=tuple(inventory),
             overpower_proc_active=inputs.overpower_proc_active,
             overpower_ready_within_1_5_s=inputs.overpower_ready_within_1_5_s,
         )
+        return replace(result, **updates) if updates else result
 
     return mapper
 
@@ -674,7 +728,7 @@ def _receipt_bundle_v5(
         ("CAT_V5_TARGET_BANISH_LIVE_STATE_NOT_EXPOSED", "target banish is a caller-supplied simulator hypothesis"),
         ("CAT_V5_AUTOATTACK_LOCK_LIVE_STATE_NOT_EXPOSED", "Cat autoattack lock is absent from bridge state"),
         ("CAT_V5_PLAYER_HEALTH_LIVE_STATE_NOT_EXPOSED", "player health is absent from bridge state"),
-        ("CAT_V5_TRINKET_RUNTIME_STATE_NOT_EXPOSED", "Cat trinket support/cooldown is a simulator input"),
+        ("CAT_V5_TRINKET_RUNTIME_STATE_NOT_EXPOSED", "Unbound trinket support and cooldown remain simulator inputs"),
         ("CAT_V5_INVENTORY_RUNTIME_STATE_NOT_EXPOSED", "Cat bag search state is a simulator input"),
         ("CAT_V5_OVERPOWER_PROC_LIVE_STATE_NOT_EXPOSED", "Cat supplemental Overpower proc state is a simulator input"),
         ("CVAR_CLIENT_QUEUE_MECHANICS_NOT_MODELED", "CVar writes are ordered sidecar controls, not Nampower client behavior"),
@@ -787,7 +841,7 @@ def run_cat_fury_full_policy_rollout_v5(
         raise TypeError("adapter must be exact CatFuryFullPolicyAdapterV4")
     if not isinstance(dynamic_load, DynamicRolloutLoadV2):
         raise TypeError("dynamic_load must be DynamicRolloutLoadV2")
-    inputs = simulator_inputs or CatFurySimulatorInputsV5()
+    inputs = simulator_inputs or CatFurySimulatorInputsV5.from_equipment(raid_sim_request)
     if not isinstance(inputs, CatFurySimulatorInputsV5):
         raise TypeError("simulator_inputs must be CatFurySimulatorInputsV5 or None")
     if retain_steps is not True:

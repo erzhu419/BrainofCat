@@ -83,6 +83,8 @@ class CharacterProfile:
     slot_statuses: Mapping[int, str]
     item_effect_coverage: Mapping[int, Mapping[str, Any]]
     provenance: Mapping[str, Any]
+    profession1: str | int | None = None
+    profession2: str | int | None = None
 
 
 @dataclass(frozen=True)
@@ -754,6 +756,12 @@ def compose_build_request_v1(
     database = _mapping_copy(character.database, "CharacterProfile.database")
     player["consumes"] = consumes
     player["database"] = database
+    for field in ("profession1", "profession2"):
+        profession = getattr(character, field)
+        if profession is not None:
+            if type(profession) not in (str, int) or profession == "":
+                raise BuildRequestComposerV1Error(f"{field} must be a profession enum")
+            player[field] = profession
     player["buffs"] = raid_fields["individual_buffs"]
     player["rotation"] = execution_fields["rotation"]
     player["cooldowns"] = execution_fields["cooldowns"]
@@ -814,6 +822,11 @@ def compose_build_request_v1(
         },
         {"path": "simOptions", "owner": "Objective"},
     ]
+    for field in ("profession1", "profession2"):
+        if field in player:
+            residual_checks.append(
+                {"path": f"raid.parties[0].players[0].{field}", "owner": "CharacterProfile"}
+            )
     for check in residual_checks:
         check["status"] = "PASS"
 

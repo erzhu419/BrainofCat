@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from enum import Enum
 import math
 from statistics import mean
-from typing import Any, Callable, Mapping, Protocol, Sequence
+from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence
 
 from .causal_guard_v1 import (
     GuardTimeoutError,
@@ -27,6 +27,7 @@ from .wave_action_schedule_v1 import (
     EquipmentAction,
     QueueLaneOp,
     ScheduledActionPlan,
+    ScheduledOperation,
     ScheduledOperationKind,
     SearchCellIdentity,
     enumerate_scheduled_action_plans,
@@ -1635,6 +1636,10 @@ def _execute_plan(
     receipts: list[JSONMap],
     result_bearing_action_refs: frozenset[ActionRef],
     target_gate_tracker: _WaveTargetGateTrackerV1 | None = None,
+    operation_selector: Callable[
+        [tuple[ScheduledOperation, ...]], Iterable[ScheduledOperation]
+    ] | None = None,
+    retry_on_rejection: frozenset[ActionRef] = frozenset(),
 ) -> JSONMap:
     current = dict(state)
     elapsed = _state_time(current) - root_time_ms
@@ -1705,9 +1710,10 @@ def _execute_plan(
         )
 
     consumed = False
-    for operation_index, operation in enumerate(ordered_operations):
-        if consumed:
-            break
+    # A live selector can observe the effects of each accepted prefix operation
+    # before proposing the next resource, including same-timestamp shared locks.
+    operations = operation_selector(ordered_operations) if operation_selector else ordered_operations
+    for operation_index, operation in enumerate(operations):
         kind = operation.kind
         before_time = _state_time(current)
         receipt: JSONMap = {
@@ -1759,20 +1765,20 @@ def _execute_plan(
                 else None
             )
             result = bridge.act(operation.action, attempt_id=attempt_id)
-            if not result.casted:
+            if not result.casted and operation.action not in retry_on_rejection:
                 raise RuntimeError(f"scheduled action was not cast: {operation.action}")
             current = dict(result.state)
             consumed = bool(result.consumes_decision)
             receipt.update({
                 "action": operation.action.to_wire(),
                 "advertised_triggers_gcd": row.triggers_gcd,
-                "accepted": True,
+                "accepted": bool(result.casted),
                 "consumes_decision": consumed,
                 "attempt_id": attempt_id,
             })
             if collateral_gate is not None:
                 receipt["collateral_gate"] = collateral_gate
-            if kind is ScheduledOperationKind.ACT_GCD and not consumed:
+            if result.casted and kind is ScheduledOperationKind.ACT_GCD and not consumed:
                 raise RuntimeError("terminal GCD action did not consume the decision")
         elif kind is ScheduledOperationKind.QUEUE_CANCEL:
             result = bridge.cancel_queue()
@@ -1791,6 +1797,8 @@ def _execute_plan(
             raise RuntimeError(f"unsupported scheduled operation {kind}")
         receipt["state_time_after_ms"] = _state_time(current)
         receipts.append(receipt)
+        if consumed:
+            break
         # Exact legality is refreshed before every following cast above.  This
         # matters for stance, proc, queue-delay, and same-epoch item changes.
     return current

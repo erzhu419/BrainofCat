@@ -58,12 +58,12 @@ docs/codex_history/
 reviews/
 
 # Third-party upstream repositories & addon distributions (keep our patches/adapters)
-Cat/
-Cat2/
-Cat2_new/
-Contra/
-Contra_new/
-wowsims-turtle/
-.research_chronicle_004acd/
-.research_chronicle_companion/
+/Cat/
+/Cat2/
+/Cat2_new/
+/Contra/
+/Contra_new/
+/wowsims-turtle/
+/.research_chronicle_004acd/
+/.research_chronicle_companion/
 node_modules/

@@ -882,6 +882,105 @@
       ]
     },
     {
+      "key": "warrior.sweeping_strikes",
+      "status": "simulator_only",
+      "implementation": {
+        "spell_id": 12292,
+        "triggers_gcd": false,
+        "consumes_gcd": false,
+        "required_stance": "warrior.battle_stance",
+        "base_rage_cost": 30,
+        "cooldown_seconds": 30,
+        "duration_seconds": 10,
+        "charges": 5,
+        "secondary_spell_id": 12723,
+        "whirlwind_secondary_spell_id": 26654
+      },
+      "evidence": [
+        "wowsims-turtle/sim/warrior/sweeping_strikes.go:14-108",
+        "workflow/03_diagnosis/batch_001_phase0-track-a-foundation/scouts/scout_1_report.md section 2",
+        "configs/track_a/mvp_scenarios_dec2026_v1.json S4, S6, R1-A and R1-B",
+        "offline_data/chronicle_raw/external_api/v1/objects/sha256/72/72856bd839028f5511009354f08820c4947d173033176599b95bf4c2207e8fb6.aura_cast.events.gz frames 11, 12, 20, 22, 23",
+        "offline_data/chronicle_raw/external_api/v1/objects/sha256/8d/8d99dd544e64039f9bfd7d60f3fb6a97c0acc54dc0450fbd1f5b8849032f9f63.aura_cast.events.gz frames 10, 14, 15"
+      ],
+      "provenance_note": "The v29 simulator uses 10s. All 12 focal Sweeping Strikes aura_cast records in the December 2026 UTK fixtures specify a 20s duration. In S6, event 24269 at 38832ms produced a copy at 54751ms, 15919ms later."
+    },
+    {
+      "key": "warrior.berserker_rage",
+      "status": "simulator_only",
+      "implementation": {
+        "spell_id": 18499,
+        "triggers_gcd": true,
+        "consumes_gcd": true,
+        "gcd_seconds": 1.5,
+        "required_stance": "warrior.berserker_stance",
+        "cooldown_seconds": 30,
+        "duration_seconds": 10
+      },
+      "evidence": [
+        "wowsims-turtle/sim/warrior/berserker_rage.go:14-66",
+        "workflow/03_diagnosis/batch_001_phase0-track-a-foundation/scouts/scout_1_report.md section 1"
+      ]
+    },
+    {
+      "key": "warrior.recklessness",
+      "status": "simulator_only",
+      "implementation": {
+        "spell_id": 1719,
+        "triggers_gcd": true,
+        "consumes_gcd": true,
+        "gcd_seconds": 1.5,
+        "required_stance": "warrior.berserker_stance",
+        "cooldown_seconds": 1800,
+        "duration_seconds": 15,
+        "melee_crit_bonus_percent": 100,
+        "damage_taken_multiplier": 1.2
+      },
+      "evidence": [
+        "wowsims-turtle/sim/warrior/recklessness.go:18-44",
+        "workflow/03_diagnosis/batch_001_phase0-track-a-foundation/scouts/scout_1_report.md section 1"
+      ]
+    },
+    {
+      "key": "item.goblin_sapper_charge",
+      "status": "simulator_only",
+      "implementation": {
+        "item_id": 10646,
+        "spell_id": 13241,
+        "triggers_gcd": false,
+        "consumes_gcd": false,
+        "required_profession": "Engineering",
+        "cooldown_seconds": 300,
+        "shared_cooldown_group": "engineering_explosive",
+        "shared_cooldown_seconds": 60
+      },
+      "evidence": [
+        "wowsims-turtle/sim/core/consumes.go:862-895,927-977",
+        "workflow/03_diagnosis/batch_001_phase0-track-a-foundation/scouts/scout_1_report.md section 1"
+      ]
+    },
+    {
+      "key": "item.mighty_rage_potion",
+      "status": "simulator_only",
+      "implementation": {
+        "item_id": 13442,
+        "spell_id": 17528,
+        "triggers_gcd": false,
+        "consumes_gcd": false,
+        "cooldown_seconds": 120,
+        "shared_cooldown_group": "combat_potion",
+        "shared_cooldown_seconds": 120,
+        "instant_rage_min": 45,
+        "instant_rage_max": 75,
+        "strength_bonus": 60,
+        "duration_seconds": 20
+      },
+      "evidence": [
+        "wowsims-turtle/sim/core/consumes.go:1209-1252",
+        "workflow/03_diagnosis/batch_001_phase0-track-a-foundation/scouts/scout_1_report.md section 1"
+      ]
+    },
+    {
       "key": "warrior.battle_stance",
       "status": "simulator_only",
       "implementation": {

@@ -28,6 +28,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence, TextIO
 
 from . import chronicle_external_team_timeline_v2 as timeline_v2
 from . import historical_warrior_reference_cohort_v1 as reference_v1
+from .track_a_native_capabilities_v1 import ITEM_EFFECTS, OUTCOME_IDS, supported_item_effect
 
 
 JSONMap = dict[str, Any]
@@ -102,11 +103,11 @@ ACTION_ONTOLOGY: tuple[ActionSpec, ...] = (
     ActionSpec("warrior.heroic_strike", frozenset({11567, 25286}), _aliases("Heroic Strike", "英勇打击"), "next_swing"),
     ActionSpec("warrior.cleave", frozenset({20569}), _aliases("Cleave", "顺劈斩"), "next_swing"),
     ActionSpec("warrior.mortal_strike", frozenset({21553}), _aliases("Mortal Strike", "致死打击"), "gcd"),
-    ActionSpec("warrior.sweeping_strikes", frozenset({12292}), _aliases("Sweeping Strikes", "横扫攻击"), "gcd"),
+    ActionSpec("warrior.sweeping_strikes", frozenset({12292}), _aliases("Sweeping Strikes", "横扫攻击"), "off_gcd"),
     ActionSpec("warrior.overpower", frozenset({11585}), _aliases("Overpower", "压制"), "gcd"),
     ActionSpec("warrior.charge", frozenset({11578}), _aliases("Charge", "冲锋"), "gcd"),
     ActionSpec("warrior.intercept", frozenset({20617}), _aliases("Intercept", "拦截"), "gcd"),
-    ActionSpec("warrior.berserker_rage", frozenset({18499}), _aliases("Berserker Rage", "狂暴之怒"), "off_gcd"),
+    ActionSpec("warrior.berserker_rage", frozenset({18499}), _aliases("Berserker Rage", "狂暴之怒"), "gcd"),
     ActionSpec("warrior.recklessness", frozenset({1719}), _aliases("Recklessness", "鲁莽"), "gcd"),
 )
 
@@ -126,6 +127,8 @@ _TRIGGERED_PARENT_BY_ID = {
     53214: "warrior.execute",
     12723: "warrior.sweeping_strikes",
     26654: "warrior.sweeping_strikes",
+    26481: "item.badge_of_the_swarmguard",
+    51145: "item.shieldrender_talisman",
     7922: "warrior.charge",
     20615: "warrior.intercept",
     29131: "warrior.bloodrage",
@@ -259,11 +262,20 @@ def _spell_parts(spell: Mapping[str, Any]) -> tuple[int | None, str | None]:
     return spell_id, name
 
 
-def action_spec(spell: Mapping[str, Any]) -> ActionSpec | None:
+def action_spec(
+    spell: Mapping[str, Any], *, equipped_item_ids: Iterable[int] = (),
+    consume_item_ids: Iterable[int] = (), payload_item_id: int | None = None,
+) -> ActionSpec | None:
     """Resolve a supported action without guessing around an unknown positive ID."""
 
     spell_id, name = _spell_parts(spell)
     if spell_id is not None:
+        if spell_id in ITEM_EFFECTS:
+            key = supported_item_effect(
+                spell_id, equipped_item_ids=equipped_item_ids,
+                consume_item_ids=consume_item_ids, payload_item_id=payload_item_id,
+            )
+            return ActionSpec(key, frozenset({spell_id}), frozenset(), "off_gcd") if key else None
         return _SPEC_BY_ID.get(spell_id)
     return _SPEC_BY_ALIAS.get(name) if name is not None else None
 
@@ -282,14 +294,19 @@ def _classify_action(event: Mapping[str, Any]) -> JSONMap:
     if phase not in ACTION_EVENT_TYPES:
         raise HistoricalNamedWarriorEpisodeError(f"unsupported action phase {phase!r}")
     spell = _mapping(event.get("spell"), "event.spell")
-    spec = action_spec(spell)
+    payload = event.get("action")
+    spec = action_spec(
+        spell, equipped_item_ids=event.get("equipped_item_ids", ()),
+        consume_item_ids=event.get("consume_item_ids", ()),
+        payload_item_id=payload.get("item_id") if isinstance(payload, Mapping) else None,
+    )
     spell_id, _ = _spell_parts(spell)
     triggered_parent = _TRIGGERED_PARENT_BY_ID.get(spell_id or -1)
     if spec is not None:
         action_key = spec.action_key
         lane = spec.lane
         ontology_status = "KNOWN_CONTROLLABLE_ACTION"
-    elif triggered_parent is not None and phase == "GO":
+    elif triggered_parent is not None and (phase == "GO" or spell_id in OUTCOME_IDS):
         action_key = triggered_parent
         lane = "triggered_result"
         ontology_status = "KNOWN_TRIGGERED_RESULT_NOT_DECISION"

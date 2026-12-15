@@ -41,6 +41,7 @@ from .expert_policy import (
 )
 from .expert_proposals import ACTION_KEY_TO_REF, QUEUE_REFS
 from .sim_bridge import ActionRef, ActResult, AvailableAction
+from .track_a_native_capabilities_v1 import TRINKET_ACTIVATION_MAP
 
 
 JSONMap = dict[str, Any]
@@ -84,7 +85,7 @@ class CatSimulatorControlResultV5:
 
 @dataclass(frozen=True)
 class CatSimulatorItemActionBindingV5:
-    """Bind one Cat slot locator to an exact simulator item ActionRef."""
+    """Bind a Cat slot to its native activation, including spell-backed items."""
 
     locator: str
     action: ActionRef
@@ -92,8 +93,12 @@ class CatSimulatorItemActionBindingV5:
     def __post_init__(self) -> None:
         if not isinstance(self.locator, str) or not self.locator.strip():
             raise TypeError("locator must be nonempty")
+        if self.locator in {"inventory:13", "inventory:14"} and self.action in TRINKET_ACTIVATION_MAP.values():
+            return
         if not isinstance(self.action, ActionRef) or self.action.item_id <= 0:
             raise TypeError("item binding action must be an item ActionRef")
+        if self.locator in {"inventory:13", "inventory:14"} and self.action.item_id in TRINKET_ACTIVATION_MAP:
+            raise ValueError("use the registered native trinket activation")
         if self.action.spell_id or self.action.other_id:
             raise ValueError("item binding action must contain only item_id/tag")
 
@@ -391,6 +396,17 @@ class CatSimulatorControlFacadeV5:
         if row is None:
             raise CatFuryOrderedSinkExecutorV5Error(
                 f"bound item {locator!r} is absent from simulator actions"
+            )
+        # Earlier sinks in this invocation can have started a shared cooldown.
+        if not row.legal or row.ready_in_ms != 0 or (locator.startswith("inventory:") and row.triggers_gcd):
+            self._control_receipts.append({
+                "kind": "ITEM", "locator": locator, "action": action.to_wire(),
+                "accepted": False, "ready_in_ms": row.ready_in_ms,
+                "effect_scope": "NATIVE_ITEM_READINESS_GUARD", "bridge_act_called": False,
+                "combat_mechanics_modeled": True, "omission_code": None,
+            })
+            return CatSimulatorControlResultV5(
+                False, False, self._state(), "NATIVE_ITEM_READINESS_GUARD", True
             )
         result = self.act(action)
         if not isinstance(result, ActResult):

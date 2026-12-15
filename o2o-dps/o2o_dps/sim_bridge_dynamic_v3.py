@@ -58,7 +58,7 @@ DYNAMIC_IDLE_ADVANCE_STATUSES_V3 = frozenset(
     }
 )
 DYNAMIC_IDLE_WAKE_SOURCES_V3 = frozenset(
-    {"NEXT_ATTACKABILITY_TRUE", "SCENARIO_HORIZON"}
+    {"NEXT_ATTACKABILITY_TRUE", "ROUTE_DEATH_GATE_UNLOCK", "SCENARIO_HORIZON"}
 )
 _MAX_DYNAMIC_TIME_MS_V3 = ((1 << 63) - 1) // 1_000_000
 
@@ -1415,7 +1415,7 @@ def _valid_idle_receipt_v3(
     if receipt.status == "ATTACKABILITY_RESTORED":
         return (
             receipt.attackable_targets_after > 0
-            and receipt.wake_source == "NEXT_ATTACKABILITY_TRUE"
+            and receipt.wake_source in {"NEXT_ATTACKABILITY_TRUE", "ROUTE_DEATH_GATE_UNLOCK"}
             and receipt.planned_wake_time_ms == receipt.end_time_ms
         )
     if receipt.status == "SCENARIO_HORIZON_REACHED":

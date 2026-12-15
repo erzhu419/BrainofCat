@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from .sim_bridge import ActionRef, AvailableAction
+from .trinket_cooldowns_v1 import TRINKET_ACTIVATION_MAP
 
 
 JSONMap = dict[str, Any]
@@ -511,7 +512,7 @@ def resolve_contra_fury_burst_guide_v1(
         elif row.inventory_slot is not None:
             item_id = slots.get(row.inventory_slot)
             if item_id is not None:
-                action = ActionRef(item_id=item_id)
+                action = TRINKET_ACTIVATION_MAP.get(item_id, ActionRef(item_id=item_id))
         if action is None:
             unresolved.append(row.action_id)
             continue

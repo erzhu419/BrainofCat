@@ -19,6 +19,8 @@ status.
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, field
 import hashlib
@@ -26,7 +28,7 @@ import json
 import math
 import random
 import re
-from typing import Any, Mapping, Sequence
+from typing import Any, Iterator, Mapping, Sequence
 
 from .chronicle_external_teammate_response_model_v1 import (
     ABLATION_B,
@@ -75,6 +77,35 @@ class ResponsiveTeamBridgeAdapterV1Error(RuntimeError):
     """The responsive-team bridge contract or causal ordering was violated."""
 
 
+@dataclass
+class HealthSyncAuditV1:
+    checks: int = 0
+    mismatches: int = 0
+
+
+_HP_AUDIT: ContextVar[HealthSyncAuditV1 | None] = ContextVar("hp_audit", default=None)
+
+
+@contextmanager
+def capture_health_sync_v1() -> Iterator[HealthSyncAuditV1]:
+    """Count comparisons at the adapter even if replay wraps a failed check."""
+    audit = HealthSyncAuditV1()
+    token = _HP_AUDIT.set(audit)
+    try:
+        yield audit
+    finally:
+        _HP_AUDIT.reset(token)
+
+
+def _require_health_match(matches: bool, message: str) -> None:
+    audit = _HP_AUDIT.get()
+    if audit is not None:
+        audit.checks += 1
+        audit.mismatches += int(not matches)
+    if not matches:
+        raise ResponsiveTeamBridgeAdapterV1Error(message)
+
+
 def _canonical_sha256(value: Any) -> str:
     payload = json.dumps(
         value,
@@ -121,14 +152,10 @@ def _apply_unattributed_damage(
         )
     source = _text(source_name, "source_name")
     damage = float(applied_damage)
-    if (
-        not math.isfinite(damage)
-        or damage <= 0
-        or damage > runtime.health[target]
-    ):
-        raise ResponsiveTeamBridgeAdapterV1Error(
-            "runtime unattributed applied damage differs from live health"
-        )
+    _require_health_match(
+        math.isfinite(damage) and 0 < damage <= runtime.health[target],
+        "runtime unattributed applied damage differs from live health",
+    )
     runtime.advance_to(now)
     if target not in runtime.alive_target_guids():
         raise ResponsiveTeamBridgeAdapterV1Error(
@@ -1124,10 +1151,10 @@ class ResponsiveTeamBridgeAdapterV1:
                 if transition["target_guid"] != target_guid:
                     raise ResponsiveTeamBridgeAdapterV1Error(
                         "authoritative candidate receipt target differs from runtime mirror")
-            if transition["applied_damage"] != row["applied_damage"]:
-                raise ResponsiveTeamBridgeAdapterV1Error(
-                    "authoritative damage health transition differs from runtime mirror"
-                )
+            _require_health_match(
+                transition["applied_damage"] == row["applied_damage"],
+                "authoritative damage health transition differs from runtime mirror",
+            )
             row["runtime_transition"] = transition
         self.runtime = tentative
         self._zero_damage_candidate_go_count += sum(
@@ -1772,15 +1799,15 @@ class ResponsiveTeamBridgeAdapterV1:
                 f"bridge target registry row {position} current_health",
             )
             dead = row.get("dead")
-            if not isinstance(dead, bool) or dead != (current_health <= 0):
-                raise ResponsiveTeamBridgeAdapterV1Error(
-                    "bridge target dead flag differs from current health"
-                )
+            _require_health_match(
+                dead is (current_health <= 0),
+                "bridge target dead flag differs from current health",
+            )
             target_guid = self.target_guid_by_index[target_index]
-            if current_health != float(self.runtime.health[target_guid]):
-                raise ResponsiveTeamBridgeAdapterV1Error(
-                    "bridge authoritative health differs from synchronized model prefix"
-                )
+            _require_health_match(
+                current_health == float(self.runtime.health[target_guid]),
+                "bridge authoritative health differs from synchronized model prefix",
+            )
             if not dead:
                 alive.append(target_index)
             health_by_index[target_index] = current_health
@@ -1822,12 +1849,11 @@ class ResponsiveTeamBridgeAdapterV1:
             )
             dead = row.get("dead")
             attackable = row.get("attackable")
-            if (
-                current_health != health_by_index.get(target_index)
-                or not isinstance(dead, bool)
-                or dead != (current_health <= 0)
-                or not isinstance(attackable, bool)
-            ):
+            _require_health_match(
+                current_health == health_by_index.get(target_index) and dead is (current_health <= 0),
+                "bridge HP and attackability registries disagree",
+            )
+            if not isinstance(attackable, bool):
                 raise ResponsiveTeamBridgeAdapterV1Error(
                     "bridge HP and attackability registries disagree"
                 )
@@ -1945,26 +1971,26 @@ class ResponsiveTeamBridgeAdapterV1:
             ("applied_damage", transition["applied_damage"]),
             ("overkill_damage", transition["overkill_damage"]),
         ):
-            if _number(receipt.get(key), f"receipt {key}") != float(expected):
-                raise ResponsiveTeamBridgeAdapterV1Error(
-                    f"responsive team receipt {key} differs from runtime mirror"
-                )
-        if receipt.get("killed") is not transition["killed"]:
-            raise ResponsiveTeamBridgeAdapterV1Error(
-                "responsive team receipt killed flag differs from runtime mirror"
+            _require_health_match(
+                _number(receipt.get(key), f"receipt {key}") == float(expected),
+                f"responsive team receipt {key} differs from runtime mirror",
             )
-        if receipt.get("all_targets_dead") is not transition["all_targets_dead"]:
-            raise ResponsiveTeamBridgeAdapterV1Error(
-                "responsive team receipt kill clock differs from runtime mirror"
-            )
+        _require_health_match(
+            receipt.get("killed") is transition["killed"],
+            "responsive team receipt killed flag differs from runtime mirror",
+        )
+        _require_health_match(
+            receipt.get("all_targets_dead") is transition["all_targets_dead"],
+            "responsive team receipt kill clock differs from runtime mirror",
+        )
         target_guid = transition["target_guid"]
         expected_health = self.runtime.health.get(target_guid) if target_guid else None
         if target_guid is not None:
             expected_health = expected_health - transition["applied_damage"]
-        if receipt.get("current_health") != expected_health:
-            raise ResponsiveTeamBridgeAdapterV1Error(
-                "responsive team receipt current health differs from runtime mirror"
-            )
+        _require_health_match(
+            receipt.get("current_health") == expected_health,
+            "responsive team receipt current health differs from runtime mirror",
+        )
         ordinal = receipt.get("damage_ordinal")
         if event["event_type"] == "DMG" and event["target_index"] is not None:
             if event["observed_damage"] != event["requested_damage"]:
@@ -1999,6 +2025,8 @@ __all__ = [
     "EVENT_RECEIPTS_SCHEMA",
     "EVENT_SCHEMA",
     "GAP_PROOF_SCHEMA",
+    "HealthSyncAuditV1",
+    "capture_health_sync_v1",
     "LoadedResponsiveTeammateModelV1",
     "REQUIRED_COMMANDS",
     "ResponsiveTeamBridgeAdapterV1",

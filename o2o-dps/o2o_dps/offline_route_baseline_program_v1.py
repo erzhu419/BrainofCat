@@ -22,7 +22,8 @@ from . import contra260817_fury_ordered_sink_executor_v4 as _contra_sinks
 from . import upper_kara_imported_incumbent_program_v1 as _incumbent
 from .causal_action_program_v1 import ProgramDecisionV1, ProgramPrefixOperationKindV1
 from .contra260817_fury_full_policy_v3 import (
-    SOURCE_DEFAULT_PROFILE_V3, Contra260817FuryFullPolicyAdapterV3,
+    SOURCE_DEFAULT_PROFILE_V3, BurstStageV3, Contra260817FuryFullPolicyAdapterV3,
+    Contra260817FuryProfileV3, ProfileOriginV3, SurvivalProfileV3,
 )
 from .contra260817_incantagos_v4_reactive_session_v1 import (
     Contra260817IncantagosV4ReactiveSessionV1,
@@ -42,6 +43,7 @@ from .offline_wave_d2_panel_v1 import CAT, CONTRA_DEPLOYED, CONTRA_NEW
 from .offline_wave_policy_v1 import OfflineWaveRuntimeBindingV1
 from .policy_observation_causal_projection_v1 import CausalLiveStateProjectionV1
 from .sim_bridge import ActionRef, AvailableAction
+from .track_a_native_capabilities_v1 import TRINKET_ACTIVATION_MAP, canonical_cast_name
 from .upper_kara_incantagos_v4_cat_binding_v1 import (
     IncantagosV4CatBindingV1, IncantagosV4CatSessionV1, _evidence, _hypothesis,
 )
@@ -99,6 +101,25 @@ def _inputs_from_dict(baseline_id: str, raw: Mapping[str, Any]) -> Any:
         item_type(locator=row["locator"], action=ActionRef.from_wire(row["action"]))
         for row in fields["item_action_bindings"])
     return input_type(**fields)
+
+
+def _frozen_contra_profile(authority: Mapping[str, Any]) -> Contra260817FuryProfileV3:
+    if authority.get("allow_custom_profile") is not True:
+        if authority["profile_id"] != SOURCE_DEFAULT_PROFILE_V3.profile_id:
+            raise ValueError("frozen Contra_new profile differs")
+        if _canonical(authority["profile"]) != _canonical(asdict(SOURCE_DEFAULT_PROFILE_V3)):
+            raise ValueError("frozen Contra_new profile fields differ")
+        return SOURCE_DEFAULT_PROFILE_V3
+    fields = dict(authority["profile"])
+    fields["origin"] = ProfileOriginV3(fields["origin"])
+    fields["burst_stages"] = tuple(BurstStageV3(**row) for row in fields["burst_stages"])
+    fields["survival"] = SurvivalProfileV3(**fields["survival"])
+    fields["evidence_sha256"] = tuple(fields["evidence_sha256"])
+    profile = Contra260817FuryProfileV3(**fields)
+    if (authority["profile_id"] != profile.profile_id
+            or authority["profile_sha256"] != profile.semantic_sha256):
+        raise ValueError("frozen custom Contra_new profile differs")
+    return profile
 
 
 @dataclass(frozen=True)
@@ -169,6 +190,8 @@ def freeze_imported_baseline_wave_program_v1(*, program_id: str, baseline_id: st
         policy_binding: IncantagosV4CatBindingV1 | ContraIncantagosV4PolicyBindingV1,
         native_target_guids: Sequence[str] | None = None, inputs: Any = None,
         deployed_runtime_binding: Mapping[str, Any] | None = None,
+        contra_profile: Contra260817FuryProfileV3 = SOURCE_DEFAULT_PROFILE_V3,
+        allow_custom_profile: bool = False,
         route_owned_action_refs: Sequence[ActionRef] = ()) -> ImportedBaselineWaveProgramV1:
     """Freeze existing D2/D5 inputs; Contra_new source verification happens here only."""
     guids = tuple(native_target_guids or getattr(policy_binding, "native_target_guids", ()))
@@ -190,13 +213,17 @@ def freeze_imported_baseline_wave_program_v1(*, program_id: str, baseline_id: st
         if baseline_id == CONTRA_NEW:
             if not isinstance(inputs, _contra_rollout.Contra260817SimulatorInputsV4):
                 raise TypeError("Contra_new requires frozen simulator inputs")
-            session = Contra260817IncantagosV4ReactiveSessionV1(policy_binding, inputs)
-            config["inputs"] = asdict(inputs)
-            config["adapter"] = {"profile_id": SOURCE_DEFAULT_PROFILE_V3.profile_id,
-                "profile": asdict(SOURCE_DEFAULT_PROFILE_V3),
+            session = Contra260817IncantagosV4ReactiveSessionV1(
+                policy_binding, inputs, profile=contra_profile, allow_custom_profile=allow_custom_profile)
+            config["inputs"] = asdict(session.inputs)
+            config["adapter"] = {"profile_id": contra_profile.profile_id,
+                "profile": asdict(contra_profile),
                 "adapter_file_sha256": session._adapter.adapter_file_sha256,
                 "source_identity_verified": session._adapter.source_identity_verified,
                 "source_verification": deepcopy(session._adapter.source_verification)}
+            if contra_profile != SOURCE_DEFAULT_PROFILE_V3:
+                config["adapter"].update(allow_custom_profile=True,
+                                         profile_sha256=contra_profile.semantic_sha256)
         elif baseline_id == CONTRA_DEPLOYED:
             config["deployed_runtime_binding"] = validate_deployed_contra_runtime_binding_v1(deployed_runtime_binding)
         else:
@@ -225,10 +252,7 @@ class ImportedBaselineWaveProgramSessionV1:
         if program.baseline_id == CAT:
             binding = IncantagosV4CatBindingV1(config["request"], contexts,
                 len(config["native_target_guids"]), config["receipt"])
-            self._source = IncantagosV4CatSessionV1(binding)
-            self._source._inputs = _inputs_from_dict(CAT, config["inputs"])
-            self._source._mapper = _cat_rollout._cat_state_mapper(
-                self._source._controls, self._source._inputs)
+            self._source = IncantagosV4CatSessionV1(binding, _inputs_from_dict(CAT, config["inputs"]))
         else:
             binding = ContraIncantagosV4PolicyBindingV1(config["request"], contexts,
                 config["dynamic_config_digest"], tuple(config["native_target_guids"]),
@@ -240,27 +264,26 @@ class ImportedBaselineWaveProgramSessionV1:
                 # four adapter attributes were already frozen by that exact
                 # constructor; restore them and use the original methods.
                 authority = config["adapter"]
-                if authority["profile_id"] != SOURCE_DEFAULT_PROFILE_V3.profile_id:
-                    raise ValueError("frozen Contra_new profile differs")
-                if _canonical(authority["profile"]) != _canonical(asdict(SOURCE_DEFAULT_PROFILE_V3)):
-                    raise ValueError("frozen Contra_new profile fields differ")
                 adapter = object.__new__(Contra260817FuryFullPolicyAdapterV3)
-                adapter.profile = SOURCE_DEFAULT_PROFILE_V3
+                adapter.profile = _frozen_contra_profile(authority)
                 adapter.adapter_file_sha256 = authority["adapter_file_sha256"]
                 adapter.source_identity_verified = authority["source_identity_verified"]
                 adapter.source_verification = deepcopy(authority["source_verification"])
                 self._source = object.__new__(Contra260817IncantagosV4ReactiveSessionV1)
                 self._source.binding = binding
-                self._source.inputs = _inputs_from_dict(CONTRA_NEW, config["inputs"])
+                self._source.inputs = binding.bind_weapon_inputs(_inputs_from_dict(CONTRA_NEW, config["inputs"]))
                 inputs = self._source.inputs
                 self._source.last_gcd_action = ""
+                self._source.cast_history = _contra_sinks.ContraCastHistoryV4()
+                self._source._receipt_driven = True
                 self._source._controls = _incumbent._ContraControlsV1(
                     autoattack_active=inputs.initial_autoattack_active,
                     mainhand_name=inputs.equipped_mainhand_name,
                     offhand_name=inputs.equipped_offhand_name)
                 self._source._adapter = adapter
                 self._source._mapper = _contra_rollout._contra_state_mapper(
-                    self._source._controls, inputs, binding.dynamic_config_digest)
+                    self._source._controls, inputs, binding.dynamic_config_digest,
+                    cast_history=self._source.cast_history)
                 # Keep the original lane/order validator, substituting only
                 # its already-verified static file identity. Source packages
                 # and translated adapter files are not reopened per action.
@@ -402,13 +425,16 @@ class ImportedBaselineWaveProgramSessionV1:
                                  "state_time_ms": row.get("state_time_ms"), "target_index": target})
                 if kind == "TERMINAL_GCD":
                     terminal = True
-                    self._source.last_gcd_action = chosen_key
+                    self._source.last_gcd_action = canonical_cast_name(chosen_key) or ""
             elif kind in {"TERMINAL_WAIT", "TERMINAL_WAIT_EXTERNAL_PRESS_ABSTAIN"}:
                 terminal = decision.wait_ms is not None
             if kind in {"START_ATTACK", "START_ATTACK_ALREADY_ACTIVE"}:
                 controls = getattr(self._source, "_controls", None)
                 if controls is not None and decision.start_attack:
                     controls.autoattack_active = True
+            if (kind == "STOP_CAST" and decision.stop_cast and row.get("accepted") is True
+                    and self.program.baseline_id == CONTRA_NEW):
+                self._source.cast_history.cancel_slam()
         self._audit.append({"kind": "SEARCHED_PROPOSAL_EXECUTION_CONFIRMED" if terminal
                            else "SEARCHED_PROPOSAL_ACTION_NOT_EXECUTED", **audit,
                            "accepted_actions": accepted})
@@ -485,7 +511,10 @@ class ImportedBaselineWaveProgramSessionV1:
                 started = True
         self._pending = None
         if last_gcd_key is not None:
-            self._source.last_gcd_action = last_gcd_key
+            self._source.last_gcd_action = canonical_cast_name(last_gcd_key) or ""
+        if actual_decision.stop_cast and self.program.baseline_id == CONTRA_NEW and any(
+                row.get("kind") == "STOP_CAST" and row.get("accepted") is True for row in execution_receipts):
+            self._source.cast_history.cancel_slam()
         controls = getattr(self._source, "_controls", None)
         if started and controls is not None:
             controls.autoattack_active = True
@@ -498,9 +527,28 @@ class ImportedBaselineWaveProgramSessionV1:
                            "lanes_replaced": True, "accepted_actions": accepted})
 
 
+def _equipment_slot_names(items: Sequence[Mapping[str, Any]],
+                          names: Sequence[str | None]) -> tuple[str | None, ...]:
+    """Expand old occupied-only catalogs before looking up either weapon."""
+    if len(items) != 17:
+        raise ValueError("expected 17 Wowsims equipment slots")
+    occupied = [bool(item.get("id")) for item in items]
+    if len(names) == sum(occupied):
+        iterator = iter(names)
+        names = tuple(next(iterator) if present else None for present in occupied)
+    if len(names) != 17 or any(
+            (not isinstance(name, str) or not name.strip()) if present else name is not None
+            for name, present in zip(names, occupied)):
+        raise ValueError("exact item names do not cover occupied equipment slots")
+    return tuple(names)
+
+
 def freeze_baseline_programs_from_named_route_v1(native_route_case: Mapping[str, Any], *,
         metadata: Mapping[str, Any], exact_build: Mapping[str, Any],
         source_metadata_artifact_sha256: str, deployed_runtime_binding: Mapping[str, Any],
+        target_classifications_by_guid: Mapping[str, str] | None = None,
+        contra_profile: Contra260817FuryProfileV3 = SOURCE_DEFAULT_PROFILE_V3,
+        allow_custom_profile: bool = False,
         route_owned_action_refs: Sequence[ActionRef] = ()) -> dict[str, ImportedBaselineWaveProgramV1]:
     """Reuse the native case, source NPC names, and original D2 input templates."""
     request = deepcopy(native_route_case["request"])
@@ -511,17 +559,23 @@ def freeze_baseline_programs_from_named_route_v1(native_route_case: Mapping[str,
     source = native_route_case["responsive_case_receipt"]["source"]
     if metadata["id"] != source["instance_id"] or exact_build["source_identity"]["player_guid"] != source["focal_player_guid"]:
         raise ValueError("metadata/exact build identify a different native route")
-    names = tuple(exact_build["equipped_item_names"])
     items = focal["equipment"]["items"]
-    if len(names) != sum(row.get("id", 0) > 0 for row in items):
-        raise ValueError("exact item names do not cover occupied equipment slots")
+    slots = _equipment_slot_names(items, exact_build["equipped_item_names"])
+    # The frozen v3 target context only accepts nonempty strings for set
+    # counting. Preserve the complete slot vector separately for gear reads.
+    names = tuple(name for name in slots if name is not None)
     registry = native_route_case["occurrence_index_registry"]
     digest = native_route_case["dynamic_config"]["content_sha256"]
     health = {row["target_index"]: row for row in native_route_case["dynamic_config"]["target_health"]}
     guids = tuple(row["target_guid"] for row in registry)
     if tuple(row["target_index"] for row in registry) != tuple(range(len(guids))):
         raise ValueError("native target registry is not contiguous")
+    if target_classifications_by_guid is None:
+        target_classifications_by_guid = native_route_case.get("target_classifications_by_guid")
+    if target_classifications_by_guid is not None and set(target_classifications_by_guid) != set(guids):
+        raise ValueError("target classifications must cover the named target GUID registry")
     contexts = {}
+    classification_sources = {}
     for index, guid in enumerate(guids):
         target = request["encounter"]["targets"][index]
         if target["name"] != guid:
@@ -529,12 +583,27 @@ def freeze_baseline_programs_from_named_route_v1(native_route_case: Mapping[str,
         maximum, current = health[index]["maximum_health"], health[index]["current_health"]
         if maximum <= 0 or not float(maximum).is_integer() or not 0 <= current <= maximum:
             raise ValueError("native max/current target health is invalid")
-        target["name"] = metadata["units"][guid]["name"]
+        unit = metadata["units"][guid]
+        target["name"] = unit["name"]
+        if target_classifications_by_guid is not None:
+            raw_class, origin = target_classifications_by_guid[guid], "EXPLICIT_GUID_HYPOTHESIS"
+        elif "target_classification" in registry[index]:
+            raw_class, origin = registry[index]["target_classification"], "ROUTE_REGISTRY"
+        elif "classification" in unit or "target_classification" in unit:
+            raw_class, origin = unit.get("classification", unit.get("target_classification")), "UNIT_METADATA"
+        else:
+            raw_class, origin = "elite", "LEGACY_ELITE_HYPOTHESIS"
+        if not isinstance(raw_class, str):
+            raise ValueError(f"invalid target classification for {guid}")
+        classification = ContraTargetClassificationV2(raw_class.casefold())
+        classification_sources[guid] = origin
         contexts[index] = TargetSemanticsContextV3(
             context_id=f"native-route-source-{index}", mode=TargetSemanticsModeV3.SIMULATOR_HYPOTHESIS,
-            target_index=index, target_classification=ContraTargetClassificationV2.ELITE,
+            target_index=index, target_classification=classification,
             target_name=target["name"], equipped_item_names=names,
-            target_classification_evidence=_hypothesis(f"v4-classification-{index}", digest),
+            target_classification_evidence=(
+                _evidence(ContraEvidenceKindV2.OBSERVED_SOURCE, source_metadata_artifact_sha256)
+                if origin == "UNIT_METADATA" else _hypothesis(f"v4-classification-{index}", digest)),
             target_name_evidence=_evidence(ContraEvidenceKindV2.OBSERVED_SOURCE, source_metadata_artifact_sha256),
             equipment_evidence=_hypothesis("v4-controlled-loadout", digest),
             target_position_evidence=_hypothesis("v4-request-position", digest),
@@ -544,19 +613,25 @@ def freeze_baseline_programs_from_named_route_v1(native_route_case: Mapping[str,
     receipt = {"schema": "named_native_route_source_binding/v1",
                "source": deepcopy(source), "exact_build_source_identity": deepcopy(exact_build["source_identity"]),
                "name_binding": "CHRONICLE_INSTANCE_METADATA_UNIT_NAME",
-               "classification_binding": "EXPLICIT_SENSITIVITY_HYPOTHESES_NOT_OBSERVED_UNITCLASSIFICATION",
+               "classification_binding": classification_sources,
+               "target_classifications_by_guid": {guid: contexts[i].target_classification.value
+                                                   for i, guid in enumerate(guids)},
+               "equipped_slot_names": list(slots),
+               "weapon_mode": exact_build.get("weapon_mode"),
+               "offhand_status": exact_build.get("offhand_status"),
                "observed_equipment_id_match": True, "observed_talents_string_match": True,
                "comparison_authorized": False}
     cat = IncantagosV4CatBindingV1(request, contexts, len(guids), receipt)
-    contra = ContraIncantagosV4PolicyBindingV1(request, contexts, digest, guids, names, receipt)
+    contra = ContraIncantagosV4PolicyBindingV1(request, contexts, digest, guids, slots, receipt)
     contra_inputs = replace(_contra_rollout.Contra260817SimulatorInputsV4(),
-        equipped_mainhand_name=names[14], equipped_offhand_name=names[15],
+        equipped_mainhand_name=slots[14], equipped_offhand_name=slots[15],
         target_bindings=contra.exact_guid_target_bindings())
     return {baseline: freeze_imported_baseline_wave_program_v1(
                 program_id=f"d12-full-source::{baseline}", baseline_id=baseline,
                 policy_binding=cat if baseline == CAT else contra,
                 native_target_guids=guids, inputs=contra_inputs if baseline == CONTRA_NEW else None,
                 deployed_runtime_binding=deployed_runtime_binding,
+                contra_profile=contra_profile, allow_custom_profile=allow_custom_profile,
                 route_owned_action_refs=route_owned_action_refs)
             for baseline in _BASELINES}
 
@@ -588,27 +663,29 @@ def freeze_native_inventory_baseline_programs_from_named_route_v1(
         native_route_case: Mapping[str, Any], *, metadata: Mapping[str, Any],
         exact_build: Mapping[str, Any], source_metadata_artifact_sha256: str,
         deployed_runtime_binding: Mapping[str, Any],
+        target_classifications_by_guid: Mapping[str, str] | None = None,
+        contra_profile: Contra260817FuryProfileV3 = SOURCE_DEFAULT_PROFILE_V3,
+        allow_custom_profile: bool = False,
         route_owned_action_refs: Sequence[ActionRef] = (),
         ) -> dict[str, ImportedBaselineWaveProgramV1]:
     """Bind supported equipped on-use items without rewriting old descriptors.
 
-    Cat retains its source's automatic inventory-slot rules. Contra_new only
-    gains exact item locators; its frozen manual-burst gates remain unchanged.
+    Cat retains its source's automatic inventory-slot rules. Contra_new
+    preserves its frozen gates unless explicitly given a custom profile.
     The route owner, not a child controller, owns any excluded shared cooldown.
     """
     programs = freeze_baseline_programs_from_named_route_v1(
         native_route_case, metadata=metadata, exact_build=exact_build,
         source_metadata_artifact_sha256=source_metadata_artifact_sha256,
         deployed_runtime_binding=deployed_runtime_binding,
+        target_classifications_by_guid=target_classifications_by_guid,
+        contra_profile=contra_profile, allow_custom_profile=allow_custom_profile,
         route_owned_action_refs=route_owned_action_refs)
     equipment = native_route_case["request"]["raid"]["parties"][0]["players"][0]["equipment"]["items"]
     owned = set(route_owned_action_refs)
-    # Both items have an existing native offensive-trinket implementation.
-    # A passive or unknown equipped item does not become a usable action.
-    bindings = {f"inventory:{slot}": ActionRef(item_id=equipment[slot - 1]["id"])
-                for slot in (13, 14) if len(equipment) >= slot
-                and equipment[slot - 1].get("id") in {23041, 22954}
-                and ActionRef(item_id=equipment[slot - 1]["id"]) not in owned}
+    bindings = {f"inventory:{slot}": action for slot in (13, 14)
+                if (action := TRINKET_ACTIVATION_MAP.get(equipment[slot - 1].get("id"))) is not None
+                and action not in owned}
     corrected = {}
     for baseline, program in programs.items():
         config = json.loads(program.adapter_authority_json)
@@ -619,13 +696,14 @@ def freeze_native_inventory_baseline_programs_from_named_route_v1(
             changes = {"item_action_bindings": tuple(binding_type(locator=locator, action=action)
                                                     for locator, action in bindings.items())}
             if baseline == CAT:
-                changes.update(upper_trinket_supported="inventory:13" in bindings,
+                changes.update(combat_elapsed_offset_s=0.0,
+                               upper_trinket_supported="inventory:13" in bindings,
                                lower_trinket_supported="inventory:14" in bindings)
             config["inputs"] = asdict(replace(inputs, **changes))
         config["receipt"]["native_inventory_binding"] = {
             "equipped_slot_actions": {locator: action.to_wire() for locator, action in bindings.items()},
             "cat_cooldown_source": "CURRENT_NATIVE_AVAILABLE_ACTIONS",
-            "contra_manual_burst_gates_unchanged": True,
+            "contra_manual_burst_gates_unchanged": contra_profile == SOURCE_DEFAULT_PROFILE_V3,
         }
         corrected[baseline] = replace(program,
             program_id=f"d12-native-inventory-full-source::{baseline}",
@@ -654,5 +732,5 @@ def freeze_d12_native_inventory_baseline_panel_on_node_v1(
         "cat_inventory_readiness_source": "CURRENT_NATIVE_AVAILABLE_ACTIONS",
         "contra_manual_burst_gates_unchanged": True, "old_d12_freezer_unchanged": True,
         "route_owned_inventory_actions_excluded": [row.to_wire() for row in
-            programs[CAT].route_owned_action_refs if row.item_id],
+            programs[CAT].route_owned_action_refs if row.item_id or row in TRINKET_ACTIVATION_MAP.values()],
         "nomination_authorized": False, "deployment_authorized": False}}

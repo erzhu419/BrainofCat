@@ -140,6 +140,9 @@ class BurstRouteResourceSelectionV1:
     always_disabled_bindings: tuple[CooldownActionBindingV1, ...]
     native_snapshot_action_count: int
     long_cooldown_min_ms: int
+    # Includes native short clocks (e.g. Sweeping) even when macro arms omit
+    # them. Replay audits every activation independently of search pruning.
+    audit_bindings: tuple[CooldownActionBindingV1, ...]
 
     @property
     def search_constraint_bindings(self) -> tuple[CooldownActionBindingV1, ...]:
@@ -152,6 +155,7 @@ class BurstRouteResourceSelectionV1:
             "schema": "upper_kara_burst_route_resource_selection/v1",
             "long_cooldown_min_ms": self.long_cooldown_min_ms,
             "native_snapshot_action_count": self.native_snapshot_action_count,
+            "audit_resource_ids": [row.resource_id for row in self.audit_bindings],
             "route_resource_ids": [
                 row.resource_id for row in self.route_bindings
             ],
@@ -431,6 +435,7 @@ def select_burst_route_resources_v1(
     return BurstRouteResourceSelectionV1(
         decisions=tuple(decisions),
         route_bindings=tuple(route_bindings),
+        audit_bindings=native_resolution.bindings,
         always_disabled_bindings=tuple(disabled_bindings),
         native_snapshot_action_count=len(snapshot),
         long_cooldown_min_ms=long_cooldown_min_ms,

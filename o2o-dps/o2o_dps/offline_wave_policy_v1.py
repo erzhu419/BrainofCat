@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from collections import Counter
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .causal_action_program_v1 import (
@@ -34,6 +34,10 @@ from .expert_policy import SwingQueueOp
 from .expert_proposals import ACTION_KEY_TO_REF, QUEUE_REFS
 from .policy_observation_causal_projection_v1 import CausalLiveStateProjectionV1
 from .sim_bridge import ActionRef, AvailableAction
+from .track_a_native_capabilities_v1 import (
+    ITEM_EFFECTS, NATIVE_ACTION_LANES, NATIVE_ACTION_REFS, OUTCOME_IDS, TRINKET_ACTIVATION_MAP,
+    resolve_dynamic_inventory_readiness, supported_item_effect,
+)
 from .upper_kara_imported_incumbent_program_v1 import (
     OBSERVATION_CONTRACT_ID_V1,
 )
@@ -132,48 +136,23 @@ _ACTION_REF_BY_KEY.update(
     {
         "warrior.heroic_strike": QUEUE_REFS[SwingQueueOp.HEROIC_STRIKE],
         "warrior.cleave": QUEUE_REFS[SwingQueueOp.CLEAVE],
-        "warrior.recklessness": ActionRef(spell_id=1719),
-        "warrior.sweeping_strikes": ActionRef(spell_id=12292),
         "warrior.overpower": ActionRef(spell_id=11585),
         "warrior.charge": ActionRef(spell_id=11578),
         "warrior.intercept": ActionRef(spell_id=20617),
-        "warrior.berserker_rage": ActionRef(spell_id=18499),
         "racial.perception": ActionRef(spell_id=20600),
         "racial.blood_fury": ActionRef(spell_id=20572),
         "racial.berserking": ActionRef(spell_id=26297),
         "consume.juju_flurry": ActionRef(spell_id=16322),
-        "item.mighty_rage_potion": ActionRef(item_id=13442),
-        "item.slayers_crest": ActionRef(item_id=23041),
-        "item.kiss_of_the_spider": ActionRef(item_id=22954),
-        "item.goblin_sapper_charge": ActionRef(item_id=10646),
-        "item.quickness_potion": ActionRef(item_id=61181),
+        **{key: NATIVE_ACTION_REFS[key] for _, key in ITEM_EFFECTS.values()},
         "item.elixir_of_rapid_growth": ActionRef(item_id=56113),
     }
 )
 
 _LANE_BY_KEY: dict[str, str] = {
-    **{key: LANE_GCD for key in ACTION_KEY_TO_REF},
-    "warrior.battle_stance": LANE_OFF_GCD,
-    "warrior.berserker_stance": LANE_OFF_GCD,
-    "warrior.bloodrage": LANE_OFF_GCD,
-    "warrior.defensive_stance": LANE_OFF_GCD,
-    "warrior.heroic_strike": LANE_QUEUE,
-    "warrior.cleave": LANE_QUEUE,
-    "warrior.recklessness": LANE_GCD,
-    "warrior.sweeping_strikes": LANE_GCD,
-    "warrior.overpower": LANE_GCD,
+    **NATIVE_ACTION_LANES,
     "warrior.charge": LANE_GCD,
     "warrior.intercept": LANE_GCD,
-    "warrior.berserker_rage": LANE_OFF_GCD,
-    "racial.perception": LANE_OFF_GCD,
-    "racial.blood_fury": LANE_OFF_GCD,
-    "racial.berserking": LANE_OFF_GCD,
     "consume.juju_flurry": LANE_OFF_GCD,
-    "item.mighty_rage_potion": LANE_OFF_GCD,
-    "item.slayers_crest": LANE_OFF_GCD,
-    "item.kiss_of_the_spider": LANE_OFF_GCD,
-    "item.goblin_sapper_charge": LANE_OFF_GCD,
-    "item.quickness_potion": LANE_OFF_GCD,
     "item.elixir_of_rapid_growth": LANE_OFF_GCD,
 }
 
@@ -199,11 +178,7 @@ _EXTENDED_START_BY_SPELL_ID: Mapping[int, str] = {
 # source ordinal is masked and never executed.  Unknown effects remain in
 # unresolved_start_evidence.
 _STATIC_ACTUATOR_BY_EFFECT_SPELL_ID: Mapping[int, str] = {
-    13241: "item.goblin_sapper_charge",
-    17528: "item.mighty_rage_potion",
-    28777: "item.slayers_crest",
-    28866: "item.kiss_of_the_spider",
-    45425: "item.quickness_potion",
+    **{spell: key for spell, (_, key) in ITEM_EFFECTS.items()},
     46102: "item.elixir_of_rapid_growth",
 }
 
@@ -213,8 +188,9 @@ _FINITE_RESOURCE_BY_KEY = {
     "warrior.sweeping_strikes": "cooldown.sweeping_strikes",
     "consume.juju_flurry": "consume.juju_flurry",
     "item.mighty_rage_potion": "potion.combat",
-    "item.slayers_crest": "trinket.slayers_crest",
-    "item.kiss_of_the_spider": "trinket.kiss_of_the_spider",
+    "item.greater_nature_protection_potion": "potion.combat",
+    **{key: "trinket." + key.split(".")[1] for item, key in ITEM_EFFECTS.values()
+       if item in TRINKET_ACTIVATION_MAP},
     "item.goblin_sapper_charge": "engineering.sapper",
     "item.quickness_potion": "potion.combat",
     "item.elixir_of_rapid_growth": "consume.elixir_of_rapid_growth",
@@ -454,12 +430,35 @@ class OfflineWaveFeedbackPolicyV1:
 
 
 def _canonical_action(
-    observed: Mapping[str, Any],
+    observed: Mapping[str, Any], *, equipped_item_ids: Iterable[int] = (),
+    consume_item_ids: Iterable[int] = (),
 ) -> tuple[str, ActionRef, str, str] | None:
     phase = observed.get("phase")
     if phase != "START":
         return None
+    spell = observed.get("spell")
+    spell_id = spell.get("id") if isinstance(spell, Mapping) else None
+    if type(spell_id) is not int:
+        spell_id = None
+    if spell_id in OUTCOME_IDS or observed.get("action_lane") == "triggered_result":
+        return None
+    payload = observed.get("action_payload")
+    item_id = payload.get("item_id") if isinstance(payload, Mapping) else None
     key = observed.get("action_key")
+    if spell_id in (26480, 29602, 17546, 24427):
+        # Preserve old sources without inventing an item from an effect alone.
+        effect = supported_item_effect(
+            spell_id, equipped_item_ids=observed.get("equipped_item_ids", equipped_item_ids),
+            consume_item_ids=observed.get("consume_item_ids", consume_item_ids),
+            payload_item_id=item_id,
+        )
+        if not effect and not (
+            not item_id and observed.get("ontology_status") == "KNOWN_CONTROLLABLE_ACTION"
+            and key == ITEM_EFFECTS[spell_id][1]
+        ):
+            return None
+        key = effect or key
+        return key, _ACTION_REF_BY_KEY[key], LANE_OFF_GCD, EVIDENCE_STATIC_ACTUATOR_START
     if isinstance(key, str) and key in _ACTION_REF_BY_KEY:
         return (
             key,
@@ -467,8 +466,6 @@ def _canonical_action(
             _LANE_BY_KEY[key],
             EVIDENCE_KNOWN_ONTOLOGY_START,
         )
-    spell = observed.get("spell")
-    spell_id = spell.get("id") if isinstance(spell, Mapping) else None
     if isinstance(spell_id, int) and not isinstance(spell_id, bool):
         extended = _EXTENDED_START_BY_SPELL_ID.get(spell_id)
         if extended is not None:
@@ -478,12 +475,10 @@ def _canonical_action(
                 _LANE_BY_KEY[extended],
                 EVIDENCE_EXTENDED_ONTOLOGY_START,
             )
-    payload = observed.get("action_payload")
-    item_id = payload.get("item_id") if isinstance(payload, Mapping) else None
     if isinstance(item_id, int) and not isinstance(item_id, bool) and item_id > 0:
         return (
             f"item.{item_id}",
-            ActionRef(item_id=item_id),
+            TRINKET_ACTIVATION_MAP.get(item_id, ActionRef(item_id=item_id)),
             LANE_OFF_GCD,
             EVIDENCE_EXACT_ITEM_START,
         )
@@ -573,6 +568,8 @@ def compile_offline_wave_feedback_policy_v1(
     wave_index: int = 0,
     build_mapping: Mapping[str, Any] | None = None,
     policy_id: str | None = None,
+    equipped_item_ids: Sequence[int] = (),
+    consume_item_ids: Sequence[int] = (),
 ) -> OfflineWaveFeedbackPolicyV1:
     """Compile one exact player-wave observation into an independent mode."""
 
@@ -635,7 +632,9 @@ def compile_offline_wave_feedback_policy_v1(
         observed = _mapping(row.get("observed_event"), "observed_event")
         if observed.get("phase") != "START":
             continue
-        canonical = _canonical_action(observed)
+        canonical = _canonical_action(
+            observed, equipped_item_ids=equipped_item_ids, consume_item_ids=consume_item_ids,
+        )
         if canonical is None:
             spell = observed.get("spell")
             payload = observed.get("action_payload")
@@ -678,8 +677,8 @@ def compile_offline_wave_feedback_policy_v1(
             target_guids=target_guids,
         )
         resource = _FINITE_RESOURCE_BY_KEY.get(action_key)
-        if ref.item_id > 0:
-            resource = f"item.{ref.item_id}"
+        if evidence == EVIDENCE_EXACT_ITEM_START:
+            resource = action_key
             _ACTION_REF_BY_KEY.setdefault(action_key, ref)
             _LANE_BY_KEY.setdefault(action_key, lane)
         actions.append(
@@ -808,6 +807,7 @@ class OfflineWaveFeedbackSessionV1:
         policy: OfflineWaveFeedbackPolicyV1,
         runtime_binding: OfflineWaveRuntimeBindingV1,
         *,
+        equipped: Mapping[int, int] | None = None,
         domain_fallback: (
             Callable[
                 [CausalLiveStateProjectionV1, tuple[AvailableAction, ...]],
@@ -831,6 +831,8 @@ class OfflineWaveFeedbackSessionV1:
         self.policy = policy
         self.runtime_binding = runtime_binding
         self._domain_fallback = domain_fallback
+        self._equipped = dict(equipped) if equipped is not None else None
+        self.readiness_checks = 0
         self._committed: set[int] = set()
         self._permanently_masked: set[int] = set()
         self._used_resources: set[str] = set()
@@ -1205,8 +1207,10 @@ class OfflineWaveFeedbackSessionV1:
             (
                 key
                 for key in self.policy.tail_off_gcd_once
-                if _FINITE_RESOURCE_BY_KEY.get(key, f"action.{key}")
-                not in self._used_resources
+                if (
+                    _FINITE_RESOURCE_BY_KEY.get(key, f"action.{key}") not in self._used_resources
+                    or (self._equipped is not None and _ACTION_REF_BY_KEY[key] in TRINKET_ACTIVATION_MAP.values())
+                )
                 and (
                     (row := available_by_action.get(_ACTION_REF_BY_KEY[key]))
                     is not None
@@ -1375,6 +1379,17 @@ class OfflineWaveFeedbackSessionV1:
                 "native action surface contains duplicate identities"
             )
 
+        if self._equipped is not None:
+            readiness = resolve_dynamic_inventory_readiness(self._equipped, available)
+            self.readiness_checks += 1
+            for ref in TRINKET_ACTIVATION_MAP.values():
+                slots = [slot for slot in (13, 14)
+                         if TRINKET_ACTIVATION_MAP.get(self._equipped.get(slot)) == ref]
+                if not slots:
+                    by_action.pop(ref, None)
+                elif ref in by_action and not any(readiness[slot] for slot in slots):
+                    by_action[ref] = replace(by_action[ref], legal=False)
+
         while True:
             remaining = [
                 row
@@ -1465,6 +1480,7 @@ def build_offline_wave_policy_runtime_v1(
     policy: OfflineWaveFeedbackPolicyV1,
     runtime_binding: OfflineWaveRuntimeBindingV1,
     *,
+    equipped: Mapping[int, int] | None = None,
     domain_fallback_factory: (
         Callable[[], Callable[..., ProgramDecisionV1]] | None
     ) = None,
@@ -1490,7 +1506,7 @@ def build_offline_wave_policy_runtime_v1(
             domain_fallback_factory() if domain_fallback_factory is not None else None
         )
         return OfflineWaveFeedbackSessionV1(
-            policy, runtime_binding, domain_fallback=fallback
+            policy, runtime_binding, equipped=equipped, domain_fallback=fallback
         )
 
     binding = ImportedReactiveProgramBindingV1(

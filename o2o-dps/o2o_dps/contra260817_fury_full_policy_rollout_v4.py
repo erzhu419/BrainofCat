@@ -11,7 +11,7 @@ does not claim a runtime Contra configuration or WoW-client fidelity.
 from __future__ import annotations
 
 import copy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import json
 import math
 import types
@@ -23,6 +23,7 @@ from . import fury_full_policy_rollout_v5 as _dynamic_v5
 from .contra260817_fury_full_policy_v3 import (
     POLICY_ID,
     SOURCE_DEFAULT_PROFILE_V3,
+    Contra260817FuryProfileV3,
     Contra260817FuryFullPolicyAdapterV3,
     Contra260817FuryFullPolicyStateV3,
     Contra260817FuryTalentV3,
@@ -37,8 +38,10 @@ from .contra260817_fury_ordered_sink_executor_v4 import (
     SOURCE_REENTRY_CLOCK_SCHEMA_V4,
     SOURCE_REENTRY_RETRY_MS_V4,
     SOURCE_REENTRY_TIMING_AUTHORITY_V4,
+    _blocked_after_gcd_v4,
     _source_reentry_trigger_v4,
     Contra260817ItemActionBindingV4,
+    ContraCastHistoryV4,
     Contra260817SimulatorControlFacadeV4,
     Contra260817TargetBindingV4,
     execute_contra260817_ordered_sinks_v4,
@@ -59,6 +62,10 @@ from .fury_full_policy_rollout_v3 import (
 )
 from .sim_bridge import AvailableAction
 from .sim_bridge_dynamic_v3 import DYNAMIC_TARGET_SEMANTICS_SCHEMA_V3
+from .track_a_native_capabilities_v1 import (
+    NATIVE_ACTION_REFS, TRINKET_ACTIVATION_MAP, canonical_cast_name,
+    resolve_dynamic_inventory_readiness,
+)
 
 
 JSONMap = dict[str, Any]
@@ -109,6 +116,16 @@ class Contra260817SimulatorInputsV4:
     nearest_enemy_target_within_five_yards: bool | None = None
     target_bindings: tuple[Contra260817TargetBindingV4, ...] = ()
     item_action_bindings: tuple[Contra260817ItemActionBindingV4, ...] = ()
+    observed_empty_two_hand: bool = False
+
+    def with_equipped_trinkets(self, request: Mapping[str, Any]) -> Contra260817SimulatorInputsV4:
+        """Opt-in native burst profiles bind the same slot actions as Cat."""
+        if any(row.locator.startswith("inventory:") for row in self.item_action_bindings):
+            return self
+        bindings = _cat_v5.CatFurySimulatorInputsV5.from_equipment(request).item_action_bindings
+        return replace(self, item_action_bindings=self.item_action_bindings + tuple(
+            Contra260817ItemActionBindingV4(row.locator, row.action) for row in bindings
+        ))
 
     def __post_init__(self) -> None:
         for name in (
@@ -125,6 +142,7 @@ class Contra260817SimulatorInputsV4:
             "target_affecting_combat",
             "target_of_target_is_player",
             "offhand_is_shield_after_prelude",
+            "observed_empty_two_hand",
         ):
             if not isinstance(getattr(self, name), bool):
                 raise TypeError(f"{name} must be boolean")
@@ -187,6 +205,7 @@ class Contra260817SimulatorInputsV4:
             "player_health_pct": float(self.player_health_pct),
             "equipped_mainhand_name": self.equipped_mainhand_name,
             "equipped_offhand_name": self.equipped_offhand_name,
+            "observed_empty_two_hand": self.observed_empty_two_hand,
             "player_buffs": sorted(self.player_buffs),
             "target_debuffs": sorted(self.target_debuffs),
             "cooldowns_s": {key: value for key, value in self.cooldowns_s},
@@ -268,7 +287,11 @@ def _contra_state_mapper(
     controls: Contra260817SimulatorControlFacadeV4,
     inputs: Contra260817SimulatorInputsV4,
     evidence_sha256: str,
+    *,
+    cast_history: ContraCastHistoryV4 | None = None,
 ):
+    bindings = {row.locator: row.action for row in inputs.item_action_bindings}
+
     def mapper(
         state: Mapping[str, Any],
         available: Sequence[AvailableAction],
@@ -277,12 +300,17 @@ def _contra_state_mapper(
         *,
         last_gcd_action: str,
     ) -> Contra260817FuryFullPolicyStateV3:
+        history = cast_history if cast_history is not None else getattr(controls, "cast_history", None)
+        last_completed = (
+            history.observe(state, last_gcd_action) if isinstance(history, ContraCastHistoryV4)
+            else canonical_cast_name(last_gcd_action) or ""
+        )
         combat = _v2._combat_state(
             state,
             available,
             request,
             target,
-            last_gcd_action=last_gcd_action,
+            last_gcd_action=last_completed,
         )
         target_index = int(target["target_index"])
         distance = float(target["target_distance_yards"])
@@ -329,6 +357,22 @@ def _contra_state_mapper(
         equipment = tuple(str(value) for value in target["equipped_item_names"])
         mainhand = controls.equipped_name(16) or inputs.equipped_mainhand_name
         offhand = controls.equipped_name(17) or inputs.equipped_offhand_name
+        items = request["raid"]["parties"][0]["players"][0].get("equipment", {}).get("items", ())
+        observed_empty = (
+            inputs.observed_empty_two_hand and len(items) == 17
+            and items[14].get("id", 0) > 0 and not items[15].get("id")
+            and combat.weapon_mode is WeaponMode.TWO_HAND
+        )
+        ready_slots = frozenset()
+        if any(locator.startswith("inventory:") for locator in bindings):
+            equipped = {slot: items[slot - 1].get("id", 0)
+                        for slot in (13, 14) if len(items) >= slot}
+            ready = resolve_dynamic_inventory_readiness(equipped, available)
+            ready_slots = frozenset(
+                slot for slot in equipped if ready[slot]
+                and bindings.get(f"inventory:{slot}") == TRINKET_ACTIVATION_MAP.get(equipped[slot])
+            )
+        gcd_refs = {row.action for row in available if row.triggers_gcd}
         evidence = _sim_evidence(evidence_sha256)
         talent = (
             Contra260817FuryTalentV3.DUAL_WIELD
@@ -360,6 +404,12 @@ def _contra_state_mapper(
             equipped_item_names=equipment,
             equipped_mainhand_name=mainhand,
             equipped_offhand_name=offhand,
+            observed_empty_two_hand=observed_empty,
+            ready_trinket_slots=ready_slots,
+            native_gcd_actions=frozenset(
+                key for key in ("warrior.death_wish", "warrior.recklessness", "warrior.berserker_rage")
+                if NATIVE_ACTION_REFS.get(key) in gcd_refs
+            ),
             player_buffs=inputs.player_buffs,
             target_debuffs=inputs.target_debuffs,
             cooldowns_s={key: float(value) for key, value in inputs.cooldowns_s},
@@ -468,11 +518,7 @@ def _valid_post_gcd_rejection_v4(
     attempt = event.get("source_attempt")
     return (
         prior_consuming_gcd is not None
-        and (
-            raw.get("channel") == "gcd"
-            or (raw.get("channel") == "swing_queue" and raw.get("value") == "顺劈斩")
-        )
-        and raw.get("operation") == "CastSpellByName"
+        and _blocked_after_gcd_v4(prior_consuming_gcd[1], raw)
         and isinstance(submission, Mapping)
         and submission.get("status")
         == POST_GCD_REJECTION_SUBMISSION_STATUS_V4
@@ -758,6 +804,7 @@ def _receipt_bundle_v4(
     inputs: Contra260817SimulatorInputsV4,
     controls: Contra260817SimulatorControlFacadeV4,
     closure: Mapping[str, Any],
+    profile: Contra260817FuryProfileV3,
 ) -> JSONMap:
     events: list[Mapping[str, Any]] = []
     reentry_clocks: list[Mapping[str, Any]] = []
@@ -831,7 +878,7 @@ def _receipt_bundle_v4(
         },
         "inputs": inputs.receipt(),
         "controls": controls.control_receipt(),
-        "source_profile": SOURCE_DEFAULT_PROFILE_V3.to_dict(),
+        "source_profile": profile.to_dict(),
         "runtime_contradb_profile_observed": False,
         "runner_v4_diagnostic_registration_ready": True,
         "comparison_ready": False,
@@ -861,12 +908,13 @@ def run_contra260817_fury_full_policy_rollout_v4(
     max_decisions: int = 10_000,
     max_advances: int = 100_000,
     retain_steps: bool = True,
+    allow_custom_profile: bool = False,
 ) -> JSONMap:
     """Run the source-default Contra diagnostic on one native-v3 load."""
 
     if type(adapter) is not Contra260817FuryFullPolicyAdapterV3:
         raise TypeError("adapter must be exact Contra260817FuryFullPolicyAdapterV3")
-    if adapter.profile != SOURCE_DEFAULT_PROFILE_V3:
+    if adapter.profile != SOURCE_DEFAULT_PROFILE_V3 and allow_custom_profile is not True:
         raise Contra260817FuryFullPolicyRolloutV4Error(
             "runner-v4 diagnostic accepts only the pinned source-default profile"
         )
@@ -876,6 +924,8 @@ def run_contra260817_fury_full_policy_rollout_v4(
     inputs = simulator_inputs or Contra260817SimulatorInputsV4()
     if not isinstance(inputs, Contra260817SimulatorInputsV4):
         raise TypeError("simulator_inputs must be Contra260817SimulatorInputsV4 or None")
+    if adapter.profile.burst_enabled:
+        inputs = inputs.with_equipped_trinkets(raid_sim_request)
     if retain_steps is not True:
         raise Contra260817FuryFullPolicyRolloutV4Error(
             "Contra v4 requires retain_steps=True for ordered receipts"
@@ -972,7 +1022,7 @@ def run_contra260817_fury_full_policy_rollout_v4(
     )
     result["dynamic_v3_runtime_receipt_closure"] = closure
     result["contra260817_v4_receipts"] = _receipt_bundle_v4(
-        result, inputs, controls, closure
+        result, inputs, controls, closure, adapter.profile
     )
     blockers = result.get("blockers")
     if not isinstance(blockers, list):

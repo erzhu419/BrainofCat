@@ -25,6 +25,7 @@ from .sim_bridge import ActionRef, AvailableAction
 ACTION_KEY_TO_REF: Mapping[str, ActionRef] = {
     "warrior.battle_shout": ActionRef(spell_id=25289),
     "warrior.battle_stance": ActionRef(spell_id=2457),
+    "warrior.berserker_rage": ActionRef(spell_id=18499),
     "warrior.berserker_stance": ActionRef(spell_id=2458),
     "warrior.bloodrage": ActionRef(spell_id=2687),
     "warrior.bloodthirst": ActionRef(spell_id=23894),
@@ -33,8 +34,10 @@ ACTION_KEY_TO_REF: Mapping[str, ActionRef] = {
     "warrior.execute": ActionRef(spell_id=20662),
     "warrior.hamstring": ActionRef(spell_id=7373),
     "warrior.pummel": ActionRef(spell_id=6552),
+    "warrior.recklessness": ActionRef(spell_id=1719),
     "warrior.slam": ActionRef(spell_id=45961),
     "warrior.sunder_armor": ActionRef(spell_id=11597),
+    "warrior.sweeping_strikes": ActionRef(spell_id=12292),
     "warrior.whirlwind": ActionRef(spell_id=1680),
 }
 

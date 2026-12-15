@@ -9,7 +9,7 @@ actual state mapper, source adapter, and ordered-sink projection.
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from . import cat_fury_full_policy_rollout_v5 as _cat_rollout
@@ -72,7 +72,7 @@ def _historical_request_provenance(
     fixed_case: FixedV4Case,
     equipment_request: Mapping[str, Any],
     responsive_request: Mapping[str, Any],
-    equipped_item_names: tuple[str, ...],
+    equipped_item_names: tuple[str | None, ...],
 ) -> dict[str, Any]:
     if artifact is None:
         return {
@@ -127,6 +127,8 @@ def _historical_request_provenance(
         raise IncantagosV4CatBindingV1Error("historical item name source is missing")
     return {
         "kind": "EXACT_HISTORICAL_FURY_REQUEST_CHARACTER_BUILD",
+        "weapon_mode": artifact.get("weapon_mode"),
+        "offhand_status": artifact.get("offhand_status"),
         "source_identity": deepcopy(dict(identity)),
         "equipped_item_name_source": name_source,
         "observed_equipment_id_match": True,
@@ -176,8 +178,8 @@ class IncantagosV4CatBindingV1:
     native_target_count: int
     receipt: dict[str, Any]
 
-    def open_session(self) -> "IncantagosV4CatSessionV1":
-        return IncantagosV4CatSessionV1(self)
+    def open_session(self, inputs: _cat_rollout.CatFurySimulatorInputsV5 | None = None) -> "IncantagosV4CatSessionV1":
+        return IncantagosV4CatSessionV1(self, inputs)
 
 
 class IncantagosV4PrefixProjectorV1:
@@ -344,7 +346,7 @@ def build_incantagos_v4_cat_binding_v1(
     source_metadata: Mapping[str, Any],
     *,
     equipment_request: Mapping[str, Any],
-    equipped_item_names: Sequence[str],
+    equipped_item_names: Sequence[str | None],
     classification_hypotheses_by_occurrence_id: Mapping[str, str],
     source_metadata_artifact_sha256: str,
     equipment_request_provenance: Mapping[str, Any] | None = None,
@@ -402,6 +404,11 @@ def build_incantagos_v4_cat_binding_v1(
     if _request_item_ids(equipment_request) != _request_item_ids(responsive_case.request):
         raise IncantagosV4CatBindingV1Error("named equipment IDs differ from simulator request")
     names = tuple(equipped_item_names)
+    items = _focal_player(equipment_request)["equipment"]["items"]
+    if len(names) == len(items):
+        if any(not item.get("id") and name is not None for item, name in zip(items, names)):
+            raise IncantagosV4CatBindingV1Error("empty equipment slot has a name")
+        names = tuple(name for name, item in zip(names, items) if item.get("id"))
     if len(names) != len(_request_item_ids(equipment_request)) or any(
         not isinstance(name, str) or not name.strip() for name in names
     ):
@@ -411,7 +418,7 @@ def build_incantagos_v4_cat_binding_v1(
         fixed_case=fixed_case,
         equipment_request=equipment_request,
         responsive_request=responsive_case.request,
-        equipped_item_names=names,
+        equipped_item_names=tuple(equipped_item_names),
     )
     units = source_metadata.get("units")
     if not isinstance(units, Mapping):
@@ -496,12 +503,13 @@ def build_incantagos_v4_cat_binding_v1(
 
 
 class IncantagosV4CatSessionV1:
-    def __init__(self, binding: IncantagosV4CatBindingV1) -> None:
+    def __init__(self, binding: IncantagosV4CatBindingV1,
+                 inputs: _cat_rollout.CatFurySimulatorInputsV5 | None = None) -> None:
         self.binding = binding
         self.last_gcd_action = ""
         self._controls = _incumbent._CatControlsV1()
         self._adapter = CatFuryFullPolicyAdapterV4()
-        self._inputs = _cat_rollout.CatFurySimulatorInputsV5()
+        self._inputs = inputs or _cat_rollout.CatFurySimulatorInputsV5.from_equipment(binding.request)
         self._mapper = _cat_rollout._cat_state_mapper(self._controls, self._inputs)
 
     def __call__(
@@ -549,26 +557,6 @@ class IncantagosV4CatSessionV1:
             target,
             last_gcd_action=self.last_gcd_action,
         )
-        if self._inputs.item_action_bindings:
-            bindings = {row.locator: row.action for row in self._inputs.item_action_bindings}
-            native = {row.action: row for row in available_actions}
-            equipment = _focal_player(request).get("equipment", {}).get("items", ())
-            updates = {}
-            for slot, label in ((13, "upper"), (14, "lower")):
-                action = bindings.get(f"inventory:{slot}")
-                if action is None:
-                    continue
-                equipped = equipment[slot - 1].get("id") if len(equipment) >= slot else None
-                row = native.get(action) if action.item_id == equipped else None
-                supported = row is not None and not row.triggers_gcd
-                updates[f"{label}_trinket_supported"] = supported
-                updates[f"{label}_trinket_cooldown_s"] = (
-                    row.ready_in_ms / 1000.0 if supported and row.legal else
-                    max(0.001, row.ready_in_ms / 1000.0) if supported else 1.0
-                )
-            # Native cooldowns include previous-wave use and the offensive
-            # trinket shared cooldown; no permanent used-locator latch is used.
-            state = replace(state, **updates)
         proposal = _cat_rollout._proposal_v5(self._adapter, state, target)
         resolved, reasons = _cat_sinks._preflight(proposal)
         if reasons:

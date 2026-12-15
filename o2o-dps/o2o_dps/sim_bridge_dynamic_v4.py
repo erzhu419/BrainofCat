@@ -9,6 +9,7 @@ that shares the authoritative Go target-damage lifecycle.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cached_property
 import hashlib
 import json
 import math
@@ -122,6 +123,12 @@ class DynamicTargetSemanticsConfigV4:
             self, "content_sha256", dynamic_target_semantics_digest_v4(self)
         )
 
+    @cached_property
+    def _receipt_config(self) -> _v2.DynamicTargetSemanticsConfigV2:
+        # All nested rows are frozen. Project and hash the same background
+        # timeline only once, even when a press polls for an empty batch.
+        return _v3._v2_projection(_v3_projection(self))
+
     def to_wire(self) -> JSONMap:
         return {
             "schema": DYNAMIC_TARGET_SEMANTICS_SCHEMA_V4,
@@ -164,7 +171,7 @@ def _v3_projection(
 def _v2_projection(
     config: DynamicTargetSemanticsConfigV4,
 ) -> _v2.DynamicTargetSemanticsConfigV2:
-    return _v3._v2_projection(_v3_projection(config))
+    return config._receipt_config
 
 
 def dynamic_target_semantics_digest_v4(
@@ -1261,7 +1268,10 @@ def _parse_idle_state_v4(
     # closes the encounter after the last target dies.  A terminal response
     # has no actionable decision and does not require another wake.
     if needs_input and num_targets == 0 and not finished and wake_ready is None:
-        violations.append("empty_target_input_without_ready_wake")
+        # External presses continue on their fixed clock during a route gap.
+        # As in v3, a validated ready tick may only be closed or waited out.
+        if "press_clock" not in state or not _v3._press_clock_state_v1(state).ready:
+            violations.append("empty_target_input_without_ready_wake")
     if violations:
         raise SimBridgeProtocolError(
             "dynamic-v4 idle state violates its lifecycle/horizon binding: "

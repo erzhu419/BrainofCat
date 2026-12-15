@@ -58,6 +58,9 @@ from .fury_expert_adapters import (
     WHIRLWIND,
 )
 from .sim_bridge import ActionRef, ActResult, AvailableAction
+from .track_a_native_capabilities_v1 import (
+    CONTRA_CAST_HISTORY_ACTIONS, TRINKET_ACTIVATION_MAP, canonical_cast_name,
+)
 
 
 JSONMap = dict[str, Any]
@@ -102,8 +105,12 @@ class Contra260817ItemActionBindingV4:
     def __post_init__(self) -> None:
         if not isinstance(self.locator, str) or not self.locator:
             raise TypeError("item locator must be nonempty")
+        if self.locator in {"inventory:13", "inventory:14"} and self.action in TRINKET_ACTIVATION_MAP.values():
+            return
         if not isinstance(self.action, ActionRef) or self.action.item_id <= 0:
             raise TypeError("item binding must use an item ActionRef")
+        if self.locator in {"inventory:13", "inventory:14"} and self.action.item_id in TRINKET_ACTIVATION_MAP:
+            raise ValueError("use the registered native trinket activation")
         if self.action.spell_id or self.action.other_id:
             raise ValueError("item binding ActionRef may contain only item_id/tag")
 
@@ -195,6 +202,49 @@ SUPPORTED_OPERATION_COVERAGE_V4 = frozenset(
 )
 
 
+@dataclass
+class ContraCastHistoryV4:
+    """Keep source cast history distinct from submission of a hardcast.
+
+    Native result events are authoritative. On press-only surfaces the live
+    hardcast countdown and accepted stop controls delimit a pending Slam.
+    """
+
+    last_accepted_action: str = ""
+    last_completed_action: str = ""
+    last_slam_completed_ms: int | None = None
+    pending_slam_until_ms: int | None = None
+
+    def cancel_slam(self) -> None:
+        self.pending_slam_until_ms = None
+
+    def observe(self, state: Mapping[str, Any], accepted_action: str = "") -> str:
+        now = state["time_ms"]
+        cast = state.get("current_cast") or {}
+        casting = (cast.get("action") or {}).get("spell_id") == _ACTION_REFS[SLAM].spell_id
+        if casting:
+            self.pending_slam_until_ms = now + cast["remaining_ms"]
+        elif self.pending_slam_until_ms is not None:
+            if now >= self.pending_slam_until_ms:
+                self.last_slam_completed_ms = self.pending_slam_until_ms
+                self.last_completed_action = SLAM
+            self.pending_slam_until_ms = None
+        key = canonical_cast_name(accepted_action)
+        if key and key != self.last_accepted_action:
+            self.last_accepted_action = key
+            if key != SLAM and key in CONTRA_CAST_HISTORY_ACTIONS:
+                self.last_completed_action = key
+        return self.last_completed_action
+
+    def record_result(self, event: Any) -> None:
+        if event.action != _ACTION_REFS[SLAM]:
+            return
+        self.pending_slam_until_ms = None
+        if event.outcome != "CANCELED":
+            self.last_completed_action = SLAM
+            self.last_slam_completed_ms = event.time_ms
+
+
 class Contra260817SimulatorControlFacadeV4:
     """Bind non-spell Contra source locators to exact native operations."""
 
@@ -240,9 +290,11 @@ class Contra260817SimulatorControlFacadeV4:
         self._initial_equipment = equipment
         self._equipment = dict(equipment)
         self._receipts: list[JSONMap] = []
+        self.cast_history = ContraCastHistoryV4()
 
     def reset_receipts(self) -> None:
         self._receipts = []
+        self.cast_history = ContraCastHistoryV4()
         self._autoattack_active = self._initial_autoattack_active
         self._equipment = dict(self._initial_equipment)
 
@@ -252,6 +304,7 @@ class Contra260817SimulatorControlFacadeV4:
             "events": [dict(row) for row in self._receipts],
             "target_binding_count": len(self._targets),
             "item_binding_count": len(self._items),
+            "last_slam_completed_ms": self.cast_history.last_slam_completed_ms,
             "autoattack_active": self._autoattack_active,
             "equipment": {str(slot): name for slot, name in sorted(self._equipment.items())},
             "game_client_observed": False,
@@ -267,6 +320,18 @@ class Contra260817SimulatorControlFacadeV4:
 
     def item_action(self, locator: str) -> ActionRef | None:
         return self._items.get(locator)
+
+    def server_results_since_last_decision(self, attempt_ids: Sequence[str] = ()) -> Any:
+        batch = self._bridge.server_results_since_last_decision(attempt_ids)
+        for event in batch.events:
+            self.cast_history.record_result(event)
+        return batch
+
+    def stop_cast(self) -> Any:
+        result = self._bridge.stop_cast()
+        if result.accepted:
+            self.cast_history.cancel_slam()
+        return result
 
     def has_native_capability(self, name: str) -> bool:
         return callable(getattr(self._bridge, name, None))
@@ -307,6 +372,16 @@ class Contra260817SimulatorControlFacadeV4:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._bridge, name)
+
+
+def _blocked_after_gcd_v4(consumed_by: str, sink: Mapping[str, Any]) -> bool:
+    """A v29 burst GCD closes the press, including subsequent item/stance sinks."""
+    return consumed_by in {DEATH_WISH, RECKLESSNESS, BERSERKER_RAGE} or (
+        sink.get("operation") == "CastSpellByName"
+        and (sink.get("channel") == "gcd" or (
+            sink.get("channel") == "swing_queue" and sink.get("value") == "顺劈斩"
+        ))
+    )
 
 
 def execute_contra260817_ordered_sinks_v4(
@@ -370,16 +445,12 @@ def execute_contra260817_ordered_sinks_v4(
                 else "ISCURRENTACTION_STILL_TRUE_AFTER_REJECTED_WHIRLWIND"
             )
             if not accepted_ww:
-                _record_current_action_guard_return(event)
+                _record_guard_return(event, "IsCurrentAction_returned_true_after_rejected_whirlwind")
                 events.append(event)
                 continue
         if (
             accepted_consuming_gcd is not None
-            and (
-                item.sink.channel == "gcd"
-                or (item.sink.channel == "swing_queue" and item.sink.value == "顺劈斩")
-            )
-            and item.sink.operation == "CastSpellByName"
+            and _blocked_after_gcd_v4(accepted_consuming_gcd[1], event["source_sink"])
             and not item.known_noop
         ):
             _record_post_gcd_rejection(
@@ -430,6 +501,9 @@ def execute_contra260817_ordered_sinks_v4(
             and acceptance.get("status") == "ACCEPTED"
         ):
             accepted_gcd.append(item.action_key)
+            history = getattr(bridge, "cast_history", None)
+            if isinstance(history, ContraCastHistoryV4):
+                history.observe(current, item.action_key)
             if sink_consumed:
                 accepted_consuming_gcd = (order, item.action_key)
 
@@ -848,6 +922,14 @@ def _execute_one(
         row = next((value for value in bridge.actions() if value.action == action), None)
         if row is None:
             raise Contra260817OrderedSinkExecutorV4Error("preflighted item disappeared")
+        if locator.startswith("inventory:") and (row.triggers_gcd or not row.legal or row.ready_in_ms != 0):
+            # Preserve the raw attempt in the ledger, without submitting a
+            # second trinket after the first has started a shared cooldown.
+            _record_guard_return(event, "native_inventory_not_ready")
+            event["simulator_submission"]["available_action"] = _available_action(row)
+            event["operation_contract"]["action_ref"] = action.to_wire()
+            event["operation_contract"]["canonical_action"] = locator
+            return event, current, False
         result = bridge.act(action)
         if not isinstance(result, ActResult):
             raise Contra260817OrderedSinkExecutorV4Error("item act returned untyped result")
@@ -1097,11 +1179,10 @@ def _not_submitted(event: JSONMap, status: str) -> None:
     event["simulator_outcome"] = {"status": "NOT_APPLICABLE_NOT_SUBMITTED"}
 
 
-def _record_current_action_guard_return(event: JSONMap) -> None:
-    """The source helper returns before CastSpellByName when Cleave stays current."""
+def _record_guard_return(event: JSONMap, reason: str) -> None:
     event["simulator_submission"] = {
         "status": "NOT_SUBMITTED_SOURCE_DECLARED_NOOP",
-        "reason": "IsCurrentAction_returned_true_after_rejected_whirlwind",
+        "reason": reason,
         "bridge_call_made": False,
     }
     event["simulator_acceptance"] = {
@@ -1184,6 +1265,7 @@ def _available_action(row: AvailableAction) -> JSONMap:
 
 
 __all__ = (
+    "ContraCastHistoryV4",
     "Contra260817ItemActionBindingV4",
     "Contra260817OrderedSinkExecutorV4Error",
     "Contra260817SimulatorControlFacadeV4",

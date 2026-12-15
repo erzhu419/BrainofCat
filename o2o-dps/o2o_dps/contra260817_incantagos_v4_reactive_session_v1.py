@@ -19,6 +19,7 @@ from .causal_action_program_v1 import ImportedReactiveProgramBindingV1, ProgramD
 from .contra260817_fury_full_policy_v3 import (
     SOURCE_DEFAULT_PROFILE_V3,
     Contra260817FuryFullPolicyAdapterV3,
+    Contra260817FuryProfileV3,
 )
 from .contra260817_fury_full_policy_rollout_v4 import Contra260817SimulatorInputsV4
 from .contra_incantagos_v4_policy_binding_v1 import ContraIncantagosV4PolicyBindingV1
@@ -39,35 +40,41 @@ class Contra260817IncantagosV4ReactiveSessionV1:
         self,
         binding: ContraIncantagosV4PolicyBindingV1,
         inputs: Contra260817SimulatorInputsV4,
+        *,
+        profile: Contra260817FuryProfileV3 = SOURCE_DEFAULT_PROFILE_V3,
+        allow_custom_profile: bool = False,
     ) -> None:
         if not isinstance(binding, ContraIncantagosV4PolicyBindingV1):
             raise TypeError("binding must be a Contra Incantagos v4 policy binding")
         if not isinstance(inputs, Contra260817SimulatorInputsV4):
             raise TypeError("inputs must be Contra260817SimulatorInputsV4")
-        if (
-            inputs.equipped_mainhand_name not in binding.equipped_item_names
-            or inputs.equipped_offhand_name not in binding.equipped_item_names
-        ):
+        if profile != SOURCE_DEFAULT_PROFILE_V3 and allow_custom_profile is not True:
+            raise ValueError("Contra260817 session requires the source-default profile")
+        try:
+            inputs = binding.bind_weapon_inputs(inputs)
+        except ValueError as error:
             raise Contra260817IncantagosV4SessionError(
-                "Contra weapon-name hypotheses differ from the v4 loadout"
-            )
+                f"Contra weapon-name hypotheses differ from the v4 loadout: {error}"
+            ) from error
         self.binding = binding
+        if profile.burst_enabled:
+            inputs = inputs.with_equipped_trinkets(binding.request)
         self.inputs = inputs
         self.last_gcd_action = ""
+        self.cast_history = _sinks.ContraCastHistoryV4()
+        self._receipt_driven = False
         self._controls = _incumbent._ContraControlsV1(
             autoattack_active=inputs.initial_autoattack_active,
             mainhand_name=inputs.equipped_mainhand_name,
             offhand_name=inputs.equipped_offhand_name,
         )
-        self._adapter = Contra260817FuryFullPolicyAdapterV3(
-            SOURCE_DEFAULT_PROFILE_V3
-        )
+        self._adapter = Contra260817FuryFullPolicyAdapterV3(profile)
         if not self._adapter.source_identity_verified:
             raise Contra260817IncantagosV4SessionError(
                 f"Contra260817 source identity: {self._adapter.source_verification}"
             )
         self._mapper = _rollout._contra_state_mapper(
-            self._controls, inputs, binding.dynamic_config_digest
+            self._controls, inputs, binding.dynamic_config_digest, cast_history=self.cast_history
         )
 
     def __call__(
@@ -174,6 +181,10 @@ class Contra260817IncantagosV4ReactiveSessionV1:
         )
         if decision.start_attack:
             self._controls.autoattack_active = True
+        # Buffered route proposals can be replaced. They commit cancellation
+        # only when the route supplies the accepted STOP_CAST receipt.
+        if decision.stop_cast and not self._receipt_driven:
+            self.cast_history.cancel_slam()
         if chosen_key:
             self.last_gcd_action = chosen_key
         return decision
@@ -182,6 +193,9 @@ class Contra260817IncantagosV4ReactiveSessionV1:
 def build_contra260817_incantagos_v4_imported_binding_v1(
     binding: ContraIncantagosV4PolicyBindingV1,
     inputs: Contra260817SimulatorInputsV4,
+    *,
+    profile: Contra260817FuryProfileV3 = SOURCE_DEFAULT_PROFILE_V3,
+    allow_custom_profile: bool = False,
 ) -> ImportedReactiveProgramBindingV1:
     """Give native v4 replay a new source session on every replay."""
 
@@ -190,7 +204,7 @@ def build_contra260817_incantagos_v4_imported_binding_v1(
         source_policy_id=CONTRA260817_POLICY_ID,
         observation_contract_id=_incumbent.OBSERVATION_CONTRACT_ID_V1,
         resolver_factory=lambda: Contra260817IncantagosV4ReactiveSessionV1(
-            binding, inputs
+            binding, inputs, profile=profile, allow_custom_profile=allow_custom_profile
         ),
     )
 

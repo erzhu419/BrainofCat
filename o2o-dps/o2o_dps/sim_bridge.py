@@ -571,6 +571,13 @@ class SimulatorBridge:
 
         return self._bound_state(self._request("state"), "state")
 
+    @property
+    def manual_sunder_masked(self) -> bool:
+        """Absolute armor events own the full armor value through aura expiry."""
+        return bool(self._dynamic_binding and getattr(
+            self._dynamic_binding[2], "effective_armor_events", ()
+        ))
+
     def actions(self) -> list[AvailableAction]:
         """Return exact spellbook actions and their current legality."""
 
@@ -580,7 +587,10 @@ class SimulatorBridge:
             raise SimBridgeProtocolError(
                 "actions response is missing the actions array"
             )
-        return [AvailableAction.from_wire(value) for value in values]
+        actions = [AvailableAction.from_wire(value) for value in values]
+        if self.manual_sunder_masked:
+            actions = [row for row in actions if row.action.spell_id != 11597]
+        return actions
 
     def dynamic_damage_receipts(
         self, *, cursor: int = 0
@@ -651,6 +661,8 @@ class SimulatorBridge:
         action_ref = (
             action if isinstance(action, ActionRef) else ActionRef.from_wire(action)
         )
+        if action_ref.spell_id == 11597 and self.manual_sunder_masked:
+            raise ValueError("manual Sunder is masked by empirical armor events")
         payload: JSONMap = {"action": action_ref.to_wire()}
         if attempt_id is not None:
             if not isinstance(attempt_id, str) or not attempt_id.strip():

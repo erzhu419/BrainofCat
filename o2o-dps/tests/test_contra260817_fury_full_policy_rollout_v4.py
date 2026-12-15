@@ -106,7 +106,7 @@ class _ComplexSinkBridge(_FullBridge):
     def actions(self):
         rows = super().actions()
         extras = (
-            (self.RECKLESSNESS, False),
+            (self.RECKLESSNESS, True),
             (self.SHIELD_WALL, True),
             (self.SHIELD_BLOCK, True),
             (self.TRINKET, False),
@@ -320,8 +320,10 @@ class Contra260817FullPolicyRolloutV4Tests(unittest.TestCase):
         )
         self.assertFalse(validated["comparison_ready"])
 
-    def test_complex_item_equipment_stance_and_gcd_order_is_disposed(self):
-        bridge = _ComplexSinkBridge()
+    def _run_complex_decision(self, *, reject_recklessness=False):
+        bridge = _ComplexSinkBridge(
+            reject_actions={_ComplexSinkBridge.RECKLESSNESS} if reject_recklessness else set(),
+        )
         state = bridge.load(_request(), 1)
         facade = Contra260817SimulatorControlFacadeV4(
             bridge,
@@ -343,6 +345,21 @@ class Contra260817FullPolicyRolloutV4Tests(unittest.TestCase):
             [sink.to_dict() for sink in decision.raw_sink_order],
             [event["source_sink"] for event in result["sink_events"]],
         )
+        return bridge, result
+
+    def test_p0_10_recklessness_consumes_the_native_decision(self):
+        bridge, result = self._run_complex_decision()
+        self.assertEqual(result["accepted_gcd_actions"], ["warrior.recklessness"])
+        self.assertEqual([value for name, value in bridge.calls if name == "act"], [bridge.RECKLESSNESS])
+        for later in result["sink_events"][2:]:
+            self.assertEqual(later["simulator_submission"]["status"], POST_GCD_REJECTION_SUBMISSION_STATUS_V4)
+            self.assertFalse(later["simulator_submission"]["bridge_call_made"])
+
+    def test_complex_item_equipment_stance_and_gcd_order_is_disposed(self):
+        # Reject the opener so the original item, stance and gear path is exercised.
+        bridge, result = self._run_complex_decision(reject_recklessness=True)
+        self.assertEqual(result["sink_events"][1]["simulator_acceptance"]["status"], "REJECTED")
+        self.assertEqual(result["accepted_gcd_actions"], ["warrior.shield_wall"])
         mutations = [
             (name, value)
             for name, value in bridge.calls

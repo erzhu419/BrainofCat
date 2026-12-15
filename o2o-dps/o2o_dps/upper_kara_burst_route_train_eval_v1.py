@@ -499,8 +499,9 @@ def _rapid_growth_effect_windows_v1(
 def allocate_and_freeze_upper_kara_burst_route_v1(
     encounters: Sequence[AggregatedBurstEncounterV1],
     *,
-    boss_independent_groups: Sequence[str] = ("combat_potion",),
+    boss_independent_groups: Sequence[str] = (),
     initial_next_available_ms: Mapping[str, int] | None = None,
+    initial_cooldown_offsets_ms: Mapping[str | int, int] | None = None,
     route_time_shift_bounds: Mapping[
         tuple[str, str], tuple[int, int]
     ] | None = None,
@@ -518,6 +519,7 @@ def allocate_and_freeze_upper_kara_burst_route_v1(
         (row.planner_cell for row in rows),
         boss_independent_groups=boss_independent_groups,
         initial_next_available_ms=initial_next_available_ms,
+        initial_cooldown_offsets_ms=initial_cooldown_offsets_ms,
         route_time_shift_bounds=route_time_shift_bounds,
         route_timing_profiles=route_timing_profiles,
     )

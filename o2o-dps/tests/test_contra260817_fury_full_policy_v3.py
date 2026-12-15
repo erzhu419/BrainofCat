@@ -490,6 +490,42 @@ class Contra260817FuryFullPolicyV3Tests(unittest.TestCase):
         self.assertEqual(multi.swing_queue, SwingQueueOp.CLEAVE)
         self.assertEqual(multi.gcd, SLAM)
 
+    def test_p0_10_gcd_fallback_without_native_metadata(self) -> None:
+        from o2o_dps.sim_bridge import ActionRef
+        from o2o_dps.sim_bridge_dynamic_v4 import SimulatorBridgeDynamicV4
+        from o2o_dps.track_a_historical_build_v1 import build_track_a_historical_v1
+        from o2o_dps.track_a_native_regression_v1 import _BRIDGE
+
+        build = build_track_a_historical_v1(stance="WarriorStanceBerserker")
+        native_channels = {}
+        with SimulatorBridgeDynamicV4(_BRIDGE) as bridge:
+            for name, spell in (("狂暴之怒", 18499), ("鲁莽", 1719), ("死亡之愿", 12328)):
+                bridge.load_dynamic_v4(build.request, 19, build.dynamic)
+                bridge.configure_press_clock(200)
+                bridge.advance()
+                ref = ActionRef(spell_id=spell)
+                action = next(row for row in bridge.actions() if row.action == ref)
+                native_channels[name] = "gcd" if action.triggers_gcd else "off_gcd"
+                result = bridge.act(ref)
+                self.assertTrue(action.triggers_gcd and result.casted and result.consumes_decision)
+                self.assertEqual(result.state["gcd_remaining_ms"], 1500)
+
+        profile = _synthetic_profile(burst_enabled=True, berserker_rage=True)
+        state = replace(
+            _state(rage=100),
+            player_buffs=frozenset({"战斗怒吼", "强效怒气", "恐惧"}),
+            cooldowns_s={"血性狂暴": 0.0, "震荡猛击": 10.0},
+        )
+        self.assertFalse(state.native_gcd_actions)
+        for metadata in (frozenset(), frozenset({"warrior.death_wish"})):
+            decision = Contra260817FuryFullPolicyAdapterV3(profile).propose(
+                replace(state, native_gcd_actions=metadata)
+            )
+            for name, native_channel in native_channels.items():
+                channels = {sink.channel for sink in decision.raw_sink_order if sink.value == name}
+                self.assertEqual(channels, {native_channel}, name)
+            self.assertIn(("off_gcd", "血性狂暴"), [(s.channel, s.value) for s in decision.raw_sink_order])
+
     def test_burst_survival_item_and_equipment_sinks_are_not_dropped(self) -> None:
         stage = BurstStageV3(
             manual_enabled=True,
@@ -542,7 +578,7 @@ class Contra260817FuryFullPolicyV3Tests(unittest.TestCase):
         decision = Contra260817FuryFullPolicyAdapterV3(profile).propose(state)
         ordered = [(sink.channel, sink.value) for sink in decision.raw_sink_order]
 
-        self.assertIn(("off_gcd", "鲁莽"), ordered)
+        self.assertIn(("gcd", "鲁莽"), ordered)
         self.assertIn(("item", "13"), ordered)
         self.assertIn(("gcd", "盾墙"), ordered)
         self.assertIn(("item", "特效治疗石"), ordered)

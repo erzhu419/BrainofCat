@@ -18,6 +18,11 @@ from functools import lru_cache
 import math
 from typing import Iterable, Mapping
 
+from .sim_bridge import ActionRef
+from .trinket_cooldowns_v1 import (
+    TRINKET_BY_RESOURCE, TRINKET_CLOCKS, TRINKET_ITEM_BY_EFFECT,
+    trinket_clock_for_action,
+)
 from .route_timing_calibration_v1 import (
     RouteTimingShiftProfileV1,
     persistent_route_time_shift_bounds_v1,
@@ -159,6 +164,7 @@ class CooldownUseV1:
     action_kind: str
     persistent_effect: RoutePersistentEffectV1 | None = None
     earliest_use_at_ms: int | None = None
+    action: ActionRef | None = None
 
     def __post_init__(self) -> None:
         if not self.resource_id.strip() or not self.cooldown_group.strip():
@@ -167,6 +173,23 @@ class CooldownUseV1:
             raise ValueError("action_kind must be nonempty")
         if type(self.cooldown_ms) is not int or self.cooldown_ms <= 0:
             raise ValueError("cooldown_ms must be a positive integer")
+        if self.action is not None and not isinstance(self.action, ActionRef):
+            raise TypeError("action must be ActionRef or None")
+        named = TRINKET_BY_RESOURCE.get(self.resource_id)
+        if named and self.action is not None and named.action != self.action:
+            raise ValueError("trinket resource and native activation disagree")
+        if named and self.action is None:
+            object.__setattr__(self, "action", named.action)
+        clock = trinket_clock_for_action(self.action) if self.action else None
+        if clock is None and (
+            self.action_kind.upper() == "TRINKET" or self.resource_id.startswith("trinket.")
+            or "trinket" in self.cooldown_group.lower()
+            or self.action and (self.action.item_id in TRINKET_CLOCKS
+                                or self.action.spell_id in TRINKET_ITEM_BY_EFFECT)
+        ):
+            raise ValueError("a trinket use needs its exact native activation")
+        if clock and self.cooldown_ms != clock.personal_ms:
+            raise ValueError("trinket personal cooldown disagrees with v29")
         if type(self.use_at_ms) is not int:
             raise ValueError("use_at_ms must be an integer relative to pull")
         if self.earliest_use_at_ms is not None and type(
@@ -189,6 +212,12 @@ class CooldownUseV1:
             )
 
     @property
+    def clocks(self) -> tuple[tuple[str, int], ...]:
+        """Clocks checked and advanced together when this action is accepted."""
+        spec = trinket_clock_for_action(self.action) if self.action else None
+        return spec.clocks if spec else ((self.cooldown_group, self.cooldown_ms),)
+
+    @property
     def use_window_start_ms(self) -> int:
         """Earliest paired-seed use; ``use_at_ms`` remains the latest."""
 
@@ -202,6 +231,8 @@ class CooldownUseV1:
         return {
             "resource_id": self.resource_id,
             "cooldown_group": self.cooldown_group,
+            "action": self.action.to_wire() if self.action is not None else None,
+            "clock_durations_ms": dict(self.clocks),
             "cooldown_ms": self.cooldown_ms,
             "use_at_ms": self.use_at_ms,
             "earliest_use_at_ms": self.use_window_start_ms,
@@ -467,8 +498,9 @@ class RaidCooldownScheduleV1:
 def allocate_raid_cooldown_packages_v1(
     cells: Iterable[EncounterCooldownCellV1],
     *,
-    boss_independent_groups: Iterable[str] = ("combat_potion",),
+    boss_independent_groups: Iterable[str] = (),
     initial_next_available_ms: Mapping[str, int] | None = None,
+    initial_cooldown_offsets_ms: Mapping[str | int, int] | None = None,
     route_time_shift_bounds: Mapping[
         tuple[str, str], tuple[int, int]
     ] | None = None,
@@ -476,10 +508,12 @@ def allocate_raid_cooldown_packages_v1(
 ) -> RaidCooldownScheduleV1:
     """Select one profitable package per encounter under route cooldown clocks.
 
-    ``boss_independent_groups`` implements only explicitly supplied route
-    assumptions.  By default the user's two-minute potion assumption isolates
-    the combat-potion clock at bosses; Death Wish, Recklessness, trinkets and
-    other cooldowns remain coupled across every wave and boss.
+    All cooldown clocks run across trash and bosses by default.  For legacy
+    sensitivity comparisons, ``boss_independent_groups=("combat_potion",)``
+    gives each boss a separate potion clock and preserves the trash clock.
+
+    Negative last-GO offsets use the same item and shared clocks as later
+    activations, including a previous trinket that is no longer equipped.
 
     A local replay's elapsed-time delta is evidence about the encounter, not
     automatically the next pull's clock shift: travel, doors and fixed raid
@@ -583,12 +617,35 @@ def allocate_raid_cooldown_packages_v1(
             "route_time_shift_bounds: " + repr(missing_timing)
         )
 
-    groups = tuple(sorted({
-        use.cooldown_group
-        for row in ordered
-        for package in row.packages
-        for use in package.uses
-    } | set(initial)))
+    uses = tuple(use for row in ordered for package in row.packages for use in package.uses)
+    for key, offset in (initial_cooldown_offsets_ms or {}).items():
+        if type(offset) is not int or offset >= 0 or type(key) not in (str, int):
+            raise ValueError("initial_cooldown_offsets_ms requires negative GO times")
+        numeric = int(key) if str(key).isdecimal() else None
+        item = TRINKET_ITEM_BY_EFFECT.get(numeric, numeric)
+        clock = TRINKET_CLOCKS.get(item) or TRINKET_BY_RESOURCE.get(key)
+        if clock:
+            locks = clock.clocks
+        elif numeric in {17528, 17546, 45425, 13442, 13458, 61181}:
+            # A historical GNPP use still locks the shared potion clock.
+            locks = (("combat_potion", 120_000),)
+        else:
+            if numeric == 13241:
+                numeric = 10646
+            locks = tuple(
+                lock for use in uses
+                if key == use.resource_id or (
+                    numeric and use.action and numeric in (use.action.item_id, use.action.spell_id)
+                )
+                for lock in use.clocks
+            )
+            if not locks and (not numeric or numeric <= 0):
+                raise ValueError(f"unbound historical cooldown {key!r}")
+        for group, duration in locks:
+            deadline = offset + duration
+            initial[group] = max(initial.get(group, deadline), deadline)
+
+    groups = tuple(sorted({group for use in uses for group, _ in use.clocks} | set(initial)))
     group_index = {group: index for index, group in enumerate(groups)}
     independent_set = frozenset(independent)
     negative_infinity = -(1 << 60)
@@ -693,22 +750,17 @@ def _apply_package_v1(
         absolute_latest_time = (
             cell.raid_start_ms + route_shift_max + use.use_at_ms
         )
-        isolated = (
-            cell.encounter_kind == BOSS
-            and use.cooldown_group in boss_independent_groups
-        )
-        if isolated:
-            ready_at = isolated_clock.get(use.cooldown_group, -(1 << 60))
-        else:
-            slot = group_index[use.cooldown_group]
-            ready_at = updated[slot]
-        if absolute_earliest_time < ready_at:
-            return None
-        next_ready = absolute_latest_time + use.cooldown_ms
-        if isolated:
-            isolated_clock[use.cooldown_group] = next_ready
-        else:
-            updated[group_index[use.cooldown_group]] = next_ready
+        for group, duration_ms in use.clocks:
+            isolated = cell.encounter_kind == BOSS and group in boss_independent_groups
+            slot = group_index[group]
+            ready_at = isolated_clock.get(group, -(1 << 60)) if isolated else updated[slot]
+            if absolute_earliest_time < ready_at:
+                return None
+            next_ready = absolute_latest_time + duration_ms
+            if isolated:
+                isolated_clock[group] = next_ready
+            else:
+                updated[slot] = next_ready
     return tuple(updated)
 
 

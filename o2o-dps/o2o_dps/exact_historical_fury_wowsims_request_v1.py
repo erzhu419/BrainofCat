@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 import gzip
 import json
 from pathlib import Path
@@ -12,6 +13,8 @@ from .build_request_composer_v1 import (
     EncounterModel,
     ExecutionModel,
     Objective,
+    OBSERVED_EMPTY,
+    OBSERVED_EQUIPPED,
     RaidContext,
     compose_build_request_v1,
 )
@@ -19,6 +22,26 @@ from .historical_build_catalog_v1 import historical_segment_to_character_profile
 
 
 SCHEMA = "exact_historical_fury_wowsims_request/v1"
+
+
+def _is_track_a(segment: Mapping[str, Any]) -> bool:
+    talents = segment["talents"]
+    if talents.get("original_summary") != [21, 30, 0]:
+        return False
+    ranks = {row.get("talent_id"): row.get("rank") for row in talents["semantic_ranks"]}
+    # The historical catalog uses WoW inventory numbers, which become
+    # Wowsims equipment indices 14 and 15 respectively.
+    slots = {row["inventory_slot"]: row for row in segment.get("equipment", {}).get("slots", ())}
+    main, off = slots.get(16, {}), slots.get(17, {})
+    main_item = (main.get("coverage") or {}).get("item") or {}
+    return (
+        ranks.get("warrior.sweepingStrikes") == 1
+        and ranks.get("warrior.deathWish") == 1
+        and main.get("status") == OBSERVED_EQUIPPED
+        and main_item.get("weapon_mode") == "TWO_HAND"
+        and off.get("status") == OBSERVED_EMPTY
+        and off.get("item_id") == 0
+    )
 
 
 def load_exact_historical_fury_segment_v1(
@@ -56,22 +79,34 @@ def compose_exact_historical_fury_wowsims_request_v1(
 ) -> dict[str, Any]:
     """Use observed character fields and independently controlled run fields."""
 
-    if segment["player"]["hero_class"] != "WARRIOR" or not any(
+    bloodthirst = any(
         row.get("talent_id") == "warrior.bloodthirst" and row.get("rank") == 1
         for row in segment["talents"]["semantic_ranks"]
-    ):
-        raise ValueError("selected historical segment is not a learned-Bloodthirst Fury build")
-    character = historical_segment_to_character_profile(
-        segment,
-        catalog_path=catalog_path,
-        catalog_line_number=catalog_line_number,
-        consumes={},
-        database={},
     )
+    if segment["player"]["hero_class"] != "WARRIOR" or not (bloodthirst or _is_track_a(segment)):
+        raise ValueError("expected learned-Bloodthirst Fury or verified two-handed 21/30/0 Fury")
     base_raid = controlled_request["raid"]
     base_parties = base_raid["parties"]
     base_party = base_parties[0]
     base_player = base_party["players"][0]
+    character = historical_segment_to_character_profile(
+        segment,
+        catalog_path=catalog_path,
+        catalog_line_number=catalog_line_number,
+        consumes=deepcopy(base_player.get("consumes", {})),
+        database={},
+    )
+    character = replace(
+        character,
+        profession1=base_player.get("profession1"),
+        profession2=base_player.get("profession2"),
+        provenance={
+            **character.provenance,
+            "controlled_player_fields": [
+                key for key in ("consumes", "profession1", "profession2") if key in base_player
+            ],
+        },
+    )
     options = deepcopy(base_player.get("warrior", {}).get("options", {}))
     options.pop("ravagerRank", None)  # this is derived from historical talents
     composition = compose_build_request_v1(
@@ -118,6 +153,7 @@ def compose_exact_historical_fury_wowsims_request_v1(
         "source_valid_from": deepcopy(segment["observation"]["valid_from"]),
         "catalog_line_number": catalog_line_number,
         "historical_runtime_executable": segment["coverage"]["runtime_executable"],
+        **({} if bloodthirst else {"weapon_mode": "TWO_HAND", "offhand_status": OBSERVED_EMPTY}),
         "request": composition.request,
         "composer_audit": composition.audit,
     }

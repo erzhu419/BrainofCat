@@ -277,6 +277,7 @@ def measure_cooldown_package_from_outcomes_v1(
                 action_kind=exemplar.action_kind,
                 persistent_effect=exemplar.persistent_effect,
                 earliest_use_at_ms=min(times),
+                action=exemplar.action,
             ))
 
     marginal = mean(row.effective_damage_delta for row in paired)

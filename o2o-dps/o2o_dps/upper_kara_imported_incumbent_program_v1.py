@@ -662,7 +662,7 @@ class _SourceSessionV1:
         if policy_id == CAT_POLICY_ID:
             self._controls: Any = _CatControlsV1()
             self._adapter: Any = CatFuryFullPolicyAdapterV4()
-            self._inputs: Any = _cat_rollout.CatFurySimulatorInputsV5()
+            self._inputs: Any = _cat_rollout.CatFurySimulatorInputsV5.from_equipment(case.request)
             self._mapper = _cat_rollout._cat_state_mapper(
                 self._controls, self._inputs
             )
@@ -775,6 +775,7 @@ class _SourceSessionV1:
             available_actions,
             current_stance=stance,
             allow_cat_cvar_sidecar_omission=allow_cat_cvar,
+            item_action_bindings=self._inputs.item_action_bindings if self._inputs is not None else (),
         )
         if result.start_attack and isinstance(
             self._controls, (_CatControlsV1, _ContraControlsV1)

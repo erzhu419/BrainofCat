@@ -88,6 +88,7 @@ def run_contra260817_external_press_pilot_v1(
     simulator_inputs: Contra260817SimulatorInputsV4 | None = None,
     adapter: Contra260817FuryFullPolicyAdapterV3 | None = None,
     shared_context_receipt: Mapping[str, Any] | None = None,
+    allow_custom_profile: bool = False,
 ) -> dict[str, Any]:
     """Run the source-default Contra_new lane on a dynamic-v3 whole wave."""
 
@@ -121,8 +122,10 @@ def run_contra260817_external_press_pilot_v1(
     source = adapter or Contra260817FuryFullPolicyAdapterV3()
     if type(source) is not Contra260817FuryFullPolicyAdapterV3:
         raise TypeError("adapter must be exact Contra260817FuryFullPolicyAdapterV3")
-    if source.profile != SOURCE_DEFAULT_PROFILE_V3:
+    if source.profile != SOURCE_DEFAULT_PROFILE_V3 and allow_custom_profile is not True:
         raise ValueError("press pilot accepts only the source-default Contra profile")
+    if source.profile.burst_enabled:
+        inputs = inputs.with_equipped_trinkets(request)
     controls = Contra260817SimulatorControlFacadeV4(
         bridge,
         target_bindings=inputs.target_bindings,
@@ -289,7 +292,9 @@ def run_contra260817_external_press_pilot_v1(
         "simulator_input_receipt": _simulator_input_receipt_v1(inputs),
         "shared_context_receipt": context_receipt,
         "shared_context_bound": context_receipt is not None,
-        "source_profile": "SOURCE_DEFAULT_NOT_PLAYER_CONTRADB",
+        "source_profile": ("SOURCE_DEFAULT_NOT_PLAYER_CONTRADB"
+                           if source.profile == SOURCE_DEFAULT_PROFILE_V3 else source.profile.to_dict()),
+        "last_slam_completed_ms": controls.cast_history.last_slam_completed_ms,
         "comparison_ready": False,
         "voting_eligible": False,
         "live_fidelity": False,

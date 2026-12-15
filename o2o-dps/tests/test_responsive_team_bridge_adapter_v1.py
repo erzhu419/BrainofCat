@@ -32,6 +32,7 @@ from o2o_dps.responsive_team_bridge_adapter_v1 import (
     ResponsiveTeamBridgeAdapterV1Error,
     SAME_TIMESTAMP_ORDER,
     TeammateModelProvenanceV1,
+    capture_health_sync_v1,
     probe_responsive_team_protocol_gap_v1,
     required_go_protocol_contract_v1,
     validate_matched_causal_pair_v1,
@@ -999,6 +1000,27 @@ class ResponsiveTeamBridgeAdapterV1Tests(unittest.TestCase):
                 adapter.runtime.advance_to(1600)
                 self.assertEqual({TARGET_A: 90, TARGET_B: 180, target_c: 270}, adapter.runtime.health)
                 self.assertEqual((), adapter.sync_authoritative_damage_prefix())
+
+    def test_health_mismatch_counter_is_scoped_to_actual_comparisons(self):
+        provenance = _provenance()
+        bridge = _ContractBridge(generation=1, config_digest="b" * 64)
+        adapter = ResponsiveTeamBridgeAdapterV1(
+            bridge=bridge, runtime=_runtime(), candidate_actor_guid=CANDIDATE,
+            loaded_model=_loaded_model(_FixedModel(), provenance),
+            target_guid_by_index=(TARGET_A, TARGET_B),
+            branch=_binding(provenance, branch_id="hp-check", suffix_id="same-suffix"),
+        )
+        adapter.arm_next(TEAMMATE)
+        with capture_health_sync_v1() as audit:
+            adapter._validate_bridge_target_registry(bridge.state())
+            self.assertGreater(audit.checks, 0)
+            self.assertEqual(audit.mismatches, 0)
+            bridge.health[0] -= 1
+            with self.assertRaises(ResponsiveTeamBridgeAdapterV1Error):
+                adapter._validate_bridge_target_registry(bridge.state())
+        self.assertEqual(audit.mismatches, 1)
+        with capture_health_sync_v1() as other:
+            self.assertEqual((other.checks, other.mismatches), (0, 0))
 
     def test_native_miss_does_not_introduce_a_future_target_or_fake_damage(self) -> None:
         provenance = _provenance()

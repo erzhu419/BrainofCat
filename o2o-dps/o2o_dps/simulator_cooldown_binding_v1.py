@@ -21,6 +21,7 @@ from .raid_cooldown_schedule_v1 import (
     RoutePersistentStatPhaseV1,
 )
 from .sim_bridge import ActionRef, AvailableAction
+from .trinket_cooldowns_v1 import TRINKET_ACTIVATION_MAP, trinket_clock_for_action
 from .wave_cooldown_package_measurement_v1 import CooldownActionBindingV1
 
 
@@ -252,14 +253,18 @@ def project_contra_fury_resource_specs_v1(
             row.locator_kind == "EQUIPPED_SLOT"
             and row.inventory_slot in trinkets
         ):
-            action = ActionRef(item_id=trinkets[row.inventory_slot])
+            action = TRINKET_ACTIVATION_MAP.get(trinkets[row.inventory_slot])
+            if action is None:
+                unresolved.append(row.action_id)
+                continue
         else:
             unresolved.append(row.action_id)
             continue
+        clock = trinket_clock_for_action(action)
         specs.append(SimulatorCooldownResourceSpecV1(
             action=action,
             resource_id=row.action_id,
-            cooldown_group=row.cooldown_group_hint,
+            cooldown_group=clock.personal_group if clock else row.cooldown_group_hint,
             action_kind=("ITEM" if action.item_id > 0 else "SPELL"),
             identity_source=(
                 "CONTRA_BURST_INVENTORY_IDENTITY_ONLY:" + row.action_id
@@ -383,6 +388,9 @@ def resolve_simulator_cooldown_bindings_v1(
         if action is None:
             unavailable.append(spec.resource_id)
             continue
+        clock = trinket_clock_for_action(spec.action)
+        if clock and action.cooldown_duration_ms != clock.personal_ms:
+            raise ValueError(f"{spec.resource_id} personal cooldown disagrees with v29")
         if action.cooldown_duration_ms <= 0:
             zero_duration.append(spec.resource_id)
             continue

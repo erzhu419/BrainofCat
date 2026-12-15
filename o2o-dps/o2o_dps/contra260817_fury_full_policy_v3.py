@@ -35,6 +35,7 @@ from enum import Enum
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
@@ -82,6 +83,17 @@ from .fury_expert_adapters import (
     WeaponMode,
     _DecisionBuilder,
 )
+from .track_a_native_capabilities_v1 import canonical_cast_name
+
+
+# Linked worktrees can live below the addon root. Keep any explicit source
+# override and always run the original byte-for-byte source verification.
+if "BOC_CONTRA260817_ROOT" not in os.environ and not DEFAULT_SOURCE_ROOT.exists():
+    DEFAULT_SOURCE_ROOT = next(
+        (root / "Contra_new" for root in Path(__file__).resolve().parents
+         if (root / "Contra_new" / "Contra.toc").is_file()),
+        DEFAULT_SOURCE_ROOT,
+    )
 
 
 JSONMap = dict[str, Any]
@@ -195,9 +207,6 @@ _STANCE_NAMES: Mapping[str, StanceOp] = {
 _OFF_GCD_NAMES = frozenset(
     {
         "血性狂暴",
-        "狂暴之怒",
-        "鲁莽",
-        "死亡之愿",
         "感知",
         "血性狂怒",
         "狂暴",
@@ -642,6 +651,9 @@ class Contra260817FuryFullPolicyStateV3:
     actionbar_evidence: ContraFieldEvidenceV2 | None
     equipment_evidence: ContraFieldEvidenceV2 | None
     profile_runtime_evidence: ContraFieldEvidenceV2 | None = None
+    observed_empty_two_hand: bool = False
+    ready_trinket_slots: frozenset[int] | None = None
+    native_gcd_actions: frozenset[str] = frozenset()
 
 
 ADAPTER_CONTRACT: JSONMap = {
@@ -990,6 +1002,13 @@ class Contra260817FuryFullPolicyAdapterV3:
         )
         if state.entry_combat.weapon_mode is not expected_weapon:
             errors.append("TALENT_WEAPON_MODE_MISMATCH")
+        if state.equipped_offhand_name is None and not (
+            state.observed_empty_two_hand is True
+            and expected_weapon is WeaponMode.TWO_HAND
+            and state.equipped_mainhand_name
+            and not state.offhand_is_shield_after_prelude
+        ):
+            errors.append("OBSERVED_EMPTY_TWO_HAND_OFFHAND_REQUIRED")
         if not state.entry_combat.target_exists:
             errors.append("ENTRY_TARGET_REQUIRED_BEFORE_GETCOMBATINFO")
         if not isinstance(state.attackable_units_within_five_yards, int) or isinstance(
@@ -1158,6 +1177,7 @@ class Contra260817FuryFullPolicyAdapterV3:
         assert state.equipped_item_names is not None
         return replace(
             state.entry_combat,
+            last_cast_name=canonical_cast_name(state.entry_combat.last_cast_name) or "",
             target_is_boss=classification is ContraTargetClassificationV2.WORLDBOSS,
             target_name=str(state.entry_target_name),
             contra_zssdw=derive_zssdw_from_loadout(state.equipped_item_names),
@@ -1167,6 +1187,7 @@ class Contra260817FuryFullPolicyAdapterV3:
         classification = ContraTargetClassificationV2(state.post_target_classification)
         return replace(
             state.post_target_combat,
+            last_cast_name=canonical_cast_name(state.post_target_combat.last_cast_name) or "",
             target_is_boss=classification is ContraTargetClassificationV2.WORLDBOSS,
             target_name=str(state.post_target_name),
         )
@@ -1423,10 +1444,11 @@ class Contra260817FuryFullPolicyAdapterV3:
             if stage.racial_triplet:
                 for spell in ("感知", "血性狂怒", "狂暴"):
                     self._cast(builder, state, spell, ref, helper_no_sink_attempts=helper_no_sink_attempts)
-            if stage.slot_13 and (ordinal == 1 or combat.in_melee_range):
-                self._emit_inventory_item(builder, 13, ref)
-            if stage.slot_14 and (ordinal == 1 or combat.in_melee_range):
-                self._emit_inventory_item(builder, 14, ref)
+            for slot, enabled in ((13, stage.slot_13), (14, stage.slot_14)):
+                if enabled and (ordinal == 1 or combat.in_melee_range) and (
+                    state.ready_trinket_slots is None or slot in state.ready_trinket_slots
+                ):
+                    self._emit_inventory_item(builder, slot, ref)
             for enabled, item, needs_melee in (
                 (stage.mighty_rage_potion, "强效怒气药水", False),
                 (stage.juju_flurry, "魂能之速", ordinal == 2),
@@ -1628,13 +1650,13 @@ class Contra260817FuryFullPolicyAdapterV3:
             if combat.contra_zssdw < 3 and ((hp > 20.0 and rage > 87.0 and combat.contra_st_s > 1.0) or (hp > 20.0 and rage > 72.0 and combat.contra_st_s < 1.0)):
                 self._cast(builder, state, "英勇打击", "Contra_Scrip_Warrior.lua:618-620", helper_no_sink_attempts=helper_no_sink)
             if hp > 20.0:
-                if self.profile.xuanfeng and combat.slam_remaining_s == 0.0 and (combat.last_cast_name in {"嗜血", "旋风斩"} or (combat.bloodthirst_ready_in_s != 0.0 and combat.whirlwind_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
+                if self.profile.xuanfeng and combat.slam_remaining_s == 0.0 and (combat.last_cast_name in {BLOODTHIRST, WHIRLWIND} or (combat.bloodthirst_ready_in_s != 0.0 and combat.whirlwind_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
                     self._cast(builder, state, "猛击", "Contra_Scrip_Warrior.lua:624-626", helper_no_sink_attempts=helper_no_sink)
-                if not self.profile.xuanfeng and (combat.last_cast_name == "嗜血" or (combat.bloodthirst_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
+                if not self.profile.xuanfeng and (combat.last_cast_name == BLOODTHIRST or (combat.bloodthirst_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
                     self._cast(builder, state, "猛击", "Contra_Scrip_Warrior.lua:628-630", helper_no_sink_attempts=helper_no_sink)
-                if combat.last_cast_name == "猛击" and combat.bloodthirst_ready_in_s < 0.5:
+                if combat.last_cast_name == SLAM and combat.bloodthirst_ready_in_s < 0.5:
                     self._cast(builder, state, "嗜血", "Contra_Scrip_Warrior.lua:632-634", helper_no_sink_attempts=helper_no_sink)
-                if self.profile.xuanfeng and combat.last_cast_name == "猛击" and combat.whirlwind_ready_in_s < 0.5 and _whirlwind_range(combat) and rage > 34.0:
+                if self.profile.xuanfeng and combat.last_cast_name == SLAM and combat.whirlwind_ready_in_s < 0.5 and _whirlwind_range(combat) and rage > 34.0:
                     self._cast(builder, state, "旋风斩", "Contra_Scrip_Warrior.lua:636-638", helper_no_sink_attempts=helper_no_sink)
             if hp <= 20.0 and hp > 2.0:
                 if combat.contra_ss_s < 1.2 and combat.bloodthirst_ready_in_s == 0.0 and rage > 44.0:
@@ -1657,9 +1679,9 @@ class Contra260817FuryFullPolicyAdapterV3:
                     self._cast(builder, state, "嗜血", "Contra_Scrip_Warrior.lua:669", helper_no_sink_attempts=helper_no_sink)
                 if self.profile.xuanfeng and combat.bloodthirst_ready_in_s < 4.5 and _whirlwind_range(combat) and rage > 34.0:
                     self._cast(builder, state, "旋风斩", "Contra_Scrip_Warrior.lua:670", helper_no_sink_attempts=helper_no_sink)
-                if self.profile.xuanfeng and combat.slam_remaining_s == 0.0 and (combat.last_cast_name in {"嗜血", "旋风斩"} or (combat.bloodthirst_ready_in_s != 0.0 and combat.whirlwind_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
+                if self.profile.xuanfeng and combat.slam_remaining_s == 0.0 and (combat.last_cast_name in {BLOODTHIRST, WHIRLWIND} or (combat.bloodthirst_ready_in_s != 0.0 and combat.whirlwind_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
                     self._cast(builder, state, "猛击", "Contra_Scrip_Warrior.lua:671-673", helper_no_sink_attempts=helper_no_sink)
-                if not self.profile.xuanfeng and (combat.last_cast_name == "嗜血" or (combat.bloodthirst_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
+                if not self.profile.xuanfeng and (combat.last_cast_name == BLOODTHIRST or (combat.bloodthirst_ready_in_s != 0.0 and combat.contra_st_s > 1.2)):
                     self._cast(builder, state, "猛击", "Contra_Scrip_Warrior.lua:675-677", helper_no_sink_attempts=helper_no_sink)
             if hp <= 20.0:
                 if combat.slam_remaining_s > 0.2:
@@ -1867,7 +1889,7 @@ class Contra260817FuryFullPolicyAdapterV3:
             )
             return True
         action = _LOCALIZED_ACTIONS.get(localized, f"contra260817.localized:{localized}")
-        if localized in _OFF_GCD_NAMES:
+        if localized in _OFF_GCD_NAMES and action not in state.native_gcd_actions:
             builder.emit_off_gcd(
                 action,
                 operation="CastSpellByName",

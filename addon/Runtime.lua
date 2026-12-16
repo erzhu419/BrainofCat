@@ -1032,11 +1032,15 @@ observationFrame:SetScript("OnEvent", function()
         waveStartedAt, observedWave = combatStartedAt, nil
         local stream = brain.ContinuousShadowStream
         stream.encounterId, stream.encounterStartedAt = encounterEpoch, combatStartedAt
-        stream.encounterSeqStart = nil
+        stream.encounterSeqStart, stream.encounterEndedAt = nil, nil
+        stream.encounterConfirmedCount, stream.encounterExportedCount = 0, 0
+        stream.encounterFirstExportedSeq, stream.encounterLastExportedSeq = nil, nil
+        stream.encounterContiguous = true
         stream.encounterDroppedCount, stream.openerTruncated = 0, false
     elseif event == "PLAYER_LOGOUT" then
         AutoFlushTrackA("player_logout")
     elseif event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
+        if combatStartedAt then brain.ContinuousShadowStream.encounterEndedAt = ObservationTime() end
         if event == "PLAYER_REGEN_ENABLED" then AutoFlushTrackA("combat_end") end
         combatStartedAt, waveStartedAt, observedWave = nil, nil, nil
         ResetMeleeScan()
@@ -2286,6 +2290,7 @@ local retryRows = {}
 brain.ContinuousShadowStream = {
     capacity = defaultStreamCapacity, entries = {}, head = 1, count = 0, seq = 0, droppedRecordCount = 0,
     encounterId = 0, encounterStartedAt = 0, encounterDroppedCount = 0, openerTruncated = false,
+    encounterConfirmedCount = 0, encounterExportedCount = 0, encounterContiguous = true,
     fileName = trackAFile, exportedCount = 0, lastExportedSeq = 0, pendingFlushCount = 0,
     confirmations = {},
 }
@@ -2296,6 +2301,8 @@ function brain.GetContinuousShadowStreamStatus()
         capacity = stream.capacity, count = stream.count, seq = stream.seq,
         droppedRecordCount = stream.droppedRecordCount, encounterId = stream.encounterId,
         encounterStartedAt = stream.encounterStartedAt, encounterSeqStart = stream.encounterSeqStart,
+        encounterEndedAt = stream.encounterEndedAt, encounterConfirmedCount = stream.encounterConfirmedCount,
+        encounterExportedCount = stream.encounterExportedCount,
         encounterDroppedCount = stream.encounterDroppedCount, openerTruncated = stream.openerTruncated,
         fileName = trackAFile, exportedCount = stream.exportedCount, lastExportedSeq = stream.lastExportedSeq,
         pendingFlushCount = stream.pendingFlushCount, lastExportError = stream.lastExportError,
@@ -2387,6 +2394,14 @@ function brain.FlushTrackAShadowStream(reason, includeEventLog)
             stream.lastExportedSeq = row.seq
             stream.lastExportedSessionId = row.sessionId or runtimeSessionId or false
             stream.exportedCount = stream.exportedCount + 1
+            if row.encounterId == stream.encounterId then
+                if stream.encounterLastExportedSeq and row.seq ~= stream.encounterLastExportedSeq + 1 then
+                    stream.encounterContiguous = false
+                end
+                stream.encounterFirstExportedSeq = stream.encounterFirstExportedSeq or row.seq
+                stream.encounterLastExportedSeq = row.seq
+                stream.encounterExportedCount = stream.encounterExportedCount + 1
+            end
             stream.pendingFlushCount = stream.pendingFlushCount - 1
             exported, firstSeq, lastSeq = exported + 1, firstSeq or row.seq, row.seq
         end
@@ -2428,32 +2443,241 @@ function brain.ReadTrackAShadowStream()
     return contents
 end
 
+local function JsonStringEnd(line, pos)
+    while true do
+        pos = string.find(line, '["\\\001-\031]', pos + 1)
+        if not pos then return nil end
+        local ch = string.sub(line, pos, pos)
+        if ch == '"' then return pos end
+        if ch ~= "\\" then return nil end
+        pos = pos + 1
+        if string.find(line, "^u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]", pos) then
+            pos = pos + 4
+        elseif not string.find(line, '^["\\/bfnrt]', pos) then
+            return nil
+        end
+    end
+end
+
+local function JsonNumberEnd(line, pos)
+    local _, last = string.find(line, "^-?[0-9]+", pos)
+    if not last or string.find(line, "^-?0[0-9]", pos) then return nil end
+    if string.sub(line, last + 1, last + 1) == "." then
+        _, last = string.find(line, "^[.][0-9]+", last + 1)
+        if not last then return nil end
+    end
+    if string.find(line, "^[eE]", last + 1) then
+        _, last = string.find(line, "^[eE][+-]?[0-9]+", last + 1)
+    end
+    return last
+end
+
+local function JsonTokenStart(line, pos)
+    return string.find(line, "[^ \t\r]", pos) or (string.len(line) + 1)
+end
+
+-- Validate nested values without building a second copy of the exported row.
+-- Only the outer object supplies fields used to verify the encounter.
+local function JsonValueEnd(line, pos, depth, envelope)
+    local ch = string.sub(line, pos, pos)
+    if ch == '"' then return JsonStringEnd(line, pos) end
+    if ch ~= "{" and ch ~= "[" then
+        if string.sub(line, pos, pos + 3) == "true" or string.sub(line, pos, pos + 3) == "null" then
+            return pos + 3
+        end
+        if string.sub(line, pos, pos + 4) == "false" then return pos + 4 end
+        return JsonNumberEnd(line, pos)
+    end
+    -- JsonEncode stops at depth 10. Bound recursion on corrupt input too.
+    if depth >= 10 then return nil end
+    local closing = ch == "{" and "}" or "]"
+    pos = JsonTokenStart(line, pos + 1)
+    if string.sub(line, pos, pos) == closing then return pos end
+    while true do
+        local key
+        if ch == "{" then
+            if string.sub(line, pos, pos) ~= '"' then return nil end
+            local last = JsonStringEnd(line, pos)
+            if not last then return nil end
+            if envelope then key = string.sub(line, pos + 1, last - 1) end
+            pos = JsonTokenStart(line, last + 1)
+            if string.sub(line, pos, pos) ~= ":" then return nil end
+            pos = JsonTokenStart(line, pos + 1)
+        end
+        local last = JsonValueEnd(line, pos, depth + 1)
+        if not last then return nil end
+        if key and key ~= "row" then
+            if envelope[key] then return nil end
+            envelope[key] = string.sub(line, pos, last)
+        end
+        pos = JsonTokenStart(line, last + 1)
+        local separator = string.sub(line, pos, pos)
+        if separator == closing then return pos end
+        if separator ~= "," then return nil end
+        pos = JsonTokenStart(line, pos + 1)
+    end
+end
+
+local function IsCompleteJsonObjectLine(line)
+    local last = string.len(line)
+    if string.sub(line, last, last) == "\r" then last = last - 1 end
+    if string.sub(line, 1, 1) ~= "{" or string.sub(line, last, last) ~= "}"
+        or string.find(line, "\000", 1, true) then return false end
+    local envelope = {}
+    return JsonValueEnd(line, 1, 0, envelope) == last, envelope
+end
+
+local function CheckTrackALine(line, session, summary, decisions)
+    local valid, fields = IsCompleteJsonObjectLine(line)
+    if not valid then return "malformed_json_object" end
+    if fields.sessionId ~= session or tonumber(fields.encounterId) ~= summary.encounterId then return end
+    local started = tonumber(fields.encounterStartedAt)
+    if not started or (summary.encounterStartedAt and started ~= summary.encounterStartedAt) then
+        return "encounter_start_mismatch"
+    end
+    summary.encounterStartedAt = started
+    if fields.openerTruncated ~= "false" then return "opener_truncated" end
+    local kind = fields.kind
+    if kind == '"flush_checkpoint"' then return end
+    if kind ~= '"track_a_shadow_decision"' and kind ~= '"track_a_shadow_confirmed"' then
+        return "invalid_row_kind"
+    end
+    local rawSeq = fields.seq
+    if not rawSeq or not string.find(rawSeq, "^[1-9][0-9]*$") then return "invalid_seq" end
+    local seq = tonumber(rawSeq)
+    local decisionId = fields.decisionId
+    if kind == '"track_a_shadow_decision"' then
+        if summary.lastSeq and seq ~= summary.lastSeq + 1 then return "noncontiguous_seq" end
+        summary.firstSeq, summary.lastSeq = summary.firstSeq or seq, seq
+        summary.decisionRows = summary.decisionRows + 1
+        decisions[seq] = decisionId
+    else
+        if not decisionId or decisions[seq] ~= decisionId then return "unmatched_confirmation" end
+        decisions[seq] = nil
+        summary.confirmedRows = summary.confirmedRows + 1
+    end
+end
+
+-- A partial write may end before sessionId. Find references to this
+-- encounter without allocating a Lua string for every unrelated row.
+local function FindEncounterReference(contents, pos, targetEncounterId)
+    while true do
+        local first, last = string.find(contents, '"encounterId"', pos, true)
+        if not first then return nil end
+        pos = last + 1
+        local _, _, id = string.find(contents, '^[ \t\r]*:[ \t\r]*([0-9]+)', pos)
+        if tonumber(id) == targetEncounterId then return first end
+    end
+end
+
+function brain.VerifyTrackAShadowExportForEncounter(targetEncounterId)
+    local stream = brain.ContinuousShadowStream
+    if type(targetEncounterId) ~= "number" or targetEncounterId < 1 then return false, "missing_encounter" end
+    local ok, reason = brain.FlushTrackAShadowStream("dummy_smoke_verify", true)
+    if not ok then return false, reason end
+    local current = targetEncounterId == stream.encounterId
+    if current and stream.openerTruncated then return false, "opener_truncated" end
+    if stream.pendingFlushCount > 0 then return false, "decision_pending" end
+    local summary = {
+        encounterId = targetEncounterId, decisionRows = 0, confirmedRows = 0,
+        openerTruncated = false, contiguous = true, readBackVerified = false,
+    }
+    if current then
+        -- Use the same precision as JsonEncode's numeric representation.
+        summary.encounterStartedAt = tonumber(tostring(stream.encounterStartedAt))
+    end
+    if type(ReadCustomFile) ~= "function" then
+        if not current or stream.exportedCount < 1 or stream.encounterExportedCount < 1
+            or stream.lastExportError or stream.encounterConfirmedCount < 1
+            or not stream.encounterContiguous then return false, "unverified_writes" end
+        summary.decisionRows, summary.confirmedRows = stream.encounterExportedCount, stream.encounterConfirmedCount
+        summary.firstSeq, summary.lastSeq = stream.encounterFirstExportedSeq, stream.encounterLastExportedSeq
+        summary.note = "ReadCustomFile 不可用，仅核对写入结果，未回读"
+        return true, summary
+    end
+
+    local contents, readError = brain.ReadTrackAShadowStream()
+    if not contents or contents == "" then return false, readError or "empty_file" end
+    local checkpoint = BrainOfCat.ShadowCheckpoint
+    local sessionId = (checkpoint and checkpoint.SessionId) or runtimeSessionId or stream.lastExportedSessionId
+    if not sessionId then return false, "missing_session" end
+    local session = '"' .. sessionId .. '"'
+    local decisions, pos = {}, 1
+    local hit = FindEncounterReference(contents, pos, targetEncounterId)
+    while hit do
+        local nextLine = string.find(contents, "\n", pos, true) or (string.len(contents) + 1)
+        if hit < nextLine then
+            local err = CheckTrackALine(string.sub(contents, pos, nextLine - 1), session, summary, decisions)
+            if err then return false, err end
+            hit = FindEncounterReference(contents, nextLine + 1, targetEncounterId)
+        end
+        pos = nextLine + 1
+    end
+    if summary.decisionRows == 0 then return false, "missing_decisions" end
+    if summary.confirmedRows == 0 then return false, "missing_confirmations" end
+    if current and (summary.decisionRows ~= stream.encounterExportedCount
+        or summary.confirmedRows ~= stream.encounterConfirmedCount
+        or summary.firstSeq ~= stream.encounterFirstExportedSeq
+        or summary.lastSeq ~= stream.encounterLastExportedSeq) then
+        return false, "incomplete_readback"
+    end
+    summary.readBackVerified = true
+    return true, summary
+end
+
 SLASH_BOCTRACKA1 = "/boctracka"
 SlashCmdList = SlashCmdList or {}
 SlashCmdList["BOCTRACKA"] = function(message)
     local stream = brain.ContinuousShadowStream
-    local text
-    if string.lower(message or "") == "flush" then
+    local command, bridge = string.lower(message or ""), BrainOfCat.Cat2Bridge
+    local text, prefix = nil, "BrainOfCat Track A "
+    if command == "cost20" or command == "cost30" then
+        BrainOfCatCharacterDB = BrainOfCatCharacterDB or {}
+        local cost = command == "cost20" and 20 or 30
+        BrainOfCatCharacterDB.sweepingStrikesCost = cost
+        text, prefix = "Track A 横扫耗怒已设为 " .. cost .. "（已保存到角色配置）。", "BrainOfCat "
+    elseif command == "reset_smoke" then
+        BrainOfCatCharacterDB = BrainOfCatCharacterDB or {}
+        BrainOfCatCharacterDB.trackAShadowSmokeV1 = nil
+        if bridge and bridge.ResetTrackASmoke then bridge.ResetTrackASmoke() end
+        text = "验收已重置，请在下一场对木桩连按 BoC Brain 30 秒。"
+    elseif command == "flush" then
         local before = stream.exportedCount
         local ok, result = brain.FlushTrackAShadowStream("manual_slash", true)
         text = "flushed=" .. tostring(stream.exportedCount - before)
             .. " openerTruncated=" .. tostring(stream.openerTruncated)
         if not ok then text = text .. " lastExportError=" .. tostring(result) end
-    else
+    end
+    -- Recheck the selected Cat2 profile before reporting its saved result.
+    local fingerprint = brain.GetTrackFingerprint()
+    if bridge and bridge.RefreshShadowSmokeProgress and fingerprint and fingerprint.track == "track_a" then
+        bridge.RefreshShadowSmokeProgress()
+    end
+    if not text then
         text = "capacity=" .. tostring(stream.capacity) .. " rows=" .. tostring(stream.count)
             .. " seq=" .. tostring(stream.seq) .. " droppedRecordCount=" .. tostring(stream.droppedRecordCount)
             .. " openerTruncated=" .. tostring(stream.openerTruncated) .. " exportedCount=" .. tostring(stream.exportedCount)
             .. " lastExportedSeq=" .. tostring(stream.lastExportedSeq) .. " fileName=" .. trackAFile
             .. " lastExportError=" .. tostring(stream.lastExportError)
+        local smoke = BrainOfCatCharacterDB and BrainOfCatCharacterDB.trackAShadowSmokeV1
+        if type(smoke) == "table" then
+            text = text .. " 验收=" .. (smoke.completed and "通过" or "待完成")
+                .. " 回读=" .. (smoke.readBackVerified and "已验证" or "未回读")
+                .. " 因果=" .. tostring(smoke.confirmedRows) .. " 横扫=" .. tostring(BrainOfCatCharacterDB.sweepingStrikesCost or 30)
+            if smoke.completed and not smoke.readBackVerified then
+                text = text .. "（验收时 ReadCustomFile 不可用，仅核对写入结果）"
+            end
+            if smoke.lastVerifyError then text = text .. " 自检失败=" .. tostring(smoke.lastVerifyError) end
+        end
     end
-    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("BrainOfCat Track A " .. text) end
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(prefix .. text) end
 end
 
 -- Keep the original row reachable for delayed outcomes while the causal
 -- record is alive, without putting the stream in SavedVariables.
 local continuousRows = setmetatable({}, {__mode = "k"})
 local confirmedDecisions = {}
-local function ConfirmTrackAShadow(record)
+function brain.ConfirmTrackAShadow(record)
     local row = continuousRows[record]
     if not row or row.track ~= "track_a" or row.decisionId ~= record.decisionId
         or not record.shadowSample.trackAExportEligible or confirmedDecisions[row.decisionId] then return end
@@ -2468,6 +2692,10 @@ local function ConfirmTrackAShadow(record)
     confirmed.observedActualOutcome = CopyObservation(record.observedActualOutcome)
     confirmed.shadowSample = CopyObservation(record.shadowSample)
     table.insert(stream.confirmations, confirmed)
+    if row.encounterId == stream.encounterId then
+        stream.encounterConfirmedCount = stream.encounterConfirmedCount + 1
+        return true
+    end
 end
 
 local function QueueTrackADecision(stream)
@@ -2514,6 +2742,12 @@ function brain.RecordContinuousShadowEvent(entry, record)
     row.seq, row.droppedRecordCount = stream.seq, stream.droppedRecordCount
     row.encounterId, row.encounterStartedAt = stream.encounterId, stream.encounterStartedAt
     row.encounterDroppedCount, row.openerTruncated = stream.encounterDroppedCount, stream.openerTruncated
+    -- Late outcomes keep the original decision's encounter. New presses
+    -- between pulls must not supply proof for a fight that already ended.
+    if row.track == "track_a" and stream.encounterEndedAt then
+        row.encounterId, row.encounterStartedAt = 0, 0
+        row.encounterDroppedCount, row.openerTruncated = 0, false
+    end
     stream.entries[StreamSlot(stream, row.seq)] = row
     if record then continuousRows[record] = row end
     if row.track == "track_a" then QueueTrackADecision(stream) end
@@ -3809,7 +4043,6 @@ local function UpdateShadowSampleFromEvent(record, action, eventName, eventRecor
         and type(bridge.OnActualActionMaterialized) == "function" then
         bridge.OnActualActionMaterialized(record)
     end
-    ConfirmTrackAShadow(record)
     return true
 end
 

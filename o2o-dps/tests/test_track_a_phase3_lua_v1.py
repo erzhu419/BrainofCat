@@ -1778,8 +1778,11 @@ function UnitClass() return "Warrior", "WARRIOR" end
 function Cat2.EnsureConfigurationDataLoaded() end
 function Cat2.SaveConfigurationData() error("unexpected save") end
 Cat2.UI = {ApplyImportedConfiguration=function() error("unexpected import") end}
-Cat2.RuntimeConfigurations = {profileOrder={"test"}, profiles={test={
-    id="test", name="BrainOfCat Shadow", steps={card, registry.warrior_bloodrage}}}}
+card.enabled, card.optionValues = 1, {liveMode=false}
+Cat2.RuntimeConfigurations = {profileOrder={"dw", "twohand"}, activeProfileId="dw", profiles={
+    dw={id="dw", name="BrainOfCat Shadow", steps={card, registry.warrior_bloodrage}},
+    twohand={id="twohand", name="BrainOfCat TrackA Shadow", steps={card, registry.warrior_bloodrage}},
+}}
 function Cat2.ResolveStepOption(step, key) return step.optionSchema[1].default end
 function Cat2.TargetDistance() return true end
 function Cat2.SpellReady(name) return not dw and name == "血性狂暴" end
@@ -1794,14 +1797,15 @@ BrainOfCatCharacterDB.shadowSmokeV2 = quota
 local run = SlashCmdList.BRAINOFCATCAT2BRIDGE
 dw = true
 run("run")
-assert(stream.entries[1].track == "track_b" and not trace.enabled)
+assert(stream.entries[1].track == "track_b" and not trace.enabled and BrainOfCat.Cat2Bridge.ProfileId == "dw")
 dw, now = false, now + 0.05
 run("run")
 assert(stream.entries[2].track == "track_a" and trace.enabled and BrainOfCat.Cat2Bridge.CausalTraceOwned)
 local entry = logs[table.getn(logs)]
 now = now + 0.013
 assert(brain.ObserveCalibrationRecord({event="SPELL_GO_SELF", time=now, spellID=2687}) == entry.decisionId)
-assert(entry.shadowSample.trackAExportEligible and BrainOfCatCharacterDB.trackAShadowExportV1.count == 1)
+assert(entry.profileId == "twohand" and entry.shadowSample.trackAExportEligible)
+assert(BrainOfCatCharacterDB.trackAShadowExportV1.count == 1)
 emit("PLAYER_LOGOUT")
 assert(BrainOfCatCharacterDB.shadowSmokeV2 == quota and quota.count == 12 and quota.target == 12)
 assert(quota.completed and quota.lastDecisionId == "fury")
@@ -2702,3 +2706,806 @@ end
             if expected == "USE":
                 self.assertEqual(d["action"], juju)
             t.check()
+
+
+def _hud_probe(body):
+    """Exercise the installed Cat2 import, serializer and runner with the real Shadow card."""
+    return _runtime_probe(_COMPARE + r"""
+trace.Stop()
+ctx.sweepingCost, Cat2.CurrentExecutionContext, Cat2.PlayerInformation = nil, nil, ctx.playerInformation
+p.meleeCountLower, p.meleeCountUpper = 2, 2
+function Cat2.GetTalentSummary()
+    if dw then return 17, 34, 0 end
+    return 21, 30, 0
+end
+function UnitClass() return "Warrior", "WARRIOR" end
+function Cat2.TargetDistance() return true end
+local castReady = true
+function Cat2.SpellReady(name) return castReady and name == "血性狂暴" end
+function CastSpellByName(name)
+    assert(name == "血性狂暴")
+    brain.ObserveCalibrationRecord({event="SPELL_CAST_EVENT", time=now, spellID=2687, castSucceeded=true})
+end
+Cat2.UI, Cat2.CardRegistry.Cards = {}, {card}
+for _, file in ipairs({"Core/CardRegistry", "Core/Persistence", "Cards/Warrior/Slam", "Cards/Warrior/Bloodthirst",
+                       "Cards/Warrior/Bloodrage", "UI/FlowEditor", "Core/ConfigurationRunner"}) do
+    dofile(addon .. "../../Cat2/" .. file .. ".lua")
+end
+Cat2.UI.RestoreMinimizedWindow = nil
+dofile(addon .. "TimerCalibrationDebug.lua")
+BrainOfCat.TimerCalibrationDebug.Frame:UnregisterEvent("PLAYER_LOGIN")
+dofile(addon .. "Cat2ZeroConfigBridge.lua")
+brain.SetShadowTelemetryStatus(true)
+local bridge, db = BrainOfCat.Cat2Bridge, BrainOfCatCharacterDB
+local stream, filename = brain.ContinuousShadowStream, "BrainOfCatTrackAShadowStream.jsonl"
+local boc, track = SlashCmdList.BRAINOFCATCAT2BRIDGE, SlashCmdList.BOCTRACKA
+local dedicated, legacy = "BrainOfCat TrackA Shadow", "BrainOfCat Shadow"
+local quota = {schemaVersion=4, count=12, target=12, completed=true, lastDecisionId="fury"}
+db.shadowSmokeV2 = quota
+local source = {id=1, name="我的双手狂暴", steps={
+    {id="warrior_slam", enabled=0, minimizedVisible=1, optionValues={minimumSwingTime=2.5}},
+    {id="warrior_bloodrage", enabled=1, minimizedVisible=0, optionValues={maximumRage=42}},
+}}
+local function shadow(id, name)
+    return {id=id, name=name, steps={
+        {id=card.id, enabled=1, minimizedVisible=1, optionValues={liveMode=false}}, source.steps[2]}}
+end
+local chat, lines, reads, saves, imports, ran, macro = {}, {}, 0, 0, 0
+function DEFAULT_CHAT_FRAME:AddMessage(text) table.insert(chat, text) end
+function WriteCustomFile(name, row, mode)
+    assert(name == filename and mode == "a")
+    table.insert(lines, row)
+end
+function ReadCustomFile(name)
+    assert(name == filename)
+    reads = reads + 1
+    return table.concat(lines)
+end
+function GetMacroInfo(i) if i == 1 and macro then return "BoC Brain", 1, macro end end
+function CreateMacro(name, icon, body)
+    assert(name == "BoC Brain" and not macro)
+    macro = body
+    return 1
+end
+local apply, save, execute = Cat2.UI.ApplyImportedConfiguration, Cat2.SaveConfigurationData, Cat2.ExecuteConfiguration
+function Cat2.UI.ApplyImportedConfiguration(profile, overwrite)
+    assert(overwrite == nil and profile.name == dedicated)
+    imports = imports + 1
+    return apply(profile, overwrite)
+end
+function Cat2.SaveConfigurationData(repo)
+    assert(repo == Cat2.RuntimeConfigurations)
+    saves = saves + 1
+    return save(repo)
+end
+function Cat2.ExecuteConfiguration(name)
+    ran = name
+    return execute(name)
+end
+local function contains(text, token)
+    assert(string.find(text, token, 1, true), token .. " missing in " .. text)
+end
+local function login(profiles, activeId)
+    local ids = {}
+    for i, profile in ipairs(profiles) do
+        assert(i == profile.id)
+        table.insert(ids, i)
+    end
+    save({profiles=profiles, profileOrder=ids, activeProfileId=activeId or 1, nextProfileId=table.getn(ids)+1})
+    emit("PLAYER_LOGIN")
+    assert(imports == 0 and saves == 0)
+    return bridge.ProgressPanel, Cat2.RuntimeConfigurations
+end
+local function confirm()
+    local entry = logs[table.getn(logs)]
+    now = now + 0.013
+    assert(brain.ObserveCalibrationRecord({event="SPELL_GO_SELF", time=now, spellID=2687}) == entry.decisionId)
+    assert(entry.shadowSample.trackAExportEligible and not entry.shadowSample.counted)
+    castReady = false
+end
+local function startDummy()
+    local panel = login({source})
+    boc("tracka")
+    boc("macro")
+    assert(macro == "/boc run")
+    emit("PLAYER_REGEN_DISABLED")
+    local start = now
+    boc("run")
+    assert(ran == dedicated and trace.enabled and stream.seq == 1)
+    confirm()
+    return panel, start
+end
+-- Keep the addon's real widget construction and capture its visible properties.
+local frame = CreateFrame
+UIParent = {}
+function CreateFrame(kind, name)
+    local f = frame()
+    if name then _G[name] = f end
+    for _, k in ipairs({"SetOwner", "SetFrameStrata", "SetWidth", "SetHeight", "SetPoint", "SetBackdrop",
+            "SetBackdropColor", "SetJustifyH", "SetStatusBarTexture", "SetAllPoints", "SetTexture"}) do
+        f[k] = function() end
+    end
+    function f:Show() self.visible = true end
+    function f:CreateTexture() return CreateFrame() end
+    function f:CreateFontString() return CreateFrame() end
+    function f:SetText(text) self.text = text end
+    function f:SetMinMaxValues(low, high) self.low, self.high = low, high end
+    function f:SetValue(value) self.value = value end
+    function f:SetStatusBarColor(r, g, b) self.color = {r, g, b} end
+    return f
+end
+local function installPairExporter()
+    math.huge = math.huge or 1 / 0
+    quota.count, quota.completed = 5, false
+    local writes, append = {}, WriteCustomFile
+    function WriteCustomFile(name, row, mode)
+        if name == "BrainOfCatShadowPairs.jsonl" then table.insert(writes, row)
+        else append(name, row, mode) end
+    end
+    local logger = {}
+    function logger.BeginShadowOutcomeSession()
+        logger.shadowOutcomeSessionActive = true
+        brain.SetShadowTelemetryStatus(true)
+        return true
+    end
+    function logger.EndShadowOutcomeSession()
+        logger.shadowOutcomeSessionActive = false
+        return true
+    end
+    BrainOfCat.CalibrationLogger = logger
+    brain.SetShadowTelemetryStatus(false)
+    dofile(addon .. "ShadowPairExport.lua")
+    return writes, logger
+end
+""" + body, fresh_stream=True)
+
+
+class TrackAGuidedHudTests(unittest.TestCase):
+    def test_delayed_login_observations_refresh_pending_hud_and_welcome_once(self):
+        for event in ("PLAYER_ENTERING_WORLD", "UNIT_INVENTORY_CHANGED", "SPELLS_CHANGED", "CHARACTER_POINTS_CHANGED"):
+            with self.subTest(event=event):
+                _hud_probe("""
+local readyEvent = """ + _lua(event) + """
+dofile(addon .. "../../Cat2/Core/CatLib.lua")
+local itemInfo, bookReady = GetItemInfo, false
+function GetItemInfo() end
+function GetSpellName(i) if bookReady and i == 1 then return "横扫攻击", "" end end
+macro = "/boc run"
+local panel = login({source, shadow(2, legacy)})
+local function pending()
+    assert(brain.GetTrackFingerprint().track == "unknown" and panel.visible and panel.progress.value == 0)
+    contains(panel.header.text, "正在识别专精与武器")
+    contains(panel.detail.text, "/boc status")
+    assert(not string.find(panel.header.text .. panel.progressText.text .. panel.detail.text, "12/12", 1, true))
+end
+pending()
+assert(not bridge.Run() and not ran)
+if readyEvent == "UNIT_INVENTORY_CHANGED" then bookReady = true else GetItemInfo = itemInfo end
+emit("PLAYER_ENTERING_WORLD")
+pending()
+GetItemInfo, bookReady = itemInfo, true
+emit(readyEvent, "player")
+assert(brain.GetTrackFingerprint().track == "track_a")
+contains(panel.header.text, "阶段 1/4")
+contains(panel.header.text, "/boc tracka")
+GetItemInfo = nil
+emit("UNIT_INVENTORY_CHANGED", "player")
+pending()
+GetItemInfo = itemInfo
+emit("SPELLS_CHANGED")
+emit("CHARACTER_POINTS_CHANGED")
+contains(panel.header.text, "阶段 1/4")
+local _, welcomes = string.gsub(table.concat(chat), "Track A 阶段 1/4", "")
+assert(welcomes == 1 and imports == 0 and saves == 0 and not ran)
+same(quota, {schemaVersion=4, count=12, target=12, completed=true, lastDecisionId="fury"}, "Fury quota")
+""")
+
+    def test_pending_login_defers_fury_export_until_track_b_resolves(self):
+        for manual_refresh in (False, True):
+            with self.subTest(manual_refresh=manual_refresh):
+                _hud_probe("""
+local writes, logger = installPairExporter()
+local itemInfo = GetItemInfo
+dw, GetItemInfo = true, nil
+local panel = login({shadow(1, legacy)})
+contains(panel.header.text, "正在识别专精与武器")
+assert(table.getn(writes) == 0 and not logger.shadowOutcomeSessionActive)
+GetItemInfo = itemInfo
+if """ + _lua(manual_refresh) + """ then boc("status") end
+emit("UNIT_INVENTORY_CHANGED", "player")
+emit("SPELLS_CHANGED")
+contains(panel.header.text, "阶段 1/3")
+contains(panel.progressText.text, "5/12")
+assert(table.getn(writes) == 1 and logger.shadowOutcomeSessionActive)
+""")
+
+    def test_incomplete_fury_export_session_stays_isolated_on_track_a_only(self):
+        _hud_probe("""
+local writes, logger = installPairExporter()
+local panel, start = startDummy()
+now = start + 30
+boc("run")
+assert(db.trackAShadowSmokeV1.completed and logger.shadowOutcomeSessionActive)
+emit("PLAYER_LOGOUT")
+assert(not logger.shadowOutcomeSessionActive and table.getn(writes) == 0)
+same(db.shadowSmokeV2, {schemaVersion=4, count=5, target=12, completed=false, lastDecisionId="fury"}, "Fury")
+""")
+        _hud_probe("""
+dw = true
+local writes, logger = installPairExporter()
+local panel = login({shadow(1, legacy)})
+assert(logger.shadowOutcomeSessionActive and table.getn(writes) == 1)
+contains(writes[1], "session_start")
+contains(panel.header.text, "阶段 1/3")
+contains(panel.progressText.text, "5/12")
+emit("PLAYER_LOGOUT")
+assert(not logger.shadowOutcomeSessionActive)
+""")
+
+    def test_login_clone_preserves_steps_and_original_and_guides_macro_and_costs(self):
+        _hud_probe("""
+assert(bridge.TrackAProfileName == dedicated and bridge.TrackASmokeTargetSeconds == 30)
+-- Keep a disabled card and remove both stale Brain steps, including a Live one.
+source.steps[1].enabled, source.steps[2].enabled = 1, 0
+table.insert(source.steps, shadow(2, "copy").steps[1])
+table.insert(source.steps, shadow(3, "copy").steps[1])
+source.steps[4].optionValues.liveMode = true
+local panel, repo = login({source})
+assert(panel.visible and panel.progress.value == 0 and table.getn(chat) == 1)
+contains(chat[1], "1/4")
+contains(chat[1], "/boc tracka")
+contains(chat[1], "/boctracka cost20")
+contains(panel.header.text, "Track A 阶段 1/4")
+contains(panel.header.text, "/boc tracka")
+contains(panel.detail.text, source.name)
+assert(not string.find(panel.progressText.text, "12/12", 1, true))
+local original = repo.profiles[1]
+boc("tracka")
+assert(imports == 1 and saves == 1 and repo.activeProfileId == 2 and repo.profiles[1] == original)
+same(Cat2CharacterDB.configurations.profiles[1], source, "unchanged saved source")
+local cloned = repo.profiles[2]
+assert(cloned.name == dedicated and table.getn(cloned.steps) == 3)
+local expected = shadow(2, dedicated)
+expected.steps[2], expected.steps[3] = source.steps[1], source.steps[2]
+same(Cat2CharacterDB.configurations.profiles[2], expected, "saved clone")
+for i = 1, 2 do
+    assert(cloned.steps[i+1] ~= original.steps[i])
+    assert(cloned.steps[i+1].optionValues ~= original.steps[i].optionValues)
+end
+contains(table.concat(chat), source.name)
+contains(table.concat(chat), dedicated)
+contains(panel.header.text, "阶段 2/4")
+contains(panel.header.text, "/boc macro")
+boc("tracka")
+assert(imports == 1 and saves == 1 and repo.profiles[2] == cloned)
+macro = "/say mine"
+boc("macro")
+assert(macro == "/say mine")
+contains(panel.header.text, "阶段 2/4")
+macro = nil
+boc("macro")
+assert(macro == "/boc run")
+contains(panel.header.text, "阶段 3/4")
+for _, cost in ipairs({20, 30}) do
+    track("cost" .. cost)
+    assert(db.sweepingStrikesCost == cost and snapshot().sweepingCost == cost)
+    contains(chat[table.getn(chat)], "横扫耗怒已设为 " .. cost)
+    contains(panel.detail.text, "横扫耗怒=" .. cost)
+end
+-- The only enabled downstream card is Slam, outside the DW list.
+assert(bridge.Run() and ran == dedicated)
+""")
+
+    def test_clone_falls_back_in_profile_order_but_never_to_bridge_or_empty_profiles(self):
+        _hud_probe("""
+local empty = {id=1, name="配置1", steps={}}
+local panel, repo = login({empty, shadow(2, legacy), {id=3, name="disabled", steps={source.steps[1]}}})
+local ok, reason = bridge.CloneActiveCat2ForTrackA()
+assert(not ok and reason == "no_source_cat2_profile" and saves == 0 and imports == 0)
+contains(table.concat(chat), "Cat2 里还没有可用的 2H 狂暴配置")
+repo.profiles[3].steps[1].enabled = 1
+save(repo)
+repo.activeProfileId = 2
+assert(not bridge.CloneActiveCat2ForTrackA() and imports == 0 and saves == 0)
+repo.activeProfileId = 1
+boc("tracka")
+assert(imports == 1 and saves == 1)
+assert(repo.profiles[4].name == dedicated and repo.profiles[4].steps[2].id == "warrior_slam")
+""")
+
+    def test_run_prefers_dedicated_then_active_shadow_but_never_legacy(self):
+        _hud_probe("""
+local panel, repo = login({shadow(1, legacy), shadow(2, "我的2H"), shadow(3, dedicated)}, 2)
+contains(chat[1], "2/4")
+assert(bridge.Run() and ran == dedicated)
+repo.profiles[3].name = "retired"
+assert(bridge.Run() and ran == "我的2H")
+repo.profiles[2].steps[2].enabled = 0
+ran = nil
+assert(not bridge.Run() and not ran)
+repo.activeProfileId = 1
+assert(not bridge.Run() and not ran)
+assert(imports == 0 and saves == 0)
+""")
+
+    def test_existing_macro_and_fury_quota_do_not_admit_or_clone_legacy_profile(self):
+        _hud_probe("""
+macro = "/boc run"
+local old = shadow(2, legacy)
+table.insert(old.steps, {id="warrior_bloodthirst", enabled=1, minimizedVisible=1, optionValues={}})
+-- Saved by an older bridge before smoke evidence was bound to a profile.
+db.trackAShadowSmokeV1 = {schemaVersion=1, targetSeconds=30, completed=true, readBackVerified=true,
+    elapsedSeconds=30, decisionRows=241, confirmedRows=1}
+local panel, repo = login({source, old})
+contains(chat[1], "1/4")
+contains(panel.header.text, "阶段 1/4")
+contains(panel.header.text, "/boc tracka")
+contains(panel.detail.text, source.name)
+boc("run")
+assert(not ran and not trace.enabled and stream.seq == 0 and not db.trackAShadowSmokeV1.completed)
+repo.activeProfileId = 2
+boc("run")
+boc("tracka")
+assert(not ran and imports == 0 and saves == 0 and not repo.profiles[3])
+contains(panel.header.text, "阶段 1/4")
+repo.activeProfileId = 1
+boc("tracka")
+assert(imports == 1 and saves == 1 and repo.profiles[3].name == dedicated)
+same(Cat2CharacterDB.configurations.profiles[2], old, "DW preserved")
+contains(panel.header.text, "阶段 3/4")
+assert(not db.trackAShadowSmokeV1.completed and not db.trackAShadowSmokeV1.readBackVerified)
+assert(bridge.Run() and ran == dedicated and quota.completed and quota.count == 12)
+""")
+
+    def test_bloodthirst_disqualifies_even_renamed_shadow_and_disabled_card(self):
+        _hud_probe("""
+local profile = shadow(1, "我的2H")
+table.insert(profile.steps, {id="warrior_bloodthirst", enabled=0, minimizedVisible=1, optionValues={}})
+local panel, repo = login({profile})
+contains(panel.header.text, "阶段 1/4")
+assert(not bridge.Run() and not ran)
+boc("tracka")
+assert(imports == 0 and saves == 0)
+repo.profiles[1].name = dedicated
+assert(not bridge.Run() and not ran)
+""")
+
+    def test_new_dedicated_profile_cannot_reuse_user_profile_verified_pull(self):
+        _hud_probe("""
+macro = "/boc run"
+local panel, repo = login({shadow(1, "我的2H")})
+emit("PLAYER_REGEN_DISABLED")
+boc("run")
+confirm()
+now = now + 30
+boc("run")
+local previous = db.trackAShadowSmokeV1
+assert(previous.completed and previous.profileName == "我的2H" and previous.profileId == 1)
+contains(panel.header.text, "阶段 4/4")
+boc("tracka")
+boc("run")
+track("status")
+contains(panel.header.text, "阶段 3/4")
+assert(ran == dedicated and not db.trackAShadowSmokeV1.completed and reads == 1)
+assert(not db.trackAShadowSmokeV1.readBackVerified)
+""")
+
+    def test_status_rechecks_the_selected_profile_before_reporting_a_pass(self):
+        _hud_probe("""
+macro = "/boc run"
+local panel, repo = login({shadow(1, "双手一"), shadow(2, "双手二")})
+emit("PLAYER_REGEN_DISABLED")
+boc("run")
+confirm()
+now = now + 30
+boc("run")
+assert(db.trackAShadowSmokeV1.completed)
+repo.activeProfileId = 2
+track("status")
+contains(chat[table.getn(chat)], "验收=待完成")
+contains(panel.header.text, "阶段 3/4")
+assert(not db.trackAShadowSmokeV1.completed and reads == 1)
+""")
+
+    def test_external_legacy_confirmation_cannot_verify_the_dedicated_profile(self):
+        for pending in (False, True):
+            with self.subTest(pending=pending):
+                _hud_probe("""
+macro = "/boc run"
+local panel = login({shadow(1, legacy), shadow(2, dedicated)})
+emit("PLAYER_REGEN_DISABLED")
+trace.Start()
+assert(Cat2.ExecuteConfiguration(legacy))
+local itemInfo = GetItemInfo
+if """ + _lua(pending) + """ then
+    GetItemInfo = nil
+    emit("UNIT_INVENTORY_CHANGED", "player")
+end
+confirm()
+GetItemInfo = itemInfo
+emit("UNIT_INVENTORY_CHANGED", "player")
+now = now + 30
+boc("run")
+assert(ran == dedicated and stream.encounterConfirmedCount == 1 and reads == 0)
+assert(not db.trackAShadowSmokeV1.completed)
+contains(panel.header.text, "阶段 3/4")
+""")
+
+    def test_saved_completion_requires_matching_profile_id_and_name(self):
+        for name, profile_id in (("BrainOfCat Shadow", 1), ("BrainOfCat TrackA Shadow", 2)):
+            with self.subTest(name=name, profile_id=profile_id):
+                _hud_probe("""
+macro = "/boc run"
+db.trackAShadowSmokeV1 = {schemaVersion=1, targetSeconds=30, completed=true, readBackVerified=true,
+    elapsedSeconds=30, decisionRows=241, confirmedRows=1,
+    profileName=""" + _lua(name) + ", profileId=" + str(profile_id) + """}
+local panel = login({shadow(1, dedicated)})
+contains(panel.header.text, "阶段 3/4")
+assert(not db.trackAShadowSmokeV1.completed and not db.trackAShadowSmokeV1.readBackVerified)
+""")
+
+    def test_refuse_existing_live_shadow_without_overwrite_or_execution(self):
+        _hud_probe("""
+local unsafe = shadow(2, dedicated)
+unsafe.steps[1].optionValues.liveMode = true
+local panel, repo = login({source, unsafe})
+local ok, reason = bridge.CloneActiveCat2ForTrackA()
+assert(not ok and reason == "bridge_live_mode_refused")
+assert(not bridge.Run() and not ran and imports == 0 and saves == 0)
+same(Cat2CharacterDB.configurations.profiles[2], unsafe, "unchanged unsafe profile")
+-- The runner resolves the first name in profileOrder. Never approve a later
+-- safe profile if that name would actually execute a Live step.
+repo.profiles[2].name = "same"
+repo.profiles[3] = shadow(3, "same")
+repo.activeProfileId = 3
+table.insert(repo.profileOrder, 3)
+assert(not bridge.Run() and not ran)
+""")
+
+    def test_clone_refuses_missing_third_party_card_without_touching_saved_profiles(self):
+        _hud_probe("""
+table.insert(source.steps, {id="third_party_warrior_card", enabled=1, minimizedVisible=1, optionValues={threshold=30}})
+local profiles = {source, shadow(2, "备用")}
+local panel, repo = login(profiles)
+local saved = Cat2CharacterDB.configurations
+local expected = {schemaVersion=1, profiles=profiles, profileOrder={1,2}, activeProfileId=1, nextProfileId=3}
+same(saved, expected, "before clone")
+local placeholder = repo.profiles[1].steps[3]
+assert(placeholder.isMissing and placeholder.enabled == 0 and placeholder.minimizedVisible == 0)
+boc("tracka")
+contains(chat[table.getn(chat)], "缺失卡片")
+local ok, reason = bridge.CloneActiveCat2ForTrackA()
+assert(not ok and reason == "persisted_profile_has_missing_card_or_mismatch")
+assert(imports == 0 and saves == 0 and repo.activeProfileId == 1 and not repo.profiles[3])
+assert(Cat2CharacterDB.configurations == saved)
+same(saved, expected, "after refusal")
+""")
+
+    def test_clone_checks_serialization_of_every_existing_profile(self):
+        _hud_probe("""
+local profiles = {source, shadow(2, "备用")}
+local panel, repo = login(profiles)
+local step = repo.profiles[2].steps[2]
+for key, value in pairs({id="warrior_slam", enabled=0, minimizedVisible=1,
+        optionValues={maximumRage=41}, isMissing=true}) do
+    local original = step[key]
+    step[key] = value
+    local ok, reason = bridge.CloneActiveCat2ForTrackA()
+    assert(not ok and reason == "persisted_profile_has_missing_card_or_mismatch", key)
+    assert(imports == 0 and saves == 0 and not repo.profiles[3])
+    same(Cat2CharacterDB.configurations.profiles, profiles, key)
+    step[key] = original
+end
+""")
+
+    def test_clone_rejects_altered_import_before_save_and_reports_save_failure(self):
+        _hud_probe("""
+local panel, repo = login({source})
+local import = Cat2.UI.ApplyImportedConfiguration
+function Cat2.UI.ApplyImportedConfiguration(profile, overwrite)
+    assert(import(profile, overwrite))
+    repo.profiles[repo.activeProfileId].steps[3].optionValues.maximumRage = 27
+    return true
+end
+local ok, reason = bridge.CloneActiveCat2ForTrackA()
+assert(not ok and reason and imports == 1 and saves == 0)
+assert(not bridge.Run() and not ran)
+same(Cat2CharacterDB.configurations.profiles[1], source, "source after altered import")
+assert(not Cat2CharacterDB.configurations.profiles[2])
+""")
+        _hud_probe("""
+login({source})
+function Cat2.SaveConfigurationData(repo)
+    saves = saves + 1
+    return false
+end
+local ok, reason = bridge.CloneActiveCat2ForTrackA()
+assert(not ok and reason == "cat2_public_save_failed" and imports == 1 and saves == 1)
+assert(not bridge.Run() and not ran)
+same(Cat2CharacterDB.configurations.profiles[1], source, "source after save failure")
+assert(not Cat2CharacterDB.configurations.profiles[2])
+""")
+
+    def test_auto_verify_on_press_and_retain_evidence_until_reset(self):
+        text = _hud_probe("""
+BrainOfCat.ShadowCheckpoint = {SessionId="checkpoint-hud", OnDecisionState=function() end}
+local panel, start = startDummy()
+local bar = panel.progress
+for i = 1, 599 do
+    now = start + i / 20
+    boc("run")
+end
+assert(bar.low == 0 and bar.high == 30 and bar.value == 29 and reads == 0)
+same(bar.color, {0.22, 0.72, 0.86}, "in progress")
+contains(panel.progressText.text, "木桩 29/30秒 · 落盘 576行 · 因果 1条 · 截断=否")
+now = start + 30
+boc("run")
+local smoke = db.trackAShadowSmokeV1
+assert(smoke.schemaVersion == 1 and smoke.targetSeconds == 30 and math.abs(smoke.elapsedSeconds - 30) < 0.001)
+assert(smoke.completed and smoke.completedAt and smoke.completionAnnounced and smoke.readBackVerified)
+assert(smoke.profileName == dedicated and smoke.profileId == 2)
+assert(smoke.encounterId == stream.encounterId and not smoke.openerTruncated and not smoke.lastVerifyError)
+assert(smoke.decisionRows == 601 and smoke.confirmedRows == 1 and reads == 1)
+assert(stream.pendingFlushCount == 0 and table.getn(stream.confirmations) == 0)
+contains(panel.header.text, "阶段 4/4")
+contains(panel.header.text, "30秒木桩验收通过")
+contains(panel.detail.text, filename)
+contains(panel.progressText.text, "验收通过 · 落盘 601行 · 因果 1条 · 截断=否")
+assert(bar.value == 30 and bar.high == 30)
+same(bar.color, {0.18, 0.78, 0.42}, "complete")
+emit("PLAYER_REGEN_ENABLED")
+emit("PLAYER_REGEN_DISABLED")
+boc("run")
+assert(smoke.decisionRows == 601 and smoke.confirmedRows == 1 and reads == 1 and trace.enabled)
+local _, announcements = string.gsub(table.concat(chat), "30秒木桩验收通过", "")
+assert(announcements == 1)
+assert(db.shadowSmokeV2 == quota)
+same(quota, {schemaVersion=4, count=12, target=12, completed=true, lastDecisionId="fury"}, "Fury quota")
+track("reset_smoke")
+assert(not db.trackAShadowSmokeV1.completed and bar.value == 0)
+contains(panel.header.text, "阶段 3/4")
+io.write(table.concat(lines))
+""")
+        docs = [json.loads(line) for line in text.splitlines()]
+        self.assertEqual({d["sessionId"] for d in docs}, {"checkpoint-hud"})
+        self.assertEqual([d["seq"] for d in docs if d["kind"] == "track_a_shadow_decision"], list(range(1, 602)))
+        confirmed, = [d for d in docs if d["kind"] == "track_a_shadow_confirmed"]
+        self.assertEqual(confirmed["decisionId"], docs[0]["decisionId"])
+        self.assertTrue(confirmed["row"]["observedActualOutcome"]["causalValidated"])
+        self.assertEqual(docs[-1]["reason"], "dummy_smoke_verify")
+
+    def test_final_confirmation_and_combat_exit_each_trigger_verification(self):
+        _hud_probe("""
+macro = "/boc run"
+local panel = login({shadow(1, dedicated)})
+contains(chat[1], "3/4")
+emit("PLAYER_REGEN_DISABLED")
+now = now + 29.99
+boc("run")
+assert(not db.trackAShadowSmokeV1.completed)
+confirm()
+assert(db.trackAShadowSmokeV1.completed and reads == 1)
+contains(panel.header.text, "阶段 4/4")
+""")
+        _hud_probe("""
+local panel, start = startDummy()
+now = start + 30
+emit("PLAYER_REGEN_ENABLED")
+assert(db.trackAShadowSmokeV1.completed and reads == 1)
+contains(panel.header.text, "阶段 4/4")
+""")
+
+    def test_timer_completes_between_presses_and_reset_requires_new_pull(self):
+        _hud_probe("""
+local panel, start = startDummy()
+-- Dispatch the actual frame callbacks while the last /boc run is idle.
+for tick = 1, 124 do
+    now = start + tick / 4
+    for _, f in ipairs(frames) do
+        if f.update and f ~= BrainOfCat.TimerCalibrationDebug.Frame then
+            this, arg1 = f, 0.25
+            f.update()
+            this, arg1 = nil, nil
+        end
+    end
+    if tick < 120 then assert(reads == 0) end
+    if tick == 116 then assert(panel.progress.value >= 28 and panel.progress.value <= 29) end
+end
+assert(db.trackAShadowSmokeV1.completed and reads == 1 and stream.seq == 1)
+track("reset_smoke")
+boc("run")
+emit("PLAYER_REGEN_ENABLED")
+assert(not db.trackAShadowSmokeV1.completed and panel.progress.value == 0 and reads == 1)
+castReady = true
+emit("PLAYER_REGEN_DISABLED")
+start = now
+boc("run")
+confirm()
+now = start + 30
+boc("run")
+local smoke = db.trackAShadowSmokeV1
+assert(smoke.completed and reads == 2 and smoke.decisionRows == 2 and smoke.confirmedRows == 1)
+""")
+
+    def test_truncated_or_unconfirmed_encounter_cannot_pass(self):
+        _hud_probe("""
+stream.capacity = 1
+local panel, start = startDummy()
+now = start + 31
+boc("run")
+assert(stream.openerTruncated and not db.trackAShadowSmokeV1.completed and reads == 0)
+contains(panel.detail.text, "开场已截断")
+emit("PLAYER_REGEN_ENABLED")
+emit("PLAYER_REGEN_DISABLED")
+now = now + 31
+boc("run")
+assert(not stream.openerTruncated and not db.trackAShadowSmokeV1.completed and reads == 0)
+contains(panel.progressText.text, "因果 0条")
+""")
+
+    def test_short_combat_cannot_pass_while_idle(self):
+        _hud_probe("""
+local panel, start = startDummy()
+now = start + 3
+emit("PLAYER_REGEN_ENABLED")
+now, p.inCombat = start + 45, false
+boc("run")
+assert(not db.trackAShadowSmokeV1.completed and reads == 0)
+""")
+
+    def test_only_pre_exit_decisions_can_confirm_after_combat_ends(self):
+        _hud_probe("""
+macro, castReady = "/boc run", false
+login({shadow(1, dedicated)})
+emit("PLAYER_REGEN_DISABLED")
+boc("run")
+now = now + 31
+emit("PLAYER_REGEN_ENABLED")
+assert(not db.trackAShadowSmokeV1.completed and reads == 0)
+-- A new press can still reach the sink while Cat2's snapshot says inCombat.
+castReady = true
+now = now + 0.1
+boc("run")
+local entry = logs[table.getn(logs)]
+now = now + 0.013
+assert(brain.ObserveCalibrationRecord({event="SPELL_GO_SELF", time=now, spellID=2687}) == entry.decisionId)
+assert(not db.trackAShadowSmokeV1.completed and reads == 0)
+""")
+        _hud_probe("""
+macro = "/boc run"
+login({shadow(1, dedicated)})
+emit("PLAYER_REGEN_DISABLED")
+now = now + 30
+boc("run")
+emit("PLAYER_REGEN_ENABLED")
+assert(not db.trackAShadowSmokeV1.completed)
+confirm()
+assert(db.trackAShadowSmokeV1.completed and reads == 1)
+""")
+
+    def test_disk_error_blocks_completion_and_missing_reader_is_disclosed(self):
+        _hud_probe("""
+local panel, start = startDummy()
+function WriteCustomFile() return false, "disk full" end
+now = start + 30
+boc("run")
+assert(not db.trackAShadowSmokeV1.completed and reads == 0)
+contains(panel.header.text, "落盘失败")
+contains(panel.detail.text, filename)
+contains(panel.detail.text, "disk full")
+""")
+        _hud_probe("""
+local panel, start = startDummy()
+ReadCustomFile = nil
+now = start + 30
+boc("run")
+local smoke = db.trackAShadowSmokeV1
+assert(smoke.completed and smoke.readBackVerified == false and smoke.decisionRows == 2)
+assert(smoke.confirmedRows == 1 and stream.exportedCount == 2 and not stream.lastExportError)
+contains(panel.detail.text .. table.concat(chat), "回读")
+track("status")
+contains(chat[table.getn(chat)], "未回读")
+""")
+
+    def test_incomplete_jsonl_cannot_complete_dummy_smoke(self):
+        for fault in ("partial_previous_line", "cut_confirmation"):
+            with self.subTest(fault=fault):
+                _hud_probe("""
+local fault = """ + _lua(fault) + r"""
+local panel, start = startDummy()
+local read, corrupted = ReadCustomFile
+function ReadCustomFile(name)
+    local data = read(name)
+    if fault == "partial_previous_line" then
+        corrupted = '{"deci' .. data
+    else
+        local pos = assert(string.find(data, '"kind":"track_a_shadow_confirmed"', 1, true))
+        local newline = assert(string.find(data, "\n", pos, true))
+        assert(string.sub(data, newline - 1, newline - 1) == "}")
+        corrupted = string.sub(data, 1, newline - 2)
+    end
+    return corrupted
+end
+now = start + 30
+boc("run")
+local smoke = db.trackAShadowSmokeV1
+assert(corrupted and reads == 1 and smoke.confirmedRows == 1 and smoke.lastVerifyError)
+assert(smoke.readBackVerified == false and not smoke.completed and not smoke.completionAnnounced)
+contains(panel.header.text, "阶段 3/4")
+contains(panel.detail.text, "自检未通过")
+""")
+
+    def test_verify_scopes_rows_and_rejects_corrupt_or_unreadable_disk(self):
+        _hud_probe(r"""
+local panel, start = startDummy()
+now = start + 1
+boc("run")
+local verify, id = brain.VerifyTrackAShadowExportForEncounter, stream.encounterId
+local ok, summary = verify(id)
+assert(ok and summary.readBackVerified and summary.encounterId == id and summary.contiguous)
+assert(summary.decisionRows == 2 and summary.confirmedRows == 1 and not summary.openerTruncated)
+assert(summary.firstSeq == 1 and summary.lastSeq == 2)
+local first, second, confirmed = lines[1], lines[2], lines[3]
+local function changed(row, before, after)
+    local result, count = string.gsub(row, before, after)
+    assert(count > 0)
+    return result
+end
+local foreign = changed(confirmed, '"sessionId":"[^"]+"', '"sessionId":"other"')
+local other = changed(confirmed, '"encounterId":1', '"encounterId":11')
+local contents = foreign .. other .. table.concat(lines)
+function ReadCustomFile() return contents end
+ok, summary = verify(id)
+assert(ok and summary.decisionRows == 2 and summary.confirmedRows == 1)
+local quoted = '{"note":["}\\\"[",{"nested":"}"}],' .. string.sub(first, 2)
+contents = string.gsub(quoted .. second .. confirmed, "\n", "\r\n")
+assert(verify(id))
+for _, bad in ipairs({
+    "", confirmed, first .. second .. foreign .. other,
+    '{}' .. first .. second .. confirmed,
+    '{"note":[1},' .. string.sub(first, 2) .. second .. confirmed,
+    '{"note":tru,' .. string.sub(first, 2) .. second .. confirmed,
+    first .. second .. confirmed .. '{"encounterId":1,"kind":',
+    first .. confirmed,
+    first .. second .. changed(confirmed, '"decisionId":"[^"]+"', '"decisionId":"wrong"'),
+    first .. changed(second, '"seq":2,"sessionId"', '"seq":7,"sessionId"') .. confirmed,
+    first .. first .. confirmed,
+    first .. changed(second, '"seq":2', '"seq":3') .. confirmed,
+    first .. changed(second, '"seq":2', '"seq":2.5') .. confirmed,
+    first .. changed(second, '"openerTruncated":false', '"openerTruncated":true') .. confirmed,
+    first .. changed(second, '"encounterStartedAt":[0-9.]+', '"encounterStartedAt":0') .. confirmed,
+    first .. changed(second, '"encounterStartedAt":[0-9.]+,', '') .. confirmed,
+}) do
+    contents = bad
+    local accepted, reason = verify(id)
+    assert(not accepted and reason)
+end
+function ReadCustomFile() error("unreadable") end
+assert(not verify(id))
+now = start + 30
+boc("run")
+assert(not db.trackAShadowSmokeV1.completed and db.trackAShadowSmokeV1.lastVerifyError)
+contains(panel.detail.text, "自检未通过")
+""")
+
+    def test_verified_character_login_and_fury_login_use_separate_guides(self):
+        _hud_probe("""
+macro, db.sweepingStrikesCost = "/boc run", 20
+db.trackAShadowSmokeV1 = {schemaVersion=1, targetSeconds=30, completed=true, completedAt=10,
+    profileName=dedicated, profileId=1, completionAnnounced=true, encounterId=2, elapsedSeconds=30, decisionRows=600,
+    confirmedRows=8, openerTruncated=false, readBackVerified=true}
+local panel = login({shadow(1, dedicated)})
+contains(panel.header.text, "Track A UTK 实战 Shadow 就绪")
+contains(panel.header.text, "横扫=20怒")
+contains(chat[1], "4/4")
+assert(table.getn(chat) == 1 and not string.find(chat[1], "cost20", 1, true))
+""")
+        _hud_probe("""
+dw = true
+local panel = login({shadow(1, legacy)})
+assert(panel.header.text == "采集已完成 · 因果动作序列 12/12")
+assert(panel.detail.text == "CustomData 已即时落盘；后台已可导入。")
+assert(panel.progress.value == 12 and panel.progress.high == 12 and not db.trackAShadowSmokeV1)
+assert(panel.progressText.text == "已确认实际动作 12/12")
+assert(bridge.Run() and ran == legacy and not trace.enabled)
+""")

@@ -26,7 +26,7 @@ POTION = "item.mighty_rage_potion"
 
 
 def policy(**changes):
-    spec = dict(SPEC, option_rules=[], macro_rules=[], s5_opener_stance_first=False)
+    spec = dict(SPEC, option_rules=[], macro_rules=[], macro_template="DELEGATE_ALL", s5_opener_stance_first=False)
     spec.pop("policy_hash")
     return freeze_policy(dict(spec, **changes))
 
@@ -80,17 +80,31 @@ end
         out = subprocess.run([LUA, str(path)], capture_output=True, text=True, timeout=30)
         if out.returncode:
             raise AssertionError(out.stdout + out.stderr)
+        return out.stdout
 
 
-def _runtime_probe(body):
+def _runtime_probe(body, *, fresh_stream=False):
     """Start a fresh real ExpertTrace wrapper just before its first evaluation."""
     if not LUA:
         raise unittest.SkipTest("set LUA50 to run the Lua runtime probes")
     setup, marker, _ = MOCK.read_text(encoding="utf-8").partition("local row, stopped = traced()")
     assert marker and setup.rstrip().endswith("trace.Start()")
+    if fresh_stream:
+        # Leave the ring pristine for seq=1, skipping the fixture's earlier wrap and combat exercises.
+        setup, _, exercises = setup.partition("brain.ContinuousShadowStream.capacity = 3")
+        _, marker, card = exercises.partition("-- Run the real card")
+        assert marker
+        setup += marker + card
     code = setup + "local ctrl, logs = BrainOfCat.TrackAPolicyBrain, brain.GetLogEntries()\n" + body
     _validate(code)
-    _run(code)
+    return _run(code)
+
+
+def _item_probe(body):
+    fixture = MOCK.with_name("track_a_phase3_receipts.lua").read_text(encoding="utf-8")
+    setup, marker, _ = fixture.partition("-- Receipt scenarios")
+    assert marker
+    _runtime_probe(setup + body)
 
 
 _INSTALLED_CAST = """
@@ -360,7 +374,8 @@ assert(stopped and row.outcome == "PENDING" and row.proposalId == first.proposal
 now = start + 1.5
 row, stopped = traced()
 assert(stopped and row.outcome == "ACTION" and row.submittedAction == "warrior.sweeping_strikes")
-assert(row.proposalId ~= first.proposalId and castCount == 2 and not row.rejectionReason)
+assert(row.proposalId ~= first.proposalId and castCount == 2 and row.rejectionReason == "expired_or_invalidated")
+assert(row.resolvedProposalId == first.proposalId and row.resolvedStatus == "expired")
 """)
 
     def test_live_completed_slam_and_masked_o5_do_not_submit(self):
@@ -404,6 +419,9 @@ assert(row.outcome == "WAIT" and not row.submittedAction and castCount == 2)
 now, current[172] = now + 0.25, 1
 emit("PLAYER_TARGET_CHANGED")
 ctx.waveIndex, ctx.waveTtkMs, ctx.waveTtkMsKnown = 2, 2500, true
+-- Cat's boss flag leaves long resources to O5. The declared pack window
+-- still masks Sweeping while there is only one melee target.
+p.targetClassification, ctx.waveAgeMs = "rareelite", 500
 ctx.trackAPermissions = {declaredRoute={id="declared_pack", hasNextWave=true}}
 function Cat2.GetSpellCooldown(name)
     if name == "Death Wish" then return 0 end
@@ -595,8 +613,9 @@ assert(BrainOfCat.Cat2Bridge.IsTrackAShadowExportEligible and BrainOfCat.ShadowP
         t.commit()
         self.assertFalse(t.resolve(dict(s, rage=81))["action"])
         d = t.resolve(dict(s, nowMs=5250, rage=81))
-        self.assertEqual((d["outcome"], d["action"]), ("HOLD", DW))
-        self.assertEqual(set(d["resourceMask"]), {"bloodrage", "mighty_rage_potion"})
+        self.assertEqual((d["outcome"], d["action"]), ("DELEGATE", DW))
+        self.assertTrue(t.m["openerDone"])
+        self.assertEqual(d["resourceMask"], {})
         t.check()
 
     def test_o3_tiebreak_then_stance_bridge_and_return(self):
@@ -704,7 +723,7 @@ assert(observed.slamCastState == "failed" and observed.slamRemainingMs == 0)
 now, p.targetPercentHealth, p.targetHealth = start + 0.05, 10, 10000
 local row, stopped = traced()
 assert(stopped and row.outcome ~= "PENDING" and row.submittedAction == "warrior.execute")
-assert(row.receipt == "accepted" and row.proposalId ~= id and not row.rejectionReason)
+assert(row.receipt == "accepted" and row.proposalId ~= id and row.rejectionReason == "failed")
 assert(lastCast == "Execute" and castCount == 2)
 assert(not ctrl.OnReceipt(id, "warrior.slam", true))
 """)
@@ -924,12 +943,24 @@ end
     def test_o5_only_masks_long_resources_on_declared_route(self):
         t = Trace()
         s = snapshot(stance=2458, sweepingStrikesCooldown=20, deathWishCooldown=0,
-                     waveTtkMsKnown=True, waveTtkMs=2500, hasNextWave=True)
+                     waveTtkMsKnown=True, waveTtkMs=2500, hasNextWave=True, targetIsCatBossLike=True)
         self.assertEqual(t.resolve(s)["action"], DW)
         t.commit(False)
         d = t.resolve(s, {"declaredRoute": {"hasNextWave": True}})
         self.assertEqual((d["outcome"], d["optionVariant"], d["action"]), ("HOLD", "O5", WW))
         self.assertNotIn("bloodrage", d["resourceMask"])
+        t.check()
+
+    def test_universal_hold_does_not_double_count_a_masked_major_as_o5(self):
+        t = Trace()
+        s = snapshot(stance=2458, rage=50, targetPercentHealth=2, queuedSwing="CLEAVE",
+                     sweepingStrikesCooldown=25.5, deathWishCooldown=0, whirlwindCooldown=2.25,
+                     waveTtkMsKnown=True, waveTtkMs=3500)
+        d = t.resolve(s, {"declaredRoute": {"hasNextWave": True}})
+        self.assertEqual((d["baseAction"], d["macroMode"], d["action"]), (DW, "HOLD", EXECUTE))
+        self.assertFalse(d["optionVariant"])
+        t.commit()
+        self.assertEqual(t.m["lastExitMs"], -1)
         t.check()
 
     def test_shared_trinket_lock_persists_across_equipment_epoch(self):
@@ -1014,7 +1045,7 @@ end
             self.assertIsNone(expected)
             t = Trace()
             s = snapshot(stance=2458, sweepingStrikesCooldown=10, deathWishCooldown=0,
-                         queuedSwing=kind, waveTtkMsKnown=True, waveTtkMs=2500)
+                         queuedSwing=kind, waveTtkMsKnown=True, waveTtkMs=2500, targetIsCatBossLike=True)
             d = t.resolve(s, {"declaredRoute": {"hasNextWave": True}})
             self.assertEqual((d["baseAction"], d["action"], d["outcome"]), (DW, expected or False, "HOLD"))
             self.assertFalse(t.m["pendingProposal"])
@@ -1212,6 +1243,432 @@ end
 assert(BrainOfCatCharacterDB.shadowSmokeV2 == legacy and legacy.count == 5 and legacy.lastDecisionId == "fury")
 """)
 
+    def test_live_cancel_requires_clear_and_guid_and_consumes_mutated_press(self):
+        _runtime_probe("""
+trace.Stop()
+live, p.power, p.stance = true, 10, 2458
+ctx.meleeCountLower, ctx.meleeCountUpper = 1, 1
+function Cat2.GetSpellCooldown() return 9 end
+local guid, restored, after, queueState, starts, clears = p.targetGUID, nil, nil, nil, 0, 0
+function UnitExists() return guid ~= nil, guid end
+function ClearTarget() clears, guid, queueState = clears + 1, nil, after end
+function TargetUnit(unit)
+    assert(unit == p.targetGUID)
+    if restored == "error" then error("failed restore") end
+    guid = restored
+end
+function Cat2.StartAttack() starts = starts + 1 end
+function brain.ProbeQueuedSwing() return queueState, queueState ~= "UNKNOWN" end
+for _, test in ipairs({
+    {"KEEP", "B"}, {"NONE", "B"}, {"KEEP", p.targetGUID}, {"CLEAVE", p.targetGUID},
+    {"HEROIC_STRIKE", p.targetGUID}, {"UNKNOWN", p.targetGUID}, {"NONE", "error"},
+    {"NONE", p.targetGUID, true},
+}) do
+    after, restored, guid, queueState = test[1], test[2], p.targetGUID, "CLEAVE"
+    local state = snapshot()
+    local count = clears
+    local row, stopped = run()
+    if not stopped then Cat2.Cast("downstream") end
+    assert(stopped and clears == count + 1 and castCount == 0)
+    assert(row.queueAfter == after and row.candidateAction == "cancel_queue")
+    assert(not brain.ValidateDecisionState(state, ctx) and snapshot().targetEpoch > state.targetEpoch)
+    if test[3] then
+        assert(row.receipt == "accepted" and row.submittedAction == "cancel_queue" and starts == 1)
+    else
+        assert(row.receipt == "rejected" and not row.submittedAction and starts == 0)
+        assert(row.rejectionReason == "target_not_restored" or row.rejectionReason == "queue_not_cleared")
+    end
+    now = now + 0.25
+end
+local old = clears
+queueState, guid = "CLEAVE", "B"
+local ok, observed, mutated = brain.CancelQueuedSwing("CLEAVE", p.targetGUID)
+assert(not ok and not mutated and clears == old and observed == "CLEAVE")
+guid, after, restored = p.targetGUID, "NONE", "B"
+assert(registry.warrior_o2o_cancel_queue.Execute(ctx) and clears == old + 1 and starts == 1)
+""")
+
+    def test_live_trace_and_last_sink_recheck_action_price_and_queue(self):
+        _runtime_probe("""
+live = true
+local function rejected()
+    local row, stopped = traced()
+    assert(not stopped and row.receipt == "rejected" and row.submittedAction == nil and castCount == 0)
+    assert(row.rejectionReason and table.getn(logs[table.getn(logs)].expertActual.sinkActions) == 0)
+end
+beforePolicy = function() assert(frozen.rage == 25) p.power = 0 end
+rejected()
+beforePolicy, p.power = nil, 25
+local original = Cat2.Cast
+for _, sink in ipairs({"cast", "queue", "action"}) do
+    trace.Stop()
+    function QueueSpellByName() castCount = castCount + 1 end
+    function UseAction() castCount = castCount + 1 end
+    trace.Start()
+    function Cat2.Cast(spell)
+        assert(spell == "Sweeping Strikes")
+        if sink == "cast" then p.power = 0 original(spell)
+        elseif sink == "queue" then p.stance = 2458 QueueSpellByName(spell)
+        else current[172] = 1 UseAction(172) end
+    end
+    rejected()
+    p.power, p.stance, current[172] = 25, 2457, nil
+end
+Cat2.Cast = original
+local retry, stopped = traced()
+assert(stopped and retry.submittedAction == "warrior.sweeping_strikes" and castCount == 1)
+""")
+
+    def test_live_action_specific_legality_at_concrete_sinks(self):
+        _runtime_probe("""
+trace.Stop()
+local distance = 0
+function UnitXP() return distance end
+local cases = {
+    {"sweeping_strikes", 2457, 20, {power=19, stance=2458, targetCanAttack=false}},
+    {"whirlwind", 2458, 25, {power=24, stance=2457, gcd=0.01}},
+    {"execute", 2458, 15, {power=14, targetPercentHealth=20, gcd=1, distance=1}},
+    {"slam", 2458, 15, {power=14, gcd=1, distance=1}},
+    {"cleave", 2458, 20, {power=19}},
+    {"heroic_strike", 2458, 12, {power=11}},
+    {"death_wish", 2458, 10, {power=9, gcd=1}},
+    {"recklessness", 2458, 0, {stance=2457, gcd=1}},
+    {"berserker_rage", 2458, 0, {stance=2457, gcd=1}},
+    {"battle_stance", 2458, 0, {stance=2457}},
+    {"berserker_stance", 2457, 0, {stance=2458}},
+}
+for _, c in ipairs(cases) do
+    local action = "warrior." .. c[1]
+    local d = {action=action, channel="gcd", outcome="ACTION"}
+    p.stance, p.power, p.targetPercentHealth = c[2], c[3], 19
+    local state, proposal = snapshot(), ctrl.AsProposal(d)
+    for field, value in pairs(c[4]) do
+        local previous = p[field]
+        function Cat2.Cast(spell)
+            if field == "distance" then distance = value else p[field] = value end
+            CastSpellByName(spell)
+        end
+        local calls = castCount
+        local stopped, attempts, err, sinks, sent, request = ctrl.Submit(ctx, proposal, d, action, state)
+        assert(not err and not sent and not stopped and table.getn(sinks) == 0, action .. field)
+        assert(request.used and request.rejectionReason and calls == castCount, action .. field)
+        distance, p[field] = 0, previous
+    end
+    function Cat2.Cast(spell) CastSpellByName(spell) end
+    local _, _, err, sinks, sent = ctrl.Submit(ctx, proposal, d, action, state)
+    assert(not err and sent and table.getn(sinks) == 1, action)
+    if action == "warrior.slam" then emit("SPELL_GO_SELF", nil, 45961) end
+end
+local stanceCalls = 0
+function CastShapeshiftForm(index) stanceCalls = stanceCalls + 1 end
+local stance = {action="warrior.berserker_stance", channel="off_gcd", outcome="ACTION"}
+for _, change in ipairs({true, false}) do
+    p.stance = 2457
+    function Cat2.Cast()
+        if change then p.stance = 2458 end
+        CastShapeshiftForm(3)
+    end
+    local _, _, err, sinks, sent = ctrl.Submit(ctx, ctrl.AsProposal(stance), stance, "switch", snapshot())
+    assert(not err and sent == (not change) and stanceCalls == (change and 0 or 1))
+end
+-- A changed item observation can invalidate a target after card validation.
+local calls, initial = 0, true
+function GetContainerNumSlots(bag) if bag == 0 then return 1 end return 0 end
+function GetContainerItemLink() return "|Hitem:12450:0|h[Juju]|h" end
+function GetContainerItemCooldown()
+    if initial then initial = false else p.targetIsDead = true end
+    return 0, 0, 1
+end
+function UseContainerItem() calls = calls + 1 end
+emit("BAG_UPDATE")
+live, p.targetPercentHealth, p.stance, p.power = true, 60, 2458, 15
+ctx.meleeCountLower, ctx.meleeCountUpper = 1, 1
+local row, stopped = run()
+assert(row.candidateAction == "item.juju_flurry" and p.targetIsDead)
+assert(not stopped and not row.submittedAction and calls == 0 and row.receipt == "rejected")
+""")
+
+    def test_live_death_wish_dreadnaught_rage_threshold(self):
+        for pieces, rage in ((1, 9), (1, 10), (2, 0), (2, 9), (2, 10)):
+            with self.subTest(pieces=pieces, rage=rage):
+                _runtime_probe(f"""
+local pieces, allowed = {pieces}, {_lua(pieces >= 2 or rage >= 10)}
+local link = GetInventoryItemLink
+function GetInventoryItemLink(unit, slot)
+    if slot == 9 then return "|Hitem:47264:0|h[gear]|h" end
+    if slot == 11 and pieces == 2 then return "|Hitem:47269:0|h[gear]|h" end
+    return link(unit, slot)
+end
+function Cat2.GetSpellCooldown(name)
+    if name == "Death Wish" then return 0 end
+    return 8
+end
+live, p.power, p.stance, p.targetClassification = true, {rage}, 2458, "elite"
+p.targetMaxHealth, p.targetHealth = 196682, 98341
+local row, stopped = traced()
+assert(frozen.dreadnaughtPieceCount == pieces and frozen.dreadnaughtPieceCountKnown)
+assert((row.candidateAction == "warrior.death_wish") == allowed)
+assert(brain.ValidateLiveAction(frozen, ctx, "warrior.death_wish") == allowed)
+assert((row.submittedAction == "warrior.death_wish") == allowed)
+if allowed then assert(stopped and castCount == 1 and lastCast == "Death Wish") end
+""")
+
+    def test_loadout_costs_talents_and_calibration_per_epoch(self):
+        _runtime_probe("""
+trace.Stop()
+local ids={55113,47275,55108,0,55513,55357,47273,47274,47264,21581,47269,23038,23570,55131,55515,55127,0,55510,5976}
+local scanned = {}
+function GetInventoryItemLink(unit, slot)
+    scanned[slot] = true
+    if ids[slot] > 0 then return "|Hitem:" .. ids[slot] .. ":0|h[gear]|h" end
+end
+p.power, p.stance, p.targetClassification = 22, 2458, "elite"
+p.targetMaxHealth, p.targetHealth = 196682, 98341
+function Cat2.GetSpellCooldown(name)
+    if name == "Death Wish" or name == "Recklessness" then return 8 end
+    return 0
+end
+local s = snapshot()
+for i = 1, 19 do assert(scanned[i]) end
+assert(s.brotherhoodPieceCount == 3 and s.dreadnaughtPieceCount == 2)
+assert(s.whirlwindCost == 20 and s.heroicStrikeCost == 7 and s.cleaveCost == 20)
+for _, key in ipairs({"brotherhoodPieceCount","dreadnaughtPieceCount","whirlwindCost","heroicStrikeCost","cleaveCost"}) do
+    assert(s[key .. "Known"] and s.fieldMeta[key].known and s.fieldMeta[key].source)
+end
+local d = ctrl.Resolve(s,ctrl.NewMemory(),{})
+assert(d.optionVariant == "O3_WW_FIRST" and d.action == "warrior.whirlwind")
+local rank = 0
+function Cat2.IsTalentLearned(tab, index)
+    if tab == 1 and index == 1 then return rank end
+    if tab == 2 and index == 13 then return 2 end
+end
+assert(snapshot().heroicStrikeCost == 10 and snapshot().executeCost == 10)
+rank = 2
+assert(snapshot().heroicStrikeCost == 8)
+ids[7], ids[19] = 47261, 47273
+emit("PLAYER_EQUIPMENT_CHANGED", 7)
+assert(not brain.ValidateDecisionState(s, ctx))
+s = snapshot()
+assert(s.brotherhoodPieceCount == 2 and s.dreadnaughtPieceCount == 3)
+assert(s.whirlwindCost == 25 and s.heroicStrikeCost == 13)
+ctx.whirlwindCost, ctx.heroicStrikeCost, ctx.sweepingCost, ctx.v30Active = 21, 8, nil, true
+s = snapshot()
+assert(s.whirlwindCost == 21 and s.heroicStrikeCost == 8 and s.sweepingCost == 30)
+assert(s.fieldMeta.whirlwindCost.source == "context" and s.fieldMeta.heroicStrikeCost.source == "context")
+BrainOfCatCharacterDB.sweepingStrikesCost = 20
+assert(snapshot().sweepingCost == 20 and snapshot().fieldMeta.sweepingCost.source == "BrainOfCatCharacterDB")
+ctx.sweepingCost = 30
+assert(snapshot().sweepingCost == 30)
+""")
+
+    def test_encounter_wave_and_target_clocks_and_trinket_gate(self):
+        _runtime_probe("""
+trace.Stop()
+p.power, p.stance, p.targetClassification = 65, 2457, "worldboss"
+ctx.meleeCountLower, ctx.meleeCountUpper, ctx.waveIndex = 1, 1, 0
+emit("PLAYER_REGEN_DISABLED")
+emit("PLAYER_TARGET_CHANGED")
+local boss = p.targetGUID
+local epoch = snapshot().encounterEpoch
+now = now + 45
+assert(snapshot().waveAgeMs == 45000)
+p.targetGUID, p.targetClassification = "add", "elite"
+emit("PLAYER_TARGET_CHANGED")
+assert(snapshot().targetCombatAgeMs == 0)
+now, p.targetGUID, p.targetClassification = now + 1, boss, "worldboss"
+emit("PLAYER_TARGET_CHANGED")
+now = now + 1
+local s, d = snapshot(), run()
+assert(s.targetCombatAgeMs == 1000 and s.waveAgeMs == 47000 and s.encounterAgeMs == 47000)
+assert(d.macroMode == "DELEGATE" and d.candidateAction == "warrior.death_wish")
+local previous = GetInventoryItemLink
+function GetInventoryItemLink(unit, slot)
+    if slot == 13 then return "|Hitem:23570:0|h[trinket]|h" end
+    return previous(unit, slot)
+end
+function GetInventoryItemCooldown() return 0, 0, 1 end
+now = now + 2
+assert(snapshot().targetCombatAgeMs == 3000 and run().candidateAction == "warrior.death_wish")
+now = now + 0.001
+assert(run().candidateAction == "trinket.13")
+ctx.waveIndex = 1
+s = snapshot()
+assert(s.waveAgeMs == 0 and s.encounterAgeMs == 49001 and s.targetCombatAgeMs == 3001)
+assert(run().candidateAction == "warrior.berserker_stance")
+emit("PLAYER_REGEN_ENABLED")
+emit("PLAYER_REGEN_DISABLED")
+s = snapshot()
+assert(s.waveAgeMs == 0 and s.encounterAgeMs == 0 and s.encounterEpoch > epoch)
+""")
+
+    def test_universal_opener_matches_native_and_latches_per_wave(self):
+        from o2o_dps.sim_bridge import AvailableAction
+        from o2o_dps.track_a_macro_v2 import MacroControllerV2, UNIVERSAL_TRACK_A_V2
+        from o2o_dps.track_a_native_capabilities_v1 import NATIVE_ACTION_REFS, TrackAStateV1
+
+        native = MacroControllerV2(UNIVERSAL_TRACK_A_V2)
+        native.begin_wave("trash", 0, 0)
+        actions = tuple(AvailableAction(i, NATIVE_ACTION_REFS[key], key, True, 0, False)
+                        for i, key in enumerate((BERSERKER, POTION, BR)))
+        observed = TrackAStateV1(actions=actions, rage=35, now_ms=1000, wave_age_ms=1000, stance="battle")
+        self.assertEqual(native.stance_action(observed), BERSERKER)
+        for resource in ("bloodrage", "mighty_rage_potion"):
+            self.assertEqual(native.propose(observed, None, resource).mode, "HOLD")
+        s = snapshot(meleeCountLower=1, meleeCountUpper=1, stance=2457, rage=35,
+                     combatAgeMs=47000, waveAgeMs=1000, waveAgeMsKnown=True, waveIndex=0,
+                     actionReady={POTION: True, BERSERKER: True}, bloodrageCooldown=0)
+        t = Trace()
+        d = t.resolve(s)
+        self.assertEqual((d["macroMode"], d["action"], d["baseAction"]), ("USE", BERSERKER, POTION))
+        self.assertEqual(set(d["resourceMask"]), {"bloodrage", "mighty_rage_potion"})
+        t.commit()
+        for wave, expected in ((0, POTION), (1, BERSERKER)):
+            d = t.resolve(dict(s, nowMs=5050, waveIndex=wave, targetEpoch=2, targetCombatAgeMs=0))
+            self.assertEqual(d["action"], expected)
+            t.commit(False)
+        t.check()
+        for boss, age, expected in ((False, 1500, BERSERKER), (False, 1501, POTION),
+                                    (True, 9999, BERSERKER), (True, 10000, POTION)):
+            t = Trace()
+            d = t.resolve(dict(s, waveAgeMs=age, targetIsConfirmedBoss=boss, targetIsCatBossLike=boss))
+            self.assertEqual(d["action"], expected)
+            t.check()
+        for invalid in (dict(meleeCountUpperKnown=False), dict(slamRemainingMs=1000),
+                        dict(actionReady={POTION: True, BERSERKER: False})):
+            t = Trace()
+            d = t.resolve(dict(s, **invalid))
+            self.assertNotIn(d["action"], (BERSERKER, POTION, BR))
+            t.check()
+
+    def test_late_trash_pack_windows_and_opt_in_save_long(self):
+        from o2o_dps.track_a_macro_v2 import LONG, ROUTE_BURST
+
+        s = snapshot(stance=2458, rage=35, sweepingStrikesCooldown=9, whirlwindCooldown=9,
+                     meleeCountLower=3, meleeCountUpper=3, deathWishCooldown=0, waveAgeMsKnown=True,
+                     waveAgeMs=5001, waveTtkMs=5000, waveTtkMsKnown=True)
+        for boss, age, mode in ((False, 5001, "USE"), (True, 5000, "USE"), (True, 5001, "DELEGATE")):
+            t = Trace()
+            d = t.resolve(dict(s, targetIsConfirmedBoss=boss, targetIsCatBossLike=boss, waveAgeMs=age))
+            self.assertEqual((d["action"], d["macroMode"]), (DW, mode))
+            t.check()
+        for ttl, known, grant, hold in ((0, True, True, False), (1, True, True, True),
+                                        (5000, True, True, True), (5001, True, True, False),
+                                        (3000, False, True, False), (3000, True, False, False)):
+            t = Trace()
+            d = t.resolve(dict(s, waveTtkMs=ttl, waveTtkMsKnown=known), {"declaredRoute": {"hasNextWave": grant}})
+            self.assertEqual(d["macroMode"], "HOLD" if hold else "USE")
+            self.assertEqual(set(d["resourceMask"]), set(ROUTE_BURST) if hold else set())
+            t.check()
+        # Both late R1-B decisions still permit Sweeping or its stance preparation.
+        for stance, rage, gcd, expected in ((2457, 25, 1, SS), (2458, 50.19, 0.75, BATTLE)):
+            t = Trace()
+            d = t.resolve(dict(s, stance=stance, rage=rage, gcd=gcd, sweepingStrikesCooldown=0),
+                          {"hasNextWave": True})
+            self.assertEqual((d["action"], set(d["resourceMask"])), (expected, set(ROUTE_BURST)))
+            t.check()
+        trash = dict(s, meleeCountLower=2, meleeCountUpper=2, actionReady={POTION: True})
+        for permission in ({"declaredRoute": {"routeMode": "save_long_for_boss"}},
+                           {"routeMode": "save_long_for_boss"}):
+            t = Trace()
+            self.assertEqual(t.resolve(trash)["action"], POTION)
+            t.commit(False)
+            d = t.resolve(trash, permission)
+            self.assertEqual((d["macroMode"], set(d["resourceMask"])), ("HOLD", set(LONG)))
+            self.assertNotIn(d["action"], (POTION, DW))
+            if d["action"]:
+                t.commit(False)
+            d = t.resolve(dict(trash, nowMs=5500, targetIsConfirmedBoss=True), permission)
+            self.assertEqual((d["macroMode"], d["action"]), ("USE", DW))
+            t.check()
+
+    def test_exact_shipped_lua_b2_replay_smoke(self):
+        from scripts import verify_phase3_lua_b2_replay as b2
+
+        self.assertEqual(GENERATED.read_bytes(), compile_policy(SPEC).encode())
+        pair = b2.replay_pair("S4", b2.B2, None, LUA)
+        b2.validate_archive([pair])
+        self.assertEqual(pair["gate1"], "PASS")
+        lanes = pair["lanes"]
+        self.assertEqual(set(lanes), set(b2.LANES))
+        for native, shipped in ((b2.PY, b2.LUA), (b2.PY_ONE, b2.LUA_ONE)):
+            self.assertEqual(lanes[native]["action_sha256"], lanes[shipped]["action_sha256"])
+            self.assertEqual(lanes[native]["dps"], lanes[shipped]["dps"])
+        for lane in (b2.PY_ONE, b2.LUA_ONE):
+            self.assertEqual(lanes[lane]["max_submissions_per_press"], 1)
+        self.assertGreater(lanes[b2.PY]["max_submissions_per_press"], 1)
+        self.assertTrue(pair["comparisons"]["lua_pacing"]["action_mismatches"])
+
+    def test_live_item_receipts_stock_and_same_press_telemetry(self):
+        _runtime_probe(MOCK.with_name("track_a_phase3_receipts.lua").read_text(encoding="utf-8"))
+
+    def test_live_provisional_juju_yields_to_rejection(self):
+        for rejection in (
+            'assert(ctrl.OnReceipt(row.proposalId, row.submittedAction, false, "deny_test"))',
+            'emit("SPELL_FAILED_SELF", 16322, 2)',
+            'emit("SPELL_CAST_EVENT", 0, 16322)',
+        ):
+            with self.subTest(rejection=rejection):
+                _item_probe(f"""
+local row, t = first(12450, "item.juju_flurry")
+now = t + 0.05
+cast(16322, 12450)
+now = t + 0.10
+{rejection}
+local result = press(t + 0.20)
+assert(result.resolvedProposalId == row.proposalId and result.resolvedStatus == "rejected")
+assert(count == 3 and start == 0 and duration == 0 and lastMemory.macroStock.juju_flurry == 3)
+assert(not ctrl.OnReceipt(row.proposalId, row.submittedAction, true))
+-- An immediate retry must still accept a matching failure.
+assert(result.proposalId ~= row.proposalId and result.submittedAction == row.submittedAction)
+now = t + 0.25
+emit("SPELL_FAILED_SELF", 16322, 2)
+cast(16322, 12450)
+local retry = press(t + 0.4)
+assert(retry.resolvedProposalId == result.proposalId and retry.resolvedStatus == "rejected")
+assert(lastMemory.macroStock.juju_flurry == 3)
+""")
+
+    def test_live_synchronous_juju_initiation_stays_pending_until_rejection(self):
+        _item_probe("""
+local use = UseContainerItem
+function UseContainerItem(bag, index)
+    use(bag, index)
+    cast(16322, 12450)
+end
+local row, t = first(12450, "item.juju_flurry")
+waiting(row, t + 0.075)
+now = t + 0.10
+assert(ctrl.OnReceipt(row.proposalId, row.submittedAction, false, "deny_test"))
+local result = press(t + 0.20)
+assert(result.resolvedProposalId == row.proposalId and result.resolvedStatus == "rejected")
+assert(result.rejectionReason == "deny_test" and lastMemory.macroStock.juju_flurry == 3)
+""")
+
+    def test_live_item_failure_requires_matching_spell_across_presses(self):
+        for item, action, spell in ((12450, "item.juju_flurry", 16322), (13442, POTION, 17528),
+                                    (10646, "item.goblin_sapper_charge", 13241), (23570, "trinket.13", 29602)):
+            with self.subTest(action=action):
+                _item_probe(f"""
+local row, t = first({item}, "{action}")
+now = t + 0.05
+cast({spell})
+assert(not ctrl.OnReceipt(row.proposalId, "warrior.slam", false, "wrong_action"))
+assert(not ctrl.OnReceipt(row.proposalId .. "-stale", row.submittedAction, false, "wrong_id"))
+emit("SPELL_FAILED_SELF", 28777, 2)
+arg5 = 23041
+emit("SPELL_CAST_EVENT", 0, {spell})
+arg5 = nil
+waiting(row, t + 0.075)
+now = t + 0.10
+emit("SPELL_FAILED_SELF", {spell}, 2)
+local result = press(t + 0.20)
+assert(result.resolvedProposalId == row.proposalId and result.resolvedStatus == "rejected")
+assert(lastMemory.trinketLockUntilMs == 0)
+for resource, stock in pairs(ctrl.NewMemory().macroStock) do
+    assert(lastMemory.macroStock[resource] == stock)
+end
+""")
+
     def test_observation_stream_and_card(self):
         body = MOCK.read_text(encoding="utf-8")
         _validate(body)
@@ -1223,6 +1680,341 @@ assert(BrainOfCatCharacterDB.shadowSmokeV2 == legacy and legacy.count == 5 and l
         for token in ("actionBarCacheMismatchCount", "actionBarCacheGeneration", "brain.OnSlamCastEvent",
                       "brain.GetTrackFingerprint", "brain.ExportContinuousShadowStream", "brain.CopyState"):
             self.assertIn(token, runtime)
+
+
+class TrackAShadowDiskTests(unittest.TestCase):
+    def _capture(self, body):
+        """Use the addon's encoder and parse exactly what the CustomData reader returns."""
+        text = _runtime_probe(r"""
+dofile(addon .. "TimerCalibrationDebug.lua")
+local filename, lines, chat = "BrainOfCatTrackAShadowStream.jsonl", {}, {}
+local disk = assert(io.tmpfile())
+local badWrite, readName
+function WriteCustomFile(name, payload, mode)
+    if name ~= filename or mode ~= "a" or string.sub(payload, -1) ~= "\n"
+        or string.find(payload, "\n") ~= string.len(payload) then badWrite = true end
+    assert(disk:write(payload))
+    table.insert(lines, payload)
+end
+function ReadCustomFile(name)
+    readName = name
+    assert(disk:seek("set", 0))
+    return disk:read("*a")
+end
+function DEFAULT_CHAT_FRAME:AddMessage(text) table.insert(chat, text) end
+local stream, status = brain.ContinuousShadowStream, brain.GetContinuousShadowStreamStatus
+local function press(track)
+    return brain.RecordContinuousShadowEvent({track=track, sessionId="test", decisionId="d" .. (stream.seq + 1)})
+end
+assert(stream.capacity == 4096 and status().capacity == 4096 and status().seq == 0)
+assert(status().fileName == filename and status().pendingFlushCount == 0)
+emit("PLAYER_REGEN_DISABLED")
+local start = now
+""" + body + """
+local raw = brain.ReadTrackAShadowStream()
+disk:close()
+assert(readName == filename and not badWrite and raw == table.concat(lines))
+io.write(raw)
+""", fresh_stream=True)
+        documents = [json.loads(line) for line in text.splitlines()]
+        self.assertTrue(documents)
+        for doc in documents:
+            self.assertEqual(doc["schema"], "brainofcat_track_a_shadow_stream/v1")
+            self.assertEqual(doc["schemaVersion"], 1)
+            self.assertEqual(doc["fileName"], "BrainOfCatTrackAShadowStream.jsonl")
+            if doc["kind"] == "flush_checkpoint":
+                continue
+            self.assertIn(doc["kind"], ("track_a_shadow_decision", "track_a_shadow_confirmed"))
+            self.assertEqual(doc["row"]["track"], "track_a")
+            for key in ("sessionId", "encounterId", "encounterStartedAt", "seq", "decisionId",
+                        "openerTruncated", "droppedRecordCount", "encounterDroppedCount"):
+                self.assertEqual(doc[key], doc["row"][key])
+        return documents
+
+    def test_segment_flush_waits_for_same_press_gcd_loss_replay(self):
+        documents = self._capture("""
+beforePolicy = function()
+    assert(not card.Execute(ctx, {}))
+    local seq = stream.seq
+    assert(stream.entries[seq].candidateAction == "warrior.sweeping_strikes")
+    if seq == 64 then SlashCmdList.BOCTRACKA("flush") end
+    if math.mod(seq, 64) == 0 then
+        assert(status().lastExportedSeq == seq - 1 and status().pendingFlushCount == 1)
+    end
+    p.gcd = nil
+end
+for i = 1, 600 do
+    now = start + (i - 1) / 20
+    assert(Cat2.ExecuteConfiguration("brain"))
+    p.gcd = 0
+    local row = stream.entries[i]
+    assert(stream.seq == i and not row.expertTraceOpen and row.outcome == "DELEGATE")
+    assert(not row.candidateAction and not row.proposalId)
+    assert(row.delegateReason == "missing_or_stale_observation")
+end
+emit("PLAYER_REGEN_ENABLED")
+SlashCmdList.BOCTRACKA("flush")
+emit("PLAYER_LOGOUT")
+assert(status().exportedCount == 600 and status().pendingFlushCount == 0)
+""")
+        rows = [d["row"] for d in documents if d["kind"] == "track_a_shadow_decision"]
+        self.assertEqual([r["seq"] for r in rows], list(range(1, 601)))
+        self.assertEqual(len({r["decisionId"] for r in rows}), 600)
+        segments = [(d["firstSeq"], d["lastSeq"], d["exportedThisFlush"]) for d in documents
+                    if d["kind"] == "flush_checkpoint" and d["reason"] == "segment"]
+        self.assertEqual(segments, [(end - 63, end, 64) for end in range(64, 601, 64)])
+        for row in rows:
+            self.assertEqual((row["outcome"], row["delegateReason"], row["candidateAction"], row["proposalId"]),
+                             ("DELEGATE", "missing_or_stale_observation", False, False), row["seq"])
+
+    def test_boc_run_completed_fury_quota_only_suppresses_track_b_tracing(self):
+        documents = self._capture("""
+trace.Stop()
+Cat2.CurrentExecutionContext, Cat2.PlayerInformation = nil, ctx.playerInformation
+dofile(addon .. "../../Cat2/Core/ConfigurationRunner.lua")
+dofile(addon .. "../../Cat2/Cards/Warrior/Bloodrage.lua")
+dofile(addon .. "Cat2ZeroConfigBridge.lua")
+function UnitClass() return "Warrior", "WARRIOR" end
+function Cat2.EnsureConfigurationDataLoaded() end
+function Cat2.SaveConfigurationData() error("unexpected save") end
+Cat2.UI = {ApplyImportedConfiguration=function() error("unexpected import") end}
+Cat2.RuntimeConfigurations = {profileOrder={"test"}, profiles={test={
+    id="test", name="BrainOfCat Shadow", steps={card, registry.warrior_bloodrage}}}}
+function Cat2.ResolveStepOption(step, key) return step.optionSchema[1].default end
+function Cat2.TargetDistance() return true end
+function Cat2.SpellReady(name) return not dw and name == "血性狂暴" end
+function CastSpellByName(name)
+    assert(name == "血性狂暴")
+    brain.ObserveCalibrationRecord({event="SPELL_CAST_EVENT", time=now, spellID=2687, castSucceeded=true})
+end
+p.meleeCountLower, p.meleeCountUpper = 2, 2
+brain.SetShadowTelemetryStatus(true)
+local quota = {schemaVersion=4, count=12, target=12, completed=true, lastDecisionId="fury"}
+BrainOfCatCharacterDB.shadowSmokeV2 = quota
+local run = SlashCmdList.BRAINOFCATCAT2BRIDGE
+dw = true
+run("run")
+assert(stream.entries[1].track == "track_b" and not trace.enabled)
+dw, now = false, now + 0.05
+run("run")
+assert(stream.entries[2].track == "track_a" and trace.enabled and BrainOfCat.Cat2Bridge.CausalTraceOwned)
+local entry = logs[table.getn(logs)]
+now = now + 0.013
+assert(brain.ObserveCalibrationRecord({event="SPELL_GO_SELF", time=now, spellID=2687}) == entry.decisionId)
+assert(entry.shadowSample.trackAExportEligible and BrainOfCatCharacterDB.trackAShadowExportV1.count == 1)
+emit("PLAYER_LOGOUT")
+assert(BrainOfCatCharacterDB.shadowSmokeV2 == quota and quota.count == 12 and quota.target == 12)
+assert(quota.completed and quota.lastDecisionId == "fury")
+""")
+        decision, = [d for d in documents if d["kind"] == "track_a_shadow_decision"]
+        confirmed, = [d["row"] for d in documents if d["kind"] == "track_a_shadow_confirmed"]
+        self.assertEqual((confirmed["seq"], confirmed["decisionId"]), (2, decision["decisionId"]))
+        sink, = confirmed["expertActual"]["sinkActions"]
+        self.assertEqual(sink["decisionId"], decision["decisionId"])
+        self.assertEqual(confirmed["expertActual"]["materializedSpellID"], 2687)
+        outcome = confirmed["observedActualOutcome"]
+        self.assertTrue(outcome["causalValidated"] and outcome["serverGoCount"] == 1)
+        self.assertEqual(outcome["actions"][0]["generation"], sink["generation"])
+
+    def test_pre_eviction_flush_preserves_opener_on_wrap_and_shrink(self):
+        documents = self._capture("""
+stream.capacity = 4
+local append, firstOnWrite = WriteCustomFile
+function WriteCustomFile(name, payload, mode)
+    if not firstOnWrite then firstOnWrite = brain.ExportContinuousShadowStream()[1].seq end
+    append(name, payload, mode)
+end
+for i = 1, 4 do press("track_a") end
+assert(status().pendingFlushCount == 4 and not firstOnWrite)
+press("track_a")
+local s = status()
+assert(firstOnWrite == 1 and s.lastExportedSeq == 4 and s.pendingFlushCount == 1)
+assert(s.capacity == 4 and s.count == 4 and s.encounterSeqStart == 1)
+assert(s.openerTruncated and s.encounterDroppedCount == 1 and s.droppedRecordCount == 1)
+for i = 6, 8 do press("track_a") end
+stream.capacity = 2
+press("track_a")
+assert(status().encounterDroppedCount == 7 and status().lastExportedSeq == 8)
+emit("PLAYER_REGEN_ENABLED")
+now = start + 12
+emit("PLAYER_REGEN_DISABLED")
+press("track_a")
+local nextPull = status()
+assert(nextPull.encounterId == s.encounterId + 1 and nextPull.encounterStartedAt == now)
+assert(nextPull.encounterSeqStart == 10 and nextPull.droppedRecordCount == 8)
+assert(not nextPull.openerTruncated and nextPull.encounterDroppedCount == 0)
+emit("PLAYER_LOGOUT")
+assert(status().lastExportedSeq == 10 and status().pendingFlushCount == 0)
+""")
+        rows = [d for d in documents if d["kind"] == "track_a_shadow_decision"]
+        self.assertEqual([d["seq"] for d in rows], list(range(1, 11)))
+        self.assertEqual([d["openerTruncated"] for d in rows], [False] * 4 + [True] * 5 + [False])
+        self.assertEqual(rows[8]["encounterDroppedCount"], 7)
+        self.assertEqual(documents[-1]["reason"], "player_logout")
+
+    def test_pre_eviction_write_failure_retries_opener_before_surviving_rows(self):
+        documents = self._capture("""
+stream.capacity = 2
+local append = WriteCustomFile
+function WriteCustomFile() return false, "disk busy" end
+press("track_a")
+press("track_b")
+press("track_a")
+assert(status().lastExportError == "disk busy" and status().lastExportedSeq == 0)
+assert(status().openerTruncated and status().pendingFlushCount == 2)
+WriteCustomFile = append
+emit("PLAYER_REGEN_ENABLED")
+assert(status().exportedCount == 2 and status().pendingFlushCount == 0 and not status().lastExportError)
+emit("PLAYER_LOGOUT")
+""")
+        self.assertEqual([d["seq"] for d in documents if d["kind"] != "flush_checkpoint"], [1, 3])
+        self.assertEqual((documents[-1]["firstSeq"], documents[-1]["lastSeq"]), (1, 3))
+
+    def test_thirty_seconds_at_twenty_hz_confirmed_after_segment_and_repeated_flushes(self):
+        documents = self._capture("""
+trace.Stop()
+dofile(addon .. "Cat2ZeroConfigBridge.lua")
+local quota = {schemaVersion=4, count=5, target=12, lastDecisionId="fury"}
+BrainOfCatCharacterDB.shadowSmokeV2 = quota
+brain.SetShadowTelemetryStatus(true)
+local index, exportReason
+BrainOfCat.CalibrationLogger = {ExportStaticProfile=function(reason)
+    exportReason = reason
+    error("optional logger failure")
+end}
+function CastSpellByName(name)
+    brain.ObserveCalibrationRecord({event="SPELL_CAST_EVENT", time=now, spellID=12292,
+        castSucceeded=true, castType=1})
+end
+function Cat2.ExecuteConfiguration()
+    assert(not live and not card.Execute(ctx, {}))
+    if index == 63 then assert(not card.Execute(ctx, {})) end  -- replay must retain the row's encounter
+    if index == 64 then CastSpellByName("Sweeping Strikes") end
+    return true, 1, 0, false, {}
+end
+trace.Start()
+assert(SLASH_BOCTRACKA1 == "/boctracka")
+for i = 1, 600 do
+    now, index = start + (i-1) / 20, i
+    assert(Cat2.ExecuteConfiguration("brain"))
+    if i == 63 then assert(table.getn(lines) == 0 and status().pendingFlushCount == 63) end
+    if i == 64 then
+        local entry = logs[table.getn(logs)]
+        assert(status().lastExportedSeq == 64 and entry.shadowSample.status == "bound")
+        now = now + 0.01
+        assert(brain.ObserveCalibrationRecord({event="SPELL_GO_SELF", spellID=12292, time=now}) == entry.decisionId)
+        assert(entry.shadowSample.trackAExportEligible)
+        local ok, count = brain.FlushTrackAShadowStream("confirmation_only", false)
+        assert(ok and count == 0)
+    elseif i == 580 then
+        assert(status().exportedCount == 576 and status().pendingFlushCount == 4)
+        SlashCmdList.BOCTRACKA("flush")
+        assert(exportReason == "manual_slash" and status().lastExportedSeq == 580)
+        assert(string.find(table.concat(chat), "flushed=4") and string.find(table.concat(chat), "openerTruncated=false"))
+    end
+end
+now = start + 30
+assert(status().pendingFlushCount == 20)
+emit("PLAYER_REGEN_ENABLED")
+local s = status()
+assert(s.exportedCount == 600 and s.lastExportedSeq == 600 and s.pendingFlushCount == 0)
+assert(s.encounterStartedAt == start and s.encounterSeqStart == 1 and not s.openerTruncated)
+assert(BrainOfCatCharacterDB.shadowSmokeV2 == quota and quota.count == 5 and quota.lastDecisionId == "fury")
+chat = {}
+SlashCmdList.BOCTRACKA("status")
+for _, token in ipairs({"capacity=4096", "rows=600", "seq=600", "droppedRecordCount=0", "openerTruncated=false",
+        "exportedCount=600", "lastExportedSeq=600", filename, "lastExportError="}) do
+    assert(string.find(table.concat(chat), token, 1, true), token)
+end
+SlashCmdList.BOCTRACKA("flush")
+local ok, count = brain.FlushTrackAShadowStream("repeat", false)
+assert(ok and count == 0)
+""")
+        rows = [d for d in documents if d["kind"] == "track_a_shadow_decision"]
+        self.assertEqual([d["seq"] for d in rows], list(range(1, 601)))
+        self.assertEqual(len({d["sessionId"] for d in documents}), 1)
+        self.assertEqual(len({(d["encounterId"], d["encounterStartedAt"]) for d in documents}), 1)
+        self.assertTrue(all(d["openerTruncated"] is False for d in documents))
+        self.assertTrue(all(d["droppedRecordCount"] == d["encounterDroppedCount"] == 0 for d in rows))
+        checkpoints = [(d["reason"], d["exportedThisFlush"], d["totalExported"], d["firstSeq"], d["lastSeq"])
+                       for d in documents if d["kind"] == "flush_checkpoint" and d["exportedThisFlush"]]
+        self.assertIn(("manual_slash", 4, 580, 577, 580), checkpoints)
+        self.assertIn(("combat_end", 20, 600, 581, 600), checkpoints)
+        confirmed, = [d for d in documents if d["kind"] == "track_a_shadow_confirmed"]
+        self.assertEqual((confirmed["seq"], confirmed["decisionId"]), (64, rows[63]["decisionId"]))
+        sink, = confirmed["row"]["expertActual"]["sinkActions"]
+        outcome = confirmed["row"]["observedActualOutcome"]
+        self.assertTrue(outcome["causalValidated"] and outcome["serverGoCount"] == 1)
+        self.assertEqual(sink["decisionId"], confirmed["decisionId"])
+        self.assertEqual(outcome["actions"][0]["decisionId"], confirmed["decisionId"])
+
+    def test_track_b_and_unknown_decisions_never_enter_track_a_file(self):
+        documents = self._capture("""
+function Cat2.GetTalentSummary()
+    if dw then return 17, 34, 0 end
+    return 31, 20, 0
+end
+for i = 1, 64 do
+    now, dw = now + 0.05, i <= 32
+    local row = traced()
+    assert(row.track == (dw and "track_b" or "unknown"))
+end
+press("unknown_track")
+emit("PLAYER_REGEN_ENABLED")
+assert(status().pendingFlushCount == 0 and table.getn(lines) == 0)
+emit("PLAYER_REGEN_DISABLED")
+press("track_a")
+press("unknown_track")
+press("track_b")
+assert(status().pendingFlushCount == 1)
+emit("PLAYER_LOGOUT")
+assert(status().exportedCount == 1 and status().lastExportedSeq == 66)
+""")
+        self.assertEqual([d["seq"] for d in documents if d["kind"] != "flush_checkpoint"], [66])
+
+    def test_no_nampower_or_encoder_leaves_shadow_running_and_cursor_unchanged(self):
+        _runtime_probe("""
+emit("PLAYER_REGEN_DISABLED")
+brain.ContinuousShadowStream.capacity = 4
+for i = 1, 70 do
+    local row, stopped = traced()
+    assert(row.track == "track_a" and row.seq == i and not stopped and castCount == 0)
+end
+emit("PLAYER_REGEN_ENABLED")
+local raw, readError = brain.ReadTrackAShadowStream()
+assert(raw == nil and readError)
+for i = 1, 2 do
+    local ok, reason = brain.FlushTrackAShadowStream("unavailable", false)
+    local s = brain.GetContinuousShadowStreamStatus()
+    assert(ok == false and reason and s.lastExportError == reason)
+    assert(s.lastExportedSeq == 0 and s.exportedCount == 0 and s.openerTruncated)
+    function WriteCustomFile() error("no encoder") end
+end
+""", fresh_stream=True)
+
+    def test_partial_write_and_encoding_failures_retry_only_pending_decisions(self):
+        documents = self._capture("""
+for i = 1, 3 do press("track_a") end
+local append, read, debug, huge = WriteCustomFile, ReadCustomFile, BrainOfCat.TimerCalibrationDebug, math.huge
+function ReadCustomFile() error("read failure") end
+local raw, reason = brain.ReadTrackAShadowStream()
+assert(raw == nil and reason)
+ReadCustomFile = read
+function WriteCustomFile(name, payload, mode)
+    if table.getn(lines) == 1 then error("disk full") end
+    append(name, payload, mode)
+end
+local ok, err = brain.FlushTrackAShadowStream("partial", false)
+assert(math.huge == huge and not ok and err and status().lastExportedSeq == 1 and status().pendingFlushCount == 2)
+local encode = debug.JsonEncode
+WriteCustomFile, debug.JsonEncode = append, function() error("encode failure") end
+ok, err = brain.FlushTrackAShadowStream("encode", false)
+assert(math.huge == huge and not ok and err and status().lastExportedSeq == 1 and status().lastExportError == err)
+debug.JsonEncode = encode
+local success, count = brain.FlushTrackAShadowStream("retry", false)
+assert(math.huge == huge and success and count == 2 and status().exportedCount == 3 and not status().lastExportError)
+""")
+        self.assertEqual([d["seq"] for d in documents if d["kind"] != "flush_checkpoint"], [1, 2, 3])
 
 
 class CatProfileParity(unittest.TestCase):
@@ -1663,10 +2455,14 @@ assert(stopped and targets == 1 and row.submittedAction == ctx.physicalRetarget)
 """)
 
     _installed_scanner = """
-local ordinary, missingBoth
+local ordinary, missingBoth, secondaryMelee = nil, nil, 0
 function UnitXP(command, player, unit, mode)
     if missingBoth and not mode then return nil end
-    if unit == "second" and not mode then return ordinary end
+    if unit == "second" then
+        if not mode then return ordinary end
+        if secondaryMelee == "error" then error("unavailable") end
+        return secondaryMelee
+    end
     return 0
 end
 function UnitExists(unit)
@@ -1756,10 +2552,19 @@ for _, time in ipairs({1119.90, 1119.95, 1120.00, 1120.05}) do
         and not frozen.meleeCountUpper, tostring(time))
     assert(row.outcome == "DELEGATE" and not stopped and not row.submittedAction and castCount == 0)
 end
--- Recover a known upper bound only once both GUIDs have distances.
-now, ordinary = 1120.10, 9
+-- A living secondary outside the ordinary radius can still be in melee.
+ordinary = 9
+for i = 1, 3 do
+    now, secondaryMelee = 1120.05 + i * 0.05, ({0, nil, "error"})[i]
+    local row, stopped = traced()
+    assert(near == 1 and total == 2 and living.second and not visible.second)
+    assert(frozen.meleeCountLower == 1 and not frozen.meleeCountUpperKnown and not frozen.meleeCountUpper)
+    assert(row.candidateAction ~= "warrior.slam" and not stopped and not row.submittedAction and castCount == 0)
+end
+-- Both distance modes now exclude the secondary.
+now, secondaryMelee = 1120.25, 1
 local row, stopped = traced()
-assert(frozen.meleeCountUpperKnown and frozen.meleeCountUpper == 1)
+assert(frozen.meleeCountLower == 1 and frozen.meleeCountUpperKnown and frozen.meleeCountUpper == 1)
 assert(stopped and row.submittedAction == "warrior.slam" and castCount == 1)
 """)
 
@@ -1847,3 +2652,53 @@ for _, dual in ipairs({false, true}) do
     assert(snapshot().track == track and snapshot().talentAllocationKnown)
 end
 """)
+
+    def test_save_long_uses_visible_boss_indexes_even_when_target_is_an_add(self):
+        from o2o_dps.sim_bridge import AvailableAction
+        from o2o_dps.track_a_macro_v2 import MacroControllerV2
+        from o2o_dps.track_a_native_capabilities_v1 import NATIVE_ACTION_REFS, TrackAStateV1
+
+        native = MacroControllerV2("SAVE_LONG_FOR_BOSS")
+        native.begin_wave("pull", 0, 0)
+        action = AvailableAction(0, NATIVE_ACTION_REFS[DW], DW, True, 0, True)
+        for hp, bosses, expected in ((350000, (), "HOLD"), (100000, (1,), "USE"), (100000, (0,), "USE")):
+            confirmed = 0 in bosses
+            observed = TrackAStateV1(actions=(action,), rage=35, now_ms=5000, melee_count=2, nearby_count=2,
+                                     classification="WORLDBOSS" if confirmed else "ELITE",
+                                     target_max_hp=hp, boss_indexes=bosses)
+            self.assertEqual(native.propose(observed, None, "death_wish").mode, expected)
+            s = snapshot(stance=2458, rage=35, sweepingStrikesCooldown=9, whirlwindCooldown=9,
+                         deathWishCooldown=0, actionReady={}, targetMaxHealth=hp,
+                         targetIsCatBossLike=observed.cat_is_boss, targetIsConfirmedBoss=confirmed,
+                         activeBossPresent=bool(bosses), activeBossPresentKnown=not confirmed)
+            t = Trace()
+            d = t.resolve(s, {"declaredRoute": {"routeMode": "save_long_for_boss"}})
+            self.assertEqual((d["macroMode"], d["action"]), (expected, DW if expected == "USE" else False))
+            t.check()
+
+    def test_universal_visible_boss_prevents_late_trash_hold_but_limits_pack_window(self):
+        from types import SimpleNamespace
+        from o2o_dps.sim_bridge import AvailableAction
+        from o2o_dps.track_a_macro_v2 import MacroControllerV2, UNIVERSAL_TRACK_A_V2
+        from o2o_dps.track_a_native_capabilities_v1 import NATIVE_ACTION_REFS, TrackAStateV1
+
+        juju = "item.juju_flurry"
+        native = MacroControllerV2(UNIVERSAL_TRACK_A_V2)
+        native.begin_wave("pull", 0, 0, has_next_wave=True)
+        action = AvailableAction(0, NATIVE_ACTION_REFS[juju], juju, True, 0, False)
+        memory = SimpleNamespace(wave_ttk_ms=4000)
+        for bosses, age, expected in (((1,), 4000, "USE"), ((1,), 5001, "DELEGATE"), ((), 4000, "HOLD")):
+            observed = TrackAStateV1(actions=(action,), rage=35, now_ms=age, wave_age_ms=age,
+                                     melee_count=3, nearby_count=3, boss_indexes=bosses)
+            self.assertEqual(native.propose(observed, memory, "juju_flurry").mode, expected)
+            s = snapshot(nowMs=age, stance=2458, rage=35, sweepingStrikesCooldown=9, whirlwindCooldown=9,
+                         meleeCountLower=3, meleeCountUpper=3, actionReady={juju: True},
+                         activeBossPresent=bool(bosses), activeBossPresentKnown=True,
+                         waveAgeMs=age, waveAgeMsKnown=True, waveTtkMs=4000, waveTtkMsKnown=True)
+            t = Trace()
+            d = t.resolve(s, {"hasNextWave": True})
+            self.assertEqual(d["macroMode"], expected)
+            self.assertEqual("juju_flurry" in d["resourceMask"], expected == "HOLD")
+            if expected == "USE":
+                self.assertEqual(d["action"], juju)
+            t.check()

@@ -51,13 +51,14 @@ function GetActionText(i)
     if slots[i] then return nil, "Rank 1", slots[i] end
 end
 function IsCurrentAction(i) samples = samples + 1 return current[i] end
+SlashCmdList, DEFAULT_CHAT_FRAME = {}, {AddMessage=function() end}
 dofile(addon .. "Runtime.lua")
 local brain = BrainOfCat.PolicyBrain
 local function queue(expected)
     local kind, known = brain.ProbeQueuedSwing()
     assert(kind == expected and known == (expected ~= "UNKNOWN"), tostring(kind))
 end
-queue("KEEP")
+queue("NONE")
 assert(scans >= 172)
 scans, samples, current[2] = 0, 0, 1
 queue("HEROIC_STRIKE")
@@ -80,7 +81,7 @@ emit("ACTIONBAR_SLOT_CHANGED", 172)
 queue("UNKNOWN")
 slots[172] = 20569
 emit("ACTIONBAR_SLOT_CHANGED", 172)
-queue("KEEP")
+queue("NONE")
 slots[172] = nil
 queue("UNKNOWN")  -- missed event detected by revalidation
 queue("UNKNOWN")  -- settle the cache before a second missed event
@@ -94,12 +95,12 @@ for _, name in ipairs({"ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDA
     local generation = brain.actionBarCacheGeneration
     scans = 0
     emit(name, 0)
-    queue("KEEP")
+    queue("NONE")
     assert(scans >= 172 and brain.actionBarCacheGeneration > generation, name)
 end
 scans = 0
 brain.InvalidateActionBarCache("profile")
-queue("KEEP")
+queue("NONE")
 assert(scans >= 172)
 
 local p = {targetGUID="target1", targetExists=true, targetCanAttack=true, targetClassification="elite",
@@ -265,7 +266,7 @@ do
     ctx.sweepingCost = 20
 end
 
-assert(brain.ContinuousShadowStream.capacity == 512)
+assert(brain.ContinuousShadowStream.capacity == 4096)
 brain.ContinuousShadowStream.capacity = 3
 local pair = {candidateProposal={policyId=brain.InactiveFuryShadowPolicyId}}
 local function press() return brain.RecordDecision(ctx, s, nil, "shadow", {}, false, nil, pair) end
@@ -339,9 +340,9 @@ do
     assert(snapshot().combatAgeMs == 12000)
     emit("PLAYER_TARGET_CHANGED")
     local swapped = snapshot()
-    assert(swapped.targetCombatAgeMs == 0 and swapped.combatAgeMs == 0 and swapped.targetAcquiredAt == now)
+    assert(swapped.targetCombatAgeMs == 0 and swapped.combatAgeMs == 12000 and swapped.targetAcquiredAt == now)
     now, p.targetGUID = now + 4, "target3"
-    assert(snapshot().combatAgeMs == 0 and snapshot().targetAcquiredAt == now)
+    assert(snapshot().combatAgeMs == 16000 and snapshot().targetCombatAgeMs == 0 and snapshot().targetAcquiredAt == now)
     p.targetClassification, p.targetMaxHealth, p.targetHealth = "worldboss", 373728, 186864
 end
 
@@ -371,7 +372,6 @@ local function run()
     local events = brain.ExportContinuousShadowStream()
     return events[table.getn(events)], stopped
 end
-SlashCmdList, DEFAULT_CHAT_FRAME = {}, {AddMessage=function() end}
 local frozen, captured, beforePolicy
 Cat2.CurrentExecutionContext = ctx
 function Cat2.ExecuteConfiguration(name)
@@ -415,12 +415,12 @@ assert(not ctrl.OnReceipt("other", "warrior.sweeping_strikes", true))
 assert(ctrl.OnReceipt(id, "warrior.sweeping_strikes", false, "resisted"))
 row, stopped = run()
 assert(stopped and row.outcome == "ACTION" and row.submittedAction == "warrior.sweeping_strikes")
-assert(castCount == 2 and row.proposalId ~= id and row.receipt == "pending" and not row.rejectionReason)
+assert(castCount == 2 and row.proposalId ~= id and row.receipt == "pending" and row.rejectionReason == "resisted")
 id = row.proposalId
 now = now + 2
 row, stopped = run()
 assert(stopped and row.outcome == "ACTION" and row.submittedAction == "warrior.sweeping_strikes")
-assert(castCount == 3 and row.proposalId ~= id and row.receipt == "pending" and not row.rejectionReason)
+assert(castCount == 3 and row.proposalId ~= id and row.receipt == "pending" and row.rejectionReason == "expired_or_invalidated")
 live, current[1], dw, p.power = false, 1, true, 35
 emit("PLAYER_EQUIPMENT_CHANGED", 17)
 emit("SPELLS_CHANGED")
@@ -484,7 +484,7 @@ assert(not row.submittedAction and castCount == 7)
 now = now + 1
 row, stopped = run()
 assert(stopped and row.outcome == "WAIT" and not row.submittedAction and castCount == 7)
-live = false
+live, now = false, now + 0.25
 row, stopped = run()
 assert(not stopped and row.outcome == "WAIT" and castCount == 7)
 
@@ -587,19 +587,19 @@ do
         assert(not Cat2.WarriorHeroicAction())
         clearWorks, scans, clears, starts = false, 0, 0, 0
         row, stopped = run()
-        assert(not stopped and row.candidateAction == "cancel_queue" and row.receipt == "rejected")
+        assert(stopped and row.candidateAction == "cancel_queue" and row.receipt == "rejected")
         assert(row.rejectionReason == "queue_not_cleared" and row.queueAfter == before)
         assert(clears == 1 and starts == 0)
         clearWorks = true
         row, stopped = run()
-        assert(stopped and row.submittedAction == "cancel_queue" and row.queueAfter == "KEEP")
+        assert(stopped and row.submittedAction == "cancel_queue" and row.queueAfter == "NONE" and row.receipt == "accepted")
         assert(clears == 2 and starts == 1 and scans < 50)
         now = now + 0.01
         row = run()
-        assert(row.receipt == "accepted" and not row.submittedAction)
+        assert(row.receipt == "none" and not row.submittedAction)
         current[slot], scans = 1, 0
-        assert(not registry.warrior_o2o_cancel_queue.Execute(ctx))
-        queue("KEEP")
+        assert(registry.warrior_o2o_cancel_queue.Execute(ctx))
+        queue("NONE")
         assert(clears == 3 and starts == 2 and scans < 50)
     end
 
@@ -730,12 +730,13 @@ do
     p.targetPhysicalImmune = nil
 end
 
--- P0-03. Multiple synchronous receipts on a single press cannot spend a
--- second Juju even when the bag API continues to report it as ready.
+-- P0-03. The stack decrements synchronously while the cooldown still
+-- reads ready. Repeated evaluations must not spend a second Juju.
 do
     local count = 0
     function GetContainerNumSlots(bag) if bag == 0 then return 1 end return 0 end
     function GetContainerItemLink() return "|Hitem:12450:0|h[Juju]|h" end
+    function GetContainerItemInfo() return "icon", 3 - count end
     function GetContainerItemCooldown() return 0, 0, 1 end
     function UseContainerItem(bag, slot)
         count = count + 1
@@ -753,7 +754,10 @@ do
         row = run()
         assert(not row.submittedAction and count == 1)
     end
-    ctx.pressId = "two"
+    ctx.pressId, now = "two", now + 0.2
+    row = run()
+    assert(row.submittedAction ~= "item.juju_flurry" and count == 1)
+    ctx.pressId, now = "three", now + 60
     row = run()
     assert(row.receipt == "accepted" and count == 2)
 end

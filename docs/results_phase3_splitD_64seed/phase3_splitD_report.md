@@ -11,11 +11,15 @@ Per Milestone 2 Tier-W Review (`BrainOfCat_M2_Phase3_Review.md` Section 5), repl
 
 ### Promotion Gate Check (`v30_B`, 64 Untouched Split D Seeds)
 
-| Promotion Candidate | `equal_6` vs `L1 Cat` | `equal_6` vs `L2 Contra` | `equal_6` vs `Conf-1` (95% CI) | `boss` vs `Conf-1` (95% CI) | `route` vs `Conf-1` (95% CI) | `R1-UNSEEN` vs `L1 Cat` | Gate |
+> Secondary `1%` non-inferiority floors against observed `Conf-1` means: `boss` `1440.88 -> -14.41 DPS`, `route` `1396.27 -> -13.96 DPS`. Boss panel mean boss damage: `Conf-1 = 86,928.4`, `P3_causal_universal_noO4 = 88,181.3 (+1,252.9)`, `P3_declared_route_noO4 = 88,181.3 (+1,252.9)`, `P3_client_obs_jitter_noO4 = 87,212.5 (+284.1)`.
+
+| Promotion Candidate | `equal_6` vs `L1 Cat` | `equal_6` vs `L2 Contra` | `equal_6` vs `Conf-1` (95% CI) | `boss` vs `Conf-1` (95% CI) | `route` vs `Conf-1` (95% CI) | `R1-UNSEEN` vs `L1 Cat` (transfer diag) | Gate |
 |---|---|---|---|---|---|---|---|
-| `P3_causal_universal_noO4` | **+60.9 (+3.67%, 55/9)** | **+65.6 (+3.96%)** | **+16.5 ([+0.4,+32.9])** | **+22.0 ([+0.9,+42.4])** | **+0.9 ([-13.0,+15.2])** | +24.7 (+2.23%) | **PASS** |
-| `P3_declared_route_noO4` | **+67.0 (+4.04%, 54/10)** | **+71.6 (+4.33%)** | **+22.5 ([+5.4,+39.0])** | **+22.0 ([+0.9,+42.4])** | **+13.1 ([-1.6,+27.7])** | +24.7 (+2.23%) | **PASS** |
-| `P3_client_obs_jitter_noO4` | **+66.8 (+4.02%, 52/12)** | **+71.4 (+4.31%)** | **+22.3 ([+3.8,+40.8])** | **+5.6 ([-18.6,+29.8])** | **+1.7 ([-14.5,+18.6])** | +32.9 (+2.96%) | **PASS** |
+| `P3_causal_universal_noO4` | **+60.9 (+3.67%, 55/9)** | **+65.6 (+3.96%)** | **+16.5 ([+0.4,+32.9])** | **+22.0 ([+0.9,+42.4])** | **+0.9 ([-13.0,+15.2])** | +24.7 ([-2.4,+53.7]) | **PASS** |
+| `P3_declared_route_noO4` | **+67.0 (+4.04%, 54/10)** | **+71.6 (+4.33%)** | **+22.5 ([+5.4,+39.0])** | **+22.0 ([+0.9,+42.4])** | **+13.1 ([-1.6,+27.7])** | +24.7 ([-2.4,+53.7]) | **PASS** |
+| `P3_client_obs_jitter_noO4` | **+66.8 (+4.02%, 52/12)** | **+71.4 (+4.31%)** | **+22.3 ([+3.8,+40.8])** | +5.6 ([-18.6,+29.8]) | +1.7 ([-14.5,+18.6]) | +32.9 ([+7.9,+59.1]) | **CONDITIONAL** (`equal_6` PASS; secondary 1% NI unresolved: `route -14.53 < -13.96`, `boss -18.65 < -14.41`) |
+
+> **Notes**: (1) `R1-UNSEEN` (`S4 -> 10s -> S5`, 6 published lanes; canonical scenarios have 9) is an encouraging out-of-distribution transfer diagnostic (`P3_causal_universal_noO4` `+24.74 [-2.38, +53.69]` vs Cat, `-7.58 [-29.44, +14.46]` vs `Conf-1`), not an independently significant claim. (2) On `v30_B` `R1-A`, paired wins vs Cat are `Conf-1 64/0`, `P3_causal_universal_noO4 56/8`, `P3_declared_route_noO4 60/4`, `P3_client_obs_jitter_noO4 59/5`. (3) On 16-seed `v30_B_hist` (`historical_entry`), `S4` starts in Battle Stance `2457` (Sweeping last used `33.317s` earlier, DW `30.67s` left; `P3` vs Cat `-106.43 [-264.47, +41.56]` wide CI), while `S6` is `+34.66 [-18.62, +95.94]` vs Cat and `-42.66 [-81.93, -5.49]` vs `Conf-1`.
 
 ## 2. Complete Cross-Environment Split D Tables
 

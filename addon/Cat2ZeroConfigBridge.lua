@@ -151,6 +151,12 @@ local function EnsureShadowSmokeState()
     return smoke
 end
 
+local function IsTrackA()
+    local brain = BrainOfCat.PolicyBrain
+    local fingerprint = brain and type(brain.GetTrackFingerprint) == "function" and brain.GetTrackFingerprint()
+    return fingerprint and fingerprint.track == "track_a"
+end
+
 local function EnsureCausalTrace(smoke)
     if type(smoke) == "table" and smoke.completed == true then
         return true, "collection_complete"
@@ -679,8 +685,14 @@ function bridge.Run()
         return false
     end
 
-    local smoke = EnsureShadowSmokeState()
-    local traceReady, traceReason = EnsureCausalTrace(smoke)
+    local traceReady, traceReason
+    if IsTrackA() then
+        -- Track A needs causal sinks independently of the Fury smoke quota.
+        traceReady, traceReason = EnsureCausalTrace()
+    else
+        local smoke = EnsureShadowSmokeState()
+        traceReady, traceReason = EnsureCausalTrace(smoke)
+    end
     if not traceReady then
         PrintMessage(
             "未执行：无法建立本次按键到实际动作的精确链路="
@@ -835,7 +847,18 @@ RefreshProgressPanel = function()
     if not frame then
         return
     end
-    local smoke = EnsureShadowSmokeState()
+    local smoke
+    if IsTrackA() then
+        -- Display existing Fury progress without initializing or migrating it.
+        smoke = BrainOfCatCharacterDB and BrainOfCatCharacterDB.shadowSmokeV2
+        if type(smoke) ~= "table" or smoke.schemaVersion ~= bridge.ShadowSmokeContractVersion then
+            smoke = {}
+        end
+        smoke = {count = tonumber(smoke.count) or 0, target = bridge.ShadowSmokeTarget,
+            completed = smoke.completed, lastExportError = smoke.lastExportError}
+    else
+        smoke = EnsureShadowSmokeState()
+    end
 
     frame.progress:SetMinMaxValues(0, smoke.target)
     frame.progress:SetValue(smoke.count)

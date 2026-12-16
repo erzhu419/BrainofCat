@@ -3,6 +3,7 @@ local policy = {
     ["allow_1t_precast"] = false,
     ["allow_o4"] = false,
     ["base_expert"] = "cat",
+    ["declared_route_template"] = "SAVE_LONG_FOR_BOSS",
     ["macro_rules"] = {
         {
             ["delay_ms"] = 3000,
@@ -16,6 +17,13 @@ local policy = {
         ["goblin_sapper_charge"] = 1,
         ["juju_flurry"] = 3,
         ["mighty_rage_potion"] = 2,
+    },
+    ["macro_template"] = "UNIVERSAL_TRACK_A_V2",
+    ["macro_windows_ms"] = {
+        ["battle_opener"] = 1500,
+        ["boss_pack"] = 5000,
+        ["late_trash"] = 5000,
+        ["s5_opener"] = 10000,
     },
     ["o3_ww_first_tiebreak"] = true,
     ["option_rules"] = {
@@ -46,7 +54,7 @@ local policy = {
             ["predicates"] = {},
         },
     },
-    ["policy_hash"] = "04214f107beb21e9b45f1088ddca971aa0f4dd5666eade6e343adc53a509dcb5",
+    ["policy_hash"] = "8846e94ab61311a5a80ecb12575fa1b6a78d64f6b272d3d037715ed1c1c46305",
     ["policy_id"] = "track_a_cat_shadow_v1",
     ["s5_opener_stance_first"] = true,
     ["schema"] = "track_a_compiled_policy/v1",
@@ -141,12 +149,41 @@ local required = {
     "whirlwindCooldown",
 }
 local longResources = {
-    "death_wish",
-    "goblin_sapper_charge",
-    "mighty_rage_potion",
-    "recklessness",
+    ["death_wish"] = true,
+    ["goblin_sapper_charge"] = true,
+    ["mighty_rage_potion"] = true,
+    ["recklessness"] = true,
+    ["trinket_slot_13"] = true,
+    ["trinket_slot_14"] = true,
+}
+local macroPriority = {
+    "sweeping_strikes",
     "trinket_slot_13",
     "trinket_slot_14",
+    "goblin_sapper_charge",
+    "juju_flurry",
+    "death_wish",
+    "recklessness",
+    "bloodrage",
+    "mighty_rage_potion",
+}
+local packBurst = {
+    ["death_wish"] = true,
+    ["goblin_sapper_charge"] = true,
+    ["juju_flurry"] = true,
+    ["mighty_rage_potion"] = true,
+    ["sweeping_strikes"] = true,
+    ["trinket_slot_13"] = true,
+    ["trinket_slot_14"] = true,
+}
+local routeBurst = {
+    ["death_wish"] = true,
+    ["goblin_sapper_charge"] = true,
+    ["juju_flurry"] = true,
+    ["mighty_rage_potion"] = true,
+    ["recklessness"] = true,
+    ["trinket_slot_13"] = true,
+    ["trinket_slot_14"] = true,
 }
 local trinkets = {
     ["20130"] = 60000,
@@ -215,6 +252,22 @@ local function seen(m, action)
     return used[action] or (queues[action] and (used[HS] or used[CLEAVE] or used.cancel_queue))
 end
 
+local function waveAge(s)
+    for _, key in ipairs({"waveAgeMs", "encounterAgeMs", "combatAgeMs"}) do
+        if known(s, key) and s[key] >= 0 then return s[key] end
+    end
+    return nil
+end
+
+local function targetAge(s)
+    -- Legacy snapshots carried a single clock. A missing target observation
+    -- in a new snapshot cannot borrow the encounter's age.
+    if s.targetCombatAgeMsKnown ~= nil or s.targetCombatAgeMs ~= nil then
+        if known(s, "targetCombatAgeMs") then return s.targetCombatAgeMs end
+    elseif s.combatAgeMsKnown then return s.combatAgeMs end
+    return -1
+end
+
 local function allowed(grants, key)
     return grants[key] ~= false
 end
@@ -229,11 +282,24 @@ local function exitOption(m, now, finishedSlam)
     m.finishedSlam = finishedSlam or false
 end
 
+-- Accepted actions and acknowledged waits advance the same option machine.
+local function advanceOption(m, variant, phase, now, deadline)
+    if not phase or phase == "exit" then
+        exitOption(m, now)
+    else
+        if not m.activeOption then
+            m.optionEnteredMs, m.optionDeadlineMs = now, deadline
+        end
+        m.activeOption, m.optionPhase = variant, phase
+    end
+end
+
 function A.NewMemory()
     return {
         macroCursor = {}, macroStock = copy(policy.macro_stock),
         activeOption = false, optionEnteredMs = 0, optionDeadlineMs = 0, optionPhase = "",
         lastExitMs = -1, finishedSlam = false, pendingProposal = false, waveId = false, waveStartMs = 0,
+        encounterEpoch = false, waveClockKnown = false, openerDone = false,
         hasNextWave = false, serial = 0, targetEpoch = false, equipmentEpoch = false,
         trinketLockUntilMs = 0, pressId = false, seenActions = {},
     }
@@ -250,22 +316,14 @@ function A.Commit(memory, proposalId, receipt)
     m.pendingProposal = false
     if seen(m, p.action) then return m end
     m.seenActions[p.action] = true
+    if p.action == BERSERKER then m.openerDone = true end
     local r = p.resource
     if r then
         m.macroCursor[r] = (m.macroCursor[r] or 0) + 1
         if m.macroStock[r] then m.macroStock[r] = m.macroStock[r] - 1 end
     end
     if p.lockMs > 0 then m.trinketLockUntilMs = p.submittedAtMs + p.lockMs end
-    if p.variant then
-        if p.phase == "exit" then
-            exitOption(m, p.atMs)
-        else
-            if not m.activeOption then
-                m.optionEnteredMs, m.optionDeadlineMs = p.atMs, p.deadline
-            end
-            m.activeOption, m.optionPhase = p.variant, p.phase
-        end
-    end
+    if p.variant then advanceOption(m, p.variant, p.phase, p.atMs, p.deadline) end
     return m
 end
 
@@ -275,21 +333,34 @@ function A.Reconcile(memory, s)
     if s.waveId ~= nil then wave = s.waveId
     elseif s.waveIndex ~= nil then wave = s.waveIndex
     elseif s.checkpointPullId ~= nil then wave = s.checkpointPullId end
-    local changed = false
+    local changed, equipmentChanged = false, false
     for _, k in ipairs({"targetEpoch", "equipmentEpoch"}) do
         if s[k] ~= nil then
-            if m[k] ~= false and m[k] ~= s[k] then changed = true end
+            if m[k] ~= false and m[k] ~= s[k] then
+                changed = true
+                if k == "equipmentEpoch" then equipmentChanged = true end
+            end
             m[k] = s[k]
         end
     end
-    if wave ~= m.waveId then
+    local encounter, age = s.encounterEpoch or m.encounterEpoch, waveAge(s)
+    if wave ~= m.waveId or encounter ~= m.encounterEpoch then
         changed = m.waveId ~= false or changed
         -- A new wave starts with fresh option offers, including on this tick.
         exitOption(m, -1)
-        m.waveStartMs = now - (known(s, "combatAgeMs") and s.combatAgeMs or 0)
+        m.encounterEpoch, m.waveStartMs, m.waveClockKnown, m.openerDone = encounter, now, false, false
         m.waveId, m.macroCursor, m.hasNextWave = wave, {}, false
     end
-    if changed and m.activeOption then exitOption(m, now) end
+    if age and (not m.waveClockKnown or now - age < m.waveStartMs) then
+        m.waveStartMs, m.waveClockKnown = now - age, true
+    end
+    if m.waveClockKnown and (now - m.waveStartMs >= policy.macro_windows_ms.s5_opener
+        or (s.inCombat and known(s, "stance") and s.stance == 2458)) then m.openerDone = true end
+    -- Invalidate old cast evidence on target switches. Committed stance,
+    -- queue and Slam options recheck the new observation before acting.
+    if m.activeOption and (equipmentChanged or (changed and (m.pendingProposal or m.activeOption == "O4"))) then
+        exitOption(m, now)
+    end
     -- A changed epoch or a reversed clock breaks the association itself.
     -- Otherwise a matching receipt or fresh cast evidence beats the timeout.
     local status, reason
@@ -376,7 +447,7 @@ local function cat(s, ready, cost, blocked, grants)
     end
     if s.inCombat then
         if close then
-            if s.combatAgeMsKnown == true and s.combatAgeMs > 3000 then
+            if targetAge(s) > 3000 then
                 if ready("trinket.13") then return "trinket.13" end
                 if ready("trinket.14") then return "trinket.14" end
             end
@@ -539,28 +610,65 @@ local function sweepingStep(s, m, v, cost, base, ready, blocked, finish, swing, 
     local allowed = not blocked("sweeping_strikes") and s.sweepingStrikesCooldownKnown
         and s.sweepingStrikesCooldown == 0 and s.sweepingActiveKnown and not s.sweepingActive
         and (s.meleeCountLower >= 2 or precast) and s.nowMs <= deadline
-    if active and m.optionPhase == "cleave" and allowed and s.queuedSwing == "CLEAVE" then
+    if active and m.optionPhase == "cleave" and not blocked("sweeping_strikes") and s.nowMs <= deadline
+        and s.queuedSwing == "CLEAVE" and s.queueActive ~= false
+        and (not known(s, "lastMhSwingMs") or s.lastMhSwingMs <= m.optionEnteredMs) then
         if base == BATTLE or base == "cancel_queue" or base == HS then base = nil end
         return finish(base, v, "cleave", deadline)
     end
     if active and (not allowed or not path or m.optionPhase == "return") then
+        if s.stance ~= 2457 then return finish(base, v) end
         if ready(BERSERKER) then return finish(BERSERKER, v) end
-        return finish(base)
+        return finish(base, v, "return", deadline)
     end
     if not allowed or not path or (not active and v == "O3_WW_FIRST" and not ready(WW)) then
         return nil
     end
     if not active and ready(WW) and (v == "O3_WW_FIRST" or (s.meleeCountLower >= 2 and s.rage >= 40)) then
-        return finish(WW, v, "prep", deadline)
+        return finish(WW, v, "", deadline)
     end
     if canCleave and s.stance ~= 2457 and s.rage > 50 and s.whirlwindCooldown > 0 and swing <= 600 then
         return finish(CLEAVE, v, "cleave", deadline)
     end
     if ready(SS) then return finish(SS, v, "return", deadline) end
-    if ready(BATTLE) then return finish(BATTLE, v, "prep", deadline) end
-    if s.stance == 2457 and s.rage < cost and bridge then return finish(BR, v, "prep", deadline) end
+    if ready(BATTLE) then return finish(BATTLE, v, m.optionPhase, deadline) end
+    if s.stance == 2457 and s.rage < cost and bridge then return finish(BR, v, m.optionPhase, deadline) end
     if base == HS or base == CLEAVE or base == BERSERKER then base = nil end
-    return finish(base, v, "prep", deadline)
+    return finish(base, v, m.optionPhase, deadline)
+end
+
+
+local function queueStep(s, m, base, ready, finish, grants, swing, ww, wwCost, pack, reserve, canCleave)
+    local active = m.activeOption == "O1"
+    if not active and resources[base] then return nil end
+    local cleave, heroic = s.cleaveCost or 20, s.heroicStrikeCost or 12
+    local filler = base == BATTLE or base == HAM or base == HS or base == CLEAVE
+    if not pack then
+        if ww <= 750 and s.rage < wwCost + heroic and (not base or filler) and (base ~= HS or s.rage < 55) then
+            if ready(WW) then return finish(WW, "O1") end
+            return finish(nil, "O1")
+        end
+        if active then return finish(base, "O1") end
+        return nil
+    end
+    local cancel = s.queuedSwing ~= "KEEP" and s.queueActive ~= false and swing
+        and s.rage < reserve + (s.queuedSwing == "CLEAVE" and cleave or heroic)
+    if ready(WW) then return finish(WW, "O1") end
+    if not (active or canCleave or cancel or base == BATTLE or base == CLEAVE or base == HS
+        or (ww <= 1500 and (base == SLAM or base == HAM))) then return nil end
+    if ww <= 1500 then
+        if cancel then
+            if allowed(grants, "cancel_queue") then return finish("cancel_queue", "O1", "", s.nowMs + 250) end
+            return finish(nil, "O1")
+        end
+        if ready(BERSERKER) then return finish(BERSERKER, "O1", "", s.nowMs + 250) end
+        if base == BATTLE or base == SLAM or base == HAM then return finish(nil, "O1") end
+    end
+    if canCleave and (not base or filler) then return finish(CLEAVE, "O1") end
+    if (base == CLEAVE or base == HS) and s.rage < reserve + (base == CLEAVE and cleave or heroic) then
+        return finish(nil, "O1")
+    end
+    return finish(base, "O1")
 end
 
 
@@ -572,33 +680,32 @@ local function optionStep(s, m, d, base, cost, ready, blocked, finish, route, gr
     local reserve = math.max(15, hp <= 22 and (s.executeCost or 13) or 0)
     if ww <= math.max(1500, swing or 0) then reserve = math.max(reserve, wwCost) end
     local pack = s.meleeCountLower >= 2
-    local canCleave = pack and ready(CLEAVE) and swing and s.rage >= reserve + (s.cleaveCost or 20)
+    local canCleave = pack and not seen(m, CLEAVE) and ready(CLEAVE) and swing
+        and s.rage >= reserve + (s.cleaveCost or 20)
     for _, v in ipairs(options(s, m, base, swing)) do
         if v == "WAIT" then return finish(nil, v) end
+        -- O5 checks the post-macro choice against the same native LONG
+        -- resources as the declared boss reservation.
         if v == "O5" and m.hasNextWave and known(s, "waveTtkMs") and s.waveTtkMs > 0
-            and s.waveTtkMs <= 5000 and not casting then
-            for _, r in ipairs(longResources) do
-                if resources[base] == r then
-                    for _, held in ipairs(longResources) do d.resourceMask[held] = true end
-                    d.macroMode = "HOLD"
-                    local alternative
-                    for _, key in ipairs(uses) do
-                        if ready(key) then alternative = key break end
-                    end
-                    alternative = alternative or cat(s, ready, cost, blocked, grants)
-                    if alternative == "cancel_queue" then alternative = nil end
-                    local result = finish(alternative, v)
-                    result.outcome = "HOLD"
-                    return result
-                end
+            and s.waveTtkMs <= 5000 and not casting and longResources[resources[base]] then
+            for held in pairs(longResources) do d.resourceMask[held] = true end
+            d.macroMode = "HOLD"
+            local alternative
+            for _, key in ipairs(uses) do
+                if ready(key) then alternative = key break end
             end
+            alternative = alternative or cat(s, ready, cost, blocked, grants)
+            if alternative == "cancel_queue" then alternative = nil end
+            local result = finish(alternative, v)
+            result.outcome = "HOLD"
+            return result
         elseif v == "O2" then
             local emergency = hp <= 2 or (ready(EXECUTE) and s.slamRemainingMs - s.gcd * 1000 > 300)
             if casting and (m.activeOption or emergency or base == "stop_cast" or (pack and ready(WW))) then
                 if allowed(grants, "stop_cast") and (emergency or (pack and ready(WW))) then
                     return finish("stop_cast", v)
                 end
-                return finish(nil, v, "casting", s.nowMs + 4000)
+                return finish(nil, v, "", s.nowMs + 4000)
             end
             if not casting and not pack and ready(SLAM) then
                 if base == SLAM and (ready(EXECUTE) or ready(WW)) then
@@ -609,32 +716,16 @@ local function optionStep(s, m, d, base, cost, ready, blocked, finish, route, gr
                     local projected = known(s, "projectedSlamHpPct") and s.projectedSlamHpPct or hp
                     if base == SLAM and projected <= 20 then return finish(nil, v) end
                     if base ~= SLAM and projected <= 20.5 then return finish(base, v) end
-                    return finish(SLAM, v, "casting", s.nowMs + 4000)
+                    return finish(SLAM, v, "", s.nowMs + 4000)
                 end
             end
         elseif not casting then
             if v == "O3" or v == "O3_WW_FIRST" then
                 local result = sweepingStep(s, m, v, cost, base, ready, blocked, finish, swing, canCleave, route)
                 if result then return result end
-            elseif v == "O1" and not resources[base] then
-                local filler = base == BATTLE or base == HAM or base == HS or base == CLEAVE
-                if not pack then
-                    if ww <= 750 and s.rage < wwCost + (s.heroicStrikeCost or 12) and (not base or filler) then
-                        if ready(WW) then return finish(WW, v) end
-                        return finish(nil, v)
-                    end
-                elseif ready(WW) then return finish(WW, v)
-                elseif ww <= 1500 and s.queuedSwing ~= "KEEP" and s.queueActive ~= false and swing
-                    and s.rage < reserve + (s.queuedSwing == "CLEAVE" and (s.cleaveCost or 20)
-                        or (s.heroicStrikeCost or 12)) then
-                    if allowed(grants, "cancel_queue") then return finish("cancel_queue", v) end
-                    return finish(nil, v)
-                elseif ww <= 1500 and (filler or base == SLAM) then
-                    if ready(BERSERKER) then return finish(BERSERKER, v) end
-                    if base == BATTLE or base == SLAM or base == HAM or not canCleave then
-                        return finish(nil, v)
-                    end
-                elseif canCleave and (not base or filler) then return finish(CLEAVE, v) end
+            elseif v == "O1" then
+                local result = queueStep(s, m, base, ready, finish, grants, swing, ww, wwCost, pack, reserve, canCleave)
+                if result then return result end
             elseif v == "O4" and policy.allow_o4 and pack and hp > 20 and not ready(WW)
                 and not resources[base] and known(s, "o4Target") and validTarget(s.o4Target)
                 and s.o4ReturnVisible and s.o4InRange
@@ -647,17 +738,36 @@ local function optionStep(s, m, d, base, cost, ready, blocked, finish, route, gr
     return finish(base)
 end
 
-local function macro(s, m, route, mask, ready, blocked)
+local function macro(s, m, route, grants, mask, ready, blocked)
     local casting = s.slamRemainingMs > 0
-    local opener = policy.s5_opener_stance_first and s.meleeCountLower == 1 and s.inCombat
-        and not casting and s.combatAgeMsKnown and s.combatAgeMs < 10000
-        and known(s, "targetIsConfirmedBoss") and s.targetIsConfirmedBoss
-    if opener then
-        if s.stance ~= 2458 or s.rage > 55 then mask.mighty_rage_potion = true end
-        if s.stance ~= 2458 or s.rage > 80 then mask.bloodrage = true end
-        if s.stance ~= 2458 then mask.death_wish = true end
+    local age, windows = s.nowMs - m.waveStartMs, policy.macro_windows_ms
+    local universal = policy.macro_template == "UNIVERSAL_TRACK_A_V2"
+    local save = policy.declared_route_template == "SAVE_LONG_FOR_BOSS"
+        and (route.routeMode or grants.routeMode) == "save_long_for_boss"
+    local confirmed = known(s, "targetIsConfirmedBoss") and s.targetIsConfirmedBoss == true
+    local visibleBoss = confirmed or (known(s, "activeBossPresent") and s.activeBossPresent == true)
+    local boss = visibleBoss or s.targetIsCatBossLike == true
+    local single = s.meleeCountLower == 1 and s.meleeCountUpperKnown and s.meleeCountUpper == 1
+    local battle = universal and single and s.stance == 2457 and not m.openerDone
+        and m.waveClockKnown and age >= 0 and age <= windows.battle_opener
+    local s5 = policy.s5_opener_stance_first and confirmed and single and s.inCombat
+        and m.waveClockKnown and age >= 0 and age < windows.s5_opener and not m.openerDone
+    if battle or s5 then mask.bloodrage, mask.mighty_rage_potion = true, true end
+    if s5 then mask.death_wish = true end
+    local late = universal and m.hasNextWave and not boss and known(s, "waveTtkMs")
+        and s.waveTtkMs > 0 and s.waveTtkMs <= windows.late_trash
+    local pack = universal and s.meleeCountLower >= 3
+        and (not boss or (m.waveClockKnown and age >= 0 and age <= windows.boss_pack))
+    local uses = {}
+    -- Ordered native nominations. A hold masks the resource in both the
+    -- expert and its options, even when no other resource is usable.
+    for _, r in ipairs(macroPriority) do
+        if (save and longResources[r] and not visibleBoss) or (late and routeBurst[r]) then
+            mask[r] = true
+        elseif not casting and ((save and longResources[r] and visibleBoss) or (pack and packBurst[r])) then
+            table.insert(uses, actionKeys[r])
+        end
     end
-    local uses, age = {}, s.nowMs - m.waveStartMs
     for _, rule in ipairs(policy.macro_rules) do
         local r = rule.resource
         if not blocked(r) and (not rule.route or rule.route == route.id)
@@ -671,11 +781,11 @@ local function macro(s, m, route, mask, ready, blocked)
             end
         end
     end
-    if opener and ready(BERSERKER) then return BERSERKER, uses end
+    if (battle or s5) and not casting and ready(BERSERKER) then return BERSERKER, uses end
     for _, key in ipairs(uses) do
         if ready(key) then return key, uses end
     end
-    return nil, uses
+    return nil, uses, pack and not casting and not blocked("sweeping_strikes")
 end
 
 
@@ -699,7 +809,7 @@ function A.Resolve(snapshot, memory, permissions)
     end
     local press = s.pressId or s.decisionId or s.nowMs
     if press ~= m.pressId then m.pressId, m.seenActions = press, {} end
-    m.hasNextWave = route.hasNextWave == true
+    m.hasNextWave = route.hasNextWave == true or (route.hasNextWave == nil and grants.hasNextWave == true)
     local complete, missing = A.RequiredObservationsKnown(s)
     if not complete then
         d.delegateReason = "unknown_" .. missing
@@ -761,22 +871,23 @@ function A.Resolve(snapshot, memory, permissions)
                 variant = d.optionVariant, phase = phase or "exit", deadline = deadline or 0,
                 resource = resources[action] or false, lockMs = locks[action] or 0,
             }
-        elseif (variant == "O2" or variant == "O5") and not phase then
-            -- A terminal wait is acknowledged without a native receipt.
-            exitOption(m, s.nowMs)
-        elseif variant == "O2" and not m.activeOption then
-            m.activeOption, m.optionPhase = variant, phase
-            m.optionEnteredMs, m.optionDeadlineMs = s.nowMs, deadline
+        elseif variant then
+            advanceOption(m, variant, phase, s.nowMs, deadline)
         end
         return d
     end
     if s.physicalRetargetKnown and s.physicalRetarget then return finish(base) end
-    local use, uses = macro(s, m, route, mask, ready, blocked)
+    local use, uses, prep = macro(s, m, route, grants, mask, ready, blocked)
     if use then
         d.macroMode, base = "USE", use
     elseif next(mask) then
         d.macroMode = "HOLD"
         base = cat(s, ready, cost, blocked, grants)
+    end
+    if not base and prep and s.sweepingStrikesCooldownKnown and s.sweepingStrikesCooldown == 0
+        and s.sweepingActiveKnown and not s.sweepingActive then
+        if ready(BATTLE) then base = BATTLE
+        elseif s.stance == 2457 and s.inCombat and s.rage < cost and ready(BR) then base = BR end
     end
     -- HOLD only removes its named resources. Options see the same
     -- remaining approvals and vetoes as the masked Cat chooser.

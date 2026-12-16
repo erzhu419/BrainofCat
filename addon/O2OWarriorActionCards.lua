@@ -4,26 +4,33 @@
 local brain = BrainOfCat.PolicyBrain
 
 -- Use Cat2's clear/restore sequence only for a currently bound HS or Cleave.
--- ProbeQueuedSwing rechecks cached identities and recognizes every rank.
+-- The third result records target mutation independently of success.
 function brain.CancelQueuedSwing(expectedKind, expectedGUID)
     local before, known = brain.ProbeQueuedSwing()
     if not known or (before ~= "HEROIC_STRIKE" and before ~= "CLEAVE")
         or (expectedKind and before ~= expectedKind)
         or type(UnitExists) ~= "function" or type(ClearTarget) ~= "function"
         or type(TargetUnit) ~= "function" then
-        return false, before
+        return false, before, false
     end
     local exists, guid = UnitExists("target")
     if not exists or exists == 0 or not guid or guid == "" or (expectedGUID and expectedGUID ~= guid) then
-        return false, before
+        return false, before, false
     end
-    ClearTarget()
-    TargetUnit(guid)
-    local after, observed = brain.ProbeQueuedSwing()
-    if not observed or after ~= "KEEP" then return false, after end
-    local _, restored = UnitExists("target")
-    if restored == guid and type(Cat2.StartAttack) == "function" then Cat2.StartAttack() end
-    return true, after
+    local cleared = pcall(ClearTarget)
+    brain.InvalidateTarget()
+    local targeted = pcall(TargetUnit, guid)
+    local probed, after, observed = pcall(brain.ProbeQueuedSwing)
+    local checked, present, restored = pcall(UnitExists, "target")
+    if not probed then after = "UNKNOWN" end
+    if not targeted or not checked or not present or present == 0 or restored ~= guid then
+        return false, after, true, "target_not_restored"
+    end
+    if not cleared or not observed or after ~= "NONE" then
+        return false, after, true, "queue_not_cleared"
+    end
+    if type(Cat2.StartAttack) == "function" then pcall(Cat2.StartAttack) end
+    return true, after, true
 end
 
 local cancelQueueCard = {
@@ -32,6 +39,7 @@ local cancelQueueCard = {
     description = "供 O2O 策略取消当前英勇打击/顺劈斩队列",
     details = "按缓存动作栏确认英勇打击或顺劈斩后取消队列，并恢复原目标。",
     sort = 93,
+    canStopSequence = true,
     category = "class",
     classes = {
         WARRIOR = 2,
@@ -44,14 +52,11 @@ local cancelQueueCard = {
 function cancelQueueCard.RefreshRuntimeData()
 end
 
-function cancelQueueCard.Execute()
-    if type(brain.ProbeQueuedSwing) == "function" then
-        brain.CancelQueuedSwing()
-    elseif type(Cat2.WarriorCancelHeroic) == "function" then
-        -- Legacy Runtime without an action-bar cache.
-        Cat2.WarriorCancelHeroic()
-    end
-    return false
+function cancelQueueCard.Execute(context)
+    local info = context and context.playerInformation or Cat2.PlayerInformation
+    local player = info and info.temporary
+    local _, _, mutated = brain.CancelQueuedSwing(nil, player and player.targetGUID)
+    return mutated
 end
 
 Cat2.RegisterCard(cancelQueueCard)

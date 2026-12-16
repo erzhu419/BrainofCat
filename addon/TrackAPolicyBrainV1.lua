@@ -14,6 +14,16 @@ local consumables = {
     [10646] = "item.goblin_sapper_charge",
     [13442] = "item.mighty_rage_potion",
 }
+-- Native effect IDs and personal cooldowns. A trinket's shared lock can
+-- start without that trinket having been activated.
+local itemSpells = {
+    [12450] = 16322, [10646] = 13241, [13442] = 17528,
+    [21670] = 26480, [22954] = 28866, [20130] = 24427,
+    [23041] = 28777, [21180] = 25891, [23570] = 29602,
+}
+local personal = {[12450] = 60, [10646] = 300, [13442] = 120}
+for id, clock in pairs(trinkets) do personal[id] = clock[1] end
+local itemReadyAt = {}
 
 local function itemId(api, owner, slot)
     if type(api) ~= "function" then return nil end
@@ -58,7 +68,7 @@ local function bagLocations()
 end
 
 local function consumableReady(id, loc, now)
-    if not loc then return false end
+    if not loc or now < (itemReadyAt[id] or 0) then return false end
     if itemId(GetContainerItemLink, loc[1], loc[2]) ~= id then
         locations = nil
         return false
@@ -80,7 +90,7 @@ function A.ObserveCapabilities(state, context)
         if clock and clock[2] > 0 and duration == clock[1] then
             lock = math.max(lock, (start + clock[2]) * 1000)
         end
-        s.actionReady["trinket." .. slot] = clock ~= nil and ready
+        s.actionReady["trinket." .. slot] = clock ~= nil and ready and now >= (itemReadyAt[id] or 0)
     end
     if lock > now * 1000 then
         s.trinketLockUntilMs = lock
@@ -118,6 +128,71 @@ local spells = {
     ["warrior.whirlwind"] = {"旋风斩", "Whirlwind"},
 }
 
+-- Count all stacks for a submitted consumable. A moved stack, locked slot
+-- or failed bag scan does not establish a decrement.
+local function inventoryCount(id)
+    if type(GetItemCount) == "function" then
+        local ok, count = pcall(GetItemCount, id)
+        if ok and type(count) == "number" and count >= 0 then return count end
+    end
+    if type(GetContainerItemInfo) ~= "function" or type(GetContainerNumSlots) ~= "function"
+        or type(GetContainerItemLink) ~= "function" then return nil end
+    local total = 0
+    for bag = 0, 4 do
+        local ok, slots = pcall(GetContainerNumSlots, bag)
+        if not ok or type(slots) ~= "number" or slots < 0 then return nil end
+        for slot = 1, slots do
+            local read, link = pcall(GetContainerItemLink, bag, slot)
+            if not read or (link and type(link) ~= "string") then return nil end
+            if link then
+                local _, _, found = string.find(link, "item:([0-9]+)")
+                if not found then return nil end
+                if tonumber(found) == id then
+                    local valid, texture, count, locked = pcall(GetContainerItemInfo, bag, slot)
+                    if not valid or locked == 1 or locked == true or type(count) ~= "number"
+                        or count <= 0 then return nil end
+                    total = total + count
+                end
+            end
+        end
+    end
+    return total
+end
+
+-- Arm before entering the API, so synchronous and asynchronous events
+-- refer to the same pending proposal. No return value proves acceptance.
+local function armItem(request, id, bag, slot, count)
+    local pending = request.pending
+    if not pending or not brain.ValidateLiveAction(request.state, request.context, request.action) then
+        request.rejectionReason = "item_state_changed"
+        return false
+    end
+    local now = GetTime()
+    pending.submittedAtMs = math.floor(now * 1000 + 0.5)
+    pending.item = {
+        id = id, bag = bag, slot = slot, submittedAt = now, count = count,
+    }
+    return true
+end
+
+local function itemEvidence(pending)
+    local item, now = pending.item, GetTime()
+    if not item or now < item.submittedAt then return nil end
+    local api, link, owner = GetInventoryItemCooldown, GetInventoryItemLink, "player"
+    if item.bag then api, link, owner = GetContainerItemCooldown, GetContainerItemLink, item.bag end
+    if type(api) == "function" and itemId(link, owner, item.slot) == item.id then
+        local ok, start, duration = pcall(api, owner, item.slot)
+        if ok and type(start) == "number" and type(duration) == "number"
+            and start > 0 and start >= item.submittedAt and start <= now and duration > 0
+            and (item.bag or duration == personal[item.id]) then return "item_cooldown" end
+    end
+    if item.count and item.count > 0 then
+        local current = inventoryCount(item.id)
+        if current and current < item.count then return "item_count" end
+    end
+    return nil
+end
+
 -- Runtime already records spell, cast control and target sinks. Item calls
 -- are made directly here so they need no temporary global API replacements.
 local function useItem(request)
@@ -126,20 +201,24 @@ local function useItem(request)
     local slot = key == "trinket.13" and 13 or key == "trinket.14" and 14
     if slot then
         local id = state.equipped and state.equipped[tostring(slot)]
-        if trinkets[id] and itemId(GetInventoryItemLink, "player", slot) == id
+        if trinkets[id] and GetTime() >= (itemReadyAt[id] or 0)
+            and itemId(GetInventoryItemLink, "player", slot) == id
             and cooldown(GetInventoryItemCooldown, "player", slot, GetTime())
-            and type(UseInventoryItem) == "function" then
-            UseInventoryItem(slot)
+            and type(UseInventoryItem) == "function" and armItem(request, id, nil, slot) then
             request.item = {api = "UseInventoryItem", args = {arg1 = slot, itemId = id}}
+            UseInventoryItem(slot)
         end
         return
     end
     local loc = state.itemLocations and state.itemLocations[key]
     for id, action in pairs(consumables) do
-        if key == action and type(UseContainerItem) == "function"
-            and consumableReady(id, loc, GetTime()) then
-            UseContainerItem(loc[1], loc[2])
+        if key == action and loc and type(UseContainerItem) == "function" then
+            local count = inventoryCount(id)
+            if not consumableReady(id, loc, GetTime())
+                or not armItem(request, id, loc[1], loc[2], count) then return end
             request.item = {api = "UseContainerItem", args = {arg1 = loc[1], arg2 = loc[2], itemId = id}}
+            UseContainerItem(loc[1], loc[2])
+            return
         end
     end
 end
@@ -158,9 +237,9 @@ local function dispatch(request)
     elseif key == "stop_cast" and type(SpellStopCasting) == "function" then
         SpellStopCasting()
     elseif key == "cancel_queue" then
-        local cleared, after = brain.CancelQueuedSwing(state.queuedSwing, state.targetGUID)
-        request.queueAfter = after
-        if not cleared then request.rejectionReason = "queue_not_cleared" end
+        local cleared, after, mutated, reason = brain.CancelQueuedSwing(state.queuedSwing, state.targetGUID)
+        request.queueAfter, request.targetMutated = after, mutated
+        if not cleared then request.rejectionReason = reason or "queue_not_cleared" end
     elseif string.sub(key, 1, 7) == "target:" then
         local unit = string.sub(key, 8)
         if ((state.physicalRetargetKnown and state.physicalRetarget == key) or state.o4Target == key)
@@ -188,7 +267,7 @@ local function register(key, suffix)
             if not request or request.context ~= context or request.card ~= id or request.used then
                 return false
             end
-            local valid, track, reason = brain.ValidateDecisionState(request.state, context)
+            local valid, track, reason = brain.ValidateLiveAction(request.state, context, request.action)
             if not valid then
                 request.invalidTrack, request.rejectionReason = track, reason or "invalid_snapshot"
                 return false
@@ -198,6 +277,7 @@ local function register(key, suffix)
             end
             request.used = true
             dispatch(request)
+            if request.targetMutated then return true end
             if request.rejectionReason then return false end
             return request.channel == "gcd" or request.channel == "control" or request.channel == "target"
         end,
@@ -235,6 +315,10 @@ function A.AsProposal(decision)
 end
 
 local function matches(request, sink)
+    if sink.api == "CastShapeshiftForm" then
+        return (request.action == "warrior.battle_stance" and sink.args.arg1 == 1)
+            or (request.action == "warrior.berserker_stance" and sink.args.arg1 == 3)
+    end
     if request.spell then
         return (sink.api == "CastSpellByName" or sink.api == "QueueSpellByName")
             and sink.args.arg1 == request.spell
@@ -245,7 +329,7 @@ local function matches(request, sink)
         and request.action == "target:" .. tostring(sink.args.arg1))
 end
 
--- Only the live card owns tentative memory and synchronous receipts.
+-- Only the live card owns tentative memory and pending receipts.
 local memory, lastTrack, receipt
 
 function A.Submit(context, proposal, decision, decisionId, state)
@@ -263,7 +347,7 @@ function A.Submit(context, proposal, decision, decisionId, state)
     local generation = brain.slamEventGeneration
     active = request
     local ok, stopped, attempts, err, sinks, rejected =
-        pcall(brain.ExecuteProposal, context, proposal, decisionId, request.state)
+        pcall(brain.ExecuteProposal, context, proposal, decisionId, request.state, request.action)
     active = nil
     if not ok then return false, {}, tostring(stopped), {}, false end
     if rejected then request.rejectionReason = rejected end
@@ -276,9 +360,13 @@ function A.Submit(context, proposal, decision, decisionId, state)
     for i = 1, table.getn(sinks) do
         if request.used and not request.rejectionReason and matches(request, sinks[i]) then submitted = true end
     end
-    -- A bare SPELLCAST_FAILED before START has no identity for the passive
-    -- observer. The synchronous receipt ties it to this specific submission.
-    if submitted and not err and request.action == "warrior.slam" and generation == brain.slamEventGeneration then
+    if submitted and not err and request.action == "cancel_queue" then
+        -- The post-clear queue and GUID were verified together. The old
+        -- target epoch is already invalid and cannot confirm on a later tick.
+        A.OnReceipt(decision.proposalId, request.action, true, "queue_cleared")
+    elseif submitted and not err and request.action == "warrior.slam" and generation == brain.slamEventGeneration then
+        -- A bare SPELLCAST_FAILED before START has no passive identity.
+        -- The synchronous receipt ties it to this specific submission.
         local observed = receipt and receipt.accepted == false and "SPELLCAST_FAILED" or "PENDING"
         brain.OnSlamCastEvent(observed, "Slam", nil, request.state.targetGUID, "player")
     elseif submitted and not err and request.action == "stop_cast"
@@ -298,14 +386,44 @@ end
 function A.OnReceipt(proposalId, action, accepted, reason)
     local pending = memory and memory.pendingProposal
     if not pending or pending.proposalId ~= proposalId or pending.action ~= action
-        or receipt or type(accepted) ~= "boolean" then return false end
+        or type(accepted) ~= "boolean" then return false end
+    if receipt then
+        -- A delayed event can belong to a previous attempt. Only evidence
+        -- of use since this submission can supersede an untagged failure.
+        local observed = pending.item and accepted and (reason == "item_cooldown" or reason == "item_count")
+        local failed = not receipt.accepted and (receipt.reason == "item_cast" or receipt.reason == "SPELL_FAILED_SELF")
+        if not observed or not failed then return false end
+    end
     receipt = {proposalId = proposalId, action = action, accepted = accepted, reason = reason}
     return true
 end
 
--- Match only local receipts inside the active card's synchronous
--- call. Later unscoped casts could belong to another press. They need a
--- proposal ID or independent queue, stance, cast or cooldown evidence.
+local function confirmItem(pending)
+    if receipt and receipt.accepted then return false end
+    local evidence = itemEvidence(pending)
+    if not evidence then return false end
+    return A.OnReceipt(pending.proposalId, pending.action, true, evidence)
+end
+
+-- Match against the submitted item, even if its slot has since changed.
+local function itemEvent(pending)
+    local item = pending.item
+    local age = GetTime() - item.submittedAt
+    if age < 0 or age >= 1.5 then return false end
+    if event == "SPELL_FAILED_SELF" and tonumber(arg1) == itemSpells[item.id] then
+        return A.OnReceipt(pending.proposalId, pending.action, false, event)
+    end
+    if event ~= "SPELL_CAST_EVENT" or (arg1 ~= 1 and arg1 ~= 0) then return false end
+    local spell, id = tonumber(arg2) or 0, tonumber(arg5) or 0
+    if (spell == 0 and id == 0) or (spell ~= 0 and spell ~= itemSpells[item.id])
+        or (id ~= 0 and id ~= item.id) then return false end
+    if arg1 == 0 then return A.OnReceipt(pending.proposalId, pending.action, false, "item_cast") end
+    -- Nampower fires before transmission. Leave the proposal pending and
+    -- rejectable unless a cooldown or inventory decrement confirms use.
+    return confirmItem(pending)
+end
+
+-- Untagged non-item casts can only be bound inside the synchronous call.
 local spellActions = {
     [12328] = "warrior.death_wish", [1719] = "warrior.recklessness",
     [18499] = "warrior.berserker_rage", [12292] = "warrior.sweeping_strikes",
@@ -321,18 +439,17 @@ for _, name in ipairs({"SPELL_CAST_EVENT", "SPELL_FAILED_SELF", "SPELLCAST_FAILE
     pcall(receiptFrame.RegisterEvent, receiptFrame, name)
 end
 receiptFrame:SetScript("OnEvent", function()
-    if not active or not active.used or not memory or not memory.pendingProposal then return end
+    local pending = memory and memory.pendingProposal
+    if not pending then return end
+    if pending.item then return itemEvent(pending) end
+    if not active or not active.used then return end
     local key = active.action
     local accepted, reason = false, event
     if event == "SPELL_CAST_EVENT" then
         if arg4 and arg4 ~= "" and active.state.targetGUID and arg4 ~= active.state.targetGUID
             and (key == "warrior.execute" or key == "warrior.slam" or key == "warrior.overpower"
                 or key == "warrior.hamstring") then return end
-        local itemId = tonumber(arg5)
-        local slot = key == "trinket.13" and "13" or key == "trinket.14" and "14"
-        local matched = spellActions[tonumber(arg2)] == key or consumables[itemId] == key
-            or (slot and itemId and active.state.equipped and active.state.equipped[slot] == itemId)
-        if not matched or (arg1 ~= 1 and arg1 ~= 0) then return end
+        if spellActions[tonumber(arg2)] ~= key or (arg1 ~= 1 and arg1 ~= 0) then return end
         accepted, reason = arg1 == 1, "client_cast"
     else
         if key ~= "warrior.slam" then return end
@@ -361,22 +478,60 @@ function A.ObserveTrack(track, pairing)
     lastTrack = track
 end
 
+local function acceptItem(item)
+    itemReadyAt[item.id] = item.submittedAt + personal[item.id]
+end
+
 function A.Decide(state, context, pairing)
     memory = memory or A.NewMemory()
-    local observation = state
-    if memory.pendingProposal and (receipt or context.trackAReceipt) then
+    local pending, observation = memory.pendingProposal, state
+    if pending and pending.item then confirmItem(pending) end
+    if pending and (receipt or context.trackAReceipt) then
         observation = brain.CopyState(state)
         observation.receipt = receipt or context.trackAReceipt
     end
     receipt = nil
-    -- Keep the previous submission's result even if this press delegates.
-    -- Only an unresolved proposal can block the current decision.
+    local previous = memory
     memory, pairing.receipt, pairing.rejectionReason = A.Reconcile(memory, observation)
-    return A.Resolve(state, memory, context.trackAPermissions)
+    if pending and pending.item then
+        -- A verified self-item receipt survives the inventory epoch change
+        -- caused by consumption. Reconcile the new epoch after committing.
+        local result = observation.receipt
+        if pairing.receipt == "expired" and result and result.accepted == true
+            and state.nowMs >= pending.submittedAtMs then
+            local committed = A.Commit(previous, result.proposalId, result)
+            if not committed.pendingProposal then
+                memory = A.Reconcile(committed, state)
+                pairing.receipt, pairing.rejectionReason = "accepted", nil
+            end
+        end
+        if pairing.receipt == "accepted" then
+            acceptItem(pending.item)
+            -- This press can predate the inventory or cooldown update.
+            if pending.item.bag then
+                observation.actionReady[pending.action] = false
+            else
+                for slot = 13, 14 do
+                    if observation.equipped[tostring(slot)] == pending.item.id then
+                        observation.actionReady["trinket." .. slot] = false
+                    end
+                end
+            end
+        end
+    end
+    if pending and not memory.pendingProposal then
+        pairing.resolvedProposalId, pairing.resolvedStatus = pending.proposalId, pairing.receipt
+        pairing.resolvedReason = pairing.rejectionReason
+    end
+    return A.Resolve(observation, memory, context.trackAPermissions)
 end
 
+local lastSubmittedPress
 function A.ExecuteDecision(context, state, proposal, pairing)
     local d = pairing.decision
+    -- A repeated Cat2 evaluation of the same hardware press cannot submit
+    -- a second action, even after a synchronous receipt or failed restore.
+    if state.pressId and state.pressId == lastSubmittedPress then return true, {}, nil end
     if not d.action then
         -- An option wait completes this substep without a cast receipt.
         if d.optionVariant then memory = d.nextMemory end
@@ -389,10 +544,12 @@ function A.ExecuteDecision(context, state, proposal, pairing)
     local _, attempts, err, sinks, submitted, request =
         A.Submit(context, proposal, d, pairing.decisionId, state)
     pairing.sinkActions = sinks
+    if table.getn(sinks) > 0 or (request and request.targetMutated) then lastSubmittedPress = state.pressId end
     pairing.queueAfter = request and request.queueAfter
     if submitted and not err then
         pairing.receipt, pairing.submittedAction, pairing.rejectionReason = "pending", d.action, nil
         if receipt then
+            if receipt.accepted and request.pending.item then acceptItem(request.pending.item) end
             memory = A.Commit(memory, d.proposalId, receipt)
             pairing.receipt = receipt.accepted and "accepted" or "rejected"
             if not receipt.accepted then pairing.rejectionReason = receipt.reason end
@@ -406,9 +563,8 @@ function A.ExecuteDecision(context, state, proposal, pairing)
         pairing.receipt = "rejected"
         pairing.rejectionReason = err or (request and request.rejectionReason) or "no_matching_sink"
         if request and request.invalidTrack then A.ObserveTrack(request.invalidTrack, pairing) end
-        if d.action == "cancel_queue" or (request and request.rejectionReason) then
-            return false, attempts, err
-        end
+        -- Even a rejected restore consumes this press once ClearTarget ran.
+        return table.getn(sinks) > 0 or (request and request.targetMutated == true), attempts, err
     end
     -- The Cat2 stop bit controls sequence traversal, never acceptance.
     return true, attempts, err

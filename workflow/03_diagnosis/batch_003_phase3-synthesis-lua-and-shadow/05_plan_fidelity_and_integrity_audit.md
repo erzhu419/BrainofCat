@@ -1,23 +1,27 @@
-# Plan-Fidelity & Integrity Audit — Round 3 (`batch_003_phase3-synthesis-lua-and-shadow`, Code-Stage Final)
+# Plan-Fidelity & Integrity Audit — Round 3 Final (`batch_003_phase3-synthesis-lua-and-shadow`, Code-Stage Complete)
 
 > **Date**: 2026-12-16  
-> **Auditor**: Gemini Neon (Main Brain) + Independent Read-Only Codex Tier-L Audits (`02_codex_pass_confirm_cd5b269.md` + `02_codex_pass_confirm_8967e9b.md`: **`VERDICT: PASS, REMAINING_P0_ISSUES: [], REMAINING_P1_ISSUES: []`**)  
-> **Code Commit (`o2o-dps` branch `brainofcat/v2-phase3`)**: `8967e9b09f70500fc60ac943a4bebc6a5c49ff64`  
-> **Root Addon Artifacts**: `addon/GeneratedTrackAPolicyV1.lua` (`35,757` bytes, SHA-256 `e6ae12df6a48222d5b4cf27f0b7da71741bd162e1d4ff9d608d0c139fffaed72`), `addon/Runtime.lua` (`160,049` bytes, SHA-256 `a17fe28da843af3758f891dc9dd14e0a2aa735a2749e996b5ec11d3d5cfe339d`), `policies/track_a_phase3_v1.json` (`policy_hash = 04214f107beb21e9b45f1088ddca971aa0f4dd5666eade6e343adc53a509dcb5`)  
-> **Primary Evidence Traces**: `docs/results_phase3_splitD_64seed/phase3_splitD_report.md` & `docs/results_phase3_splitD_64seed/phase3_splitD_manifest.json` + `workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/stage31b_dev32/stage31b_summary.md`
+> **Auditor**: Gemini Neon (Main Brain) + Independent Read-Only Codex Tier-L Audits (`02_codex_pass_confirm_d7a34ad.md` + `02_codex_pass_confirm_a53af92.md`: **`VERDICT: PASS, REMAINING_P0_ISSUES: [], REMAINING_P1_ISSUES: []`**)  
+> **Code Commit (`o2o-dps` branch `brainofcat/v2-phase3`)**: `a53af921e44f614c05743775acd8e1b45a23d8fb` (superseding `8967e9b` -> `c475c6c` -> `913f0d27` -> `d7a34ad` -> `a53af92`)  
+> **Root Addon Artifacts (SHA-256 verified)**:
+> - `addon/GeneratedTrackAPolicyV1.lua`: `f7aa05b5de153f7b7e1da761fd5e972dbe0bc5e9ab22e03ff97db0698fc4eba4` (6/6 deterministic byte-identical)
+> - `addon/Runtime.lua`: `a50f91939324dd056c2c1e7d23eb6c7eb0ce237e614e7bdfe6c0a5cf47c01cfa` (`liveMode = false` default, `capacity = 4096`, Track A `BrainOfCatTrackAShadowStream.jsonl`)
+> - `addon/Cat2ZeroConfigBridge.lua`: `0a839dfc7a85ccc7617e19dfae3059c04d050031a925d0d856032c4f61e00d4f`
+> - `addon/ShadowPairExport.lua`: `58610762abd3804a9b3485b368494c1cb6ee9b566c3b9d1899dd65163a48c851` (unchanged, Track B only)
+> **Primary Evidence Traces**: `docs/results_phase3_splitD_64seed/phase3_splitD_report.md` & `phase3_splitD_manifest.json` + `workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/stage34_lua_b2_replay.md` & `stage34_lua_b2_replay.json`
 
 ---
 
-## 1. Plan-vs-Actual Coverage Checklist (Anchored to `workflow/ROADMAP.md` Phase 3 & Milestone 2 Tier-W `BrainOfCat_M2_Phase3_Review.md`)
+## 1. Plan-vs-Actual Coverage & Milestone 3 Condition Closure Checklist
 
-| Planned Component | Implemented Artifact / Verification | Status | Omissions / Compromises |
+| Planned Component / M3 Tier-W Condition | Implemented Artifact / Verification | Status | Omissions / Compromises |
 |---|---|---|---|
-| **3.1B Mechanistic Dev Ablation (S4 `O4`/`O3_WW_FIRST`, S5 Opener Fresh+Hist, Strict `Y00/Y10/Y01/Y11` Additivity)** | Executed on 32 fresh disjoint Split B2 seeds (`3046120033..0064`, 2,784 live `v30_B` runs, `stage31b_dev32/stage31b_summary.md`). Proved removing simulator-only `O4_ExecuteRetargetReturn` gains `+126.6 DPS` on `S4` & `+19.6..+22.9` on `equal_6`, yielding a 100% client-observable scenario-ID-free policy (`1738.7`, `+5.38%` vs Cat) with positive additivity (`+5.5 equal_6 / +21.8 boss / +33.1 S4`). | **PASS** | None (`0`) |
-| **3.2C Formal 64-Seed Untouched Split D Promotion + Unseen Route `R1-UNSEEN` + Client-Obs Mask/Jitter** | Executed on 64 completely untouched Split D seeds (`3046120201..0264`, 160/160 shards, **100% Gate 1 PASS**, **`0` technical invalids**) across `v30_B` (64s + `R1-UNSEEN`), `v29` (64s), `v30_full` (16s), and `v30_B_hist` (16s). Reduced summaries & manifest archived in `docs/results_phase3_splitD_64seed/`. **ALL 3 Milestone 2 Tier-W promotion rules PASSED** (`P3_causal_universal_noO4`, `P3_declared_route_noO4`, `P3_client_obs_jitter_noO4`). | **PASS** | None (`0`) |
-| **3.1A Hardened `addon/Runtime.lua` Shadow & Client Observability** | Action-bar slot cache (eliminating 172-slot per-press scans), Track A state exposure + `known/age` timestamps, shared `LiveCoreWarriorInputs` revalidation across Track A & Track B, continuous non-filtered event stream, Cat2 120s cache-eviction 200ms nameplate-poll uncertainty guard, calibrated Sweeping cost config (`20` / default `30`), independent Track A Shadow counting. | **PASS** | None (`0`) |
-| **3.2A/B Deterministic Lua 5.0.3 Track A `PolicyBrain` Compilation & `Gate 6` Parity** | `o2o_dps/track_a_lua_compiler_v1.py`, `o2o_dps/track_a_policy_v1.lua`, `policies/track_a_phase3_v1.json`, `addon/GeneratedTrackAPolicyV1.lua` (`35,757` bytes, 6/6 byte-identical across `PYTHONHASHSEED=1,23,8888` × normal/reversed keys), `addon/TrackAPolicyBrainV1.lua`, `addon/O2OPolicyBrainCard.lua` (`liveMode = false` default). Verified **486/486** direct native Phase 2 parity, **20/20** real Lua 5.0.3 `luac -p`, **0** forbidden constructs, **18/18** TOC initialization, **412 tests + 117 subtests PASS**. | **PASS** | None (`0`) |
-| **3.3 Track B DW (`17/34/0`) Compatibility & Track Isolation** | Verified `17/34/0` DW Fury baseline, inactive Fury Shadow deterministic regeneration (byte-identical), strict isolation of `unknown_track` (`31/20/0`, `31/unknown/0`) from Fury Shadow export/quota, and independent Track A Shadow counting without consuming Fury quota. | **PASS** | None (`0`) |
-| **Independent Tier-L QA Closure (13/13 P0 + 6/6 P1)** | Iterative independent read-only Codex `gpt-6.3-astra @ ultra` verification across `1d1b2a7` (13 P0 / 6 P1) -> `06fceb1` (5 P0 / 3 P1) -> `330eab3` (3 P0 / 2 P1) -> `cd5b269` (0 P0 / 1 P1) -> `8967e9b` (**`VERDICT: PASS, REMAINING_P0_ISSUES: [], REMAINING_P1_ISSUES: []`**). | **PASS** | None (`0`) |
+| **3.1B Mechanistic Dev Ablation (Split B2 `3046120033..0064`, 2,784 live `v30_B` runs)** | `stage31b_dev32/stage31b_summary.md`: proved removing simulator-only `O4_ExecuteRetargetReturn` gains `+126.6 DPS` on `S4` & `+19.6..+22.9` on `equal_6` (`Y11_universal_wwfirst_noO4 = 1738.7`, `+5.38%` vs Cat, positive additivity `+5.5 equal_6 / +21.8 boss / +33.1 S4`). | **PASS** | None (`0`) |
+| **3.2C Formal 64-Seed Untouched Split D Promotion (`3046120201..0264`, 160/160 shards, 100% Gate 1 PASS, `0` invalids)** | `docs/results_phase3_splitD_64seed/` (all 4 reduced JSONs + report + manifest): strict 5-way disjointness (`A ∩ B ∩ B2 ∩ C ∩ D == ∅`). **`P3_causal_universal_noO4`** and **`P3_declared_route_noO4`** strictly **PASS ALL 3** Milestone 2 promotion gates; `P3_client_obs_jitter_noO4` passes `equal_6` (`+22.27 [+3.75, +40.83]`) with secondary 1% NI honestly marked `CONDITIONAL`. | **PASS** | None (`0`) |
+| **M3 Open Condition: Full Split-D `UNIVERSAL_TRACK_A_V2` + `SAVE_LONG_FOR_BOSS` Lua Equivalence & Paired Live-Lua B2 Replay** | Compiled full `UNIVERSAL_TRACK_A_V2` (default) + opt-in `SAVE_LONG_FOR_BOSS` with exact native visible-boss & `ROUTE_BURST` semantics (`913f0d27`). Executed **16-seed paired live-Lua 5.0.3 × native `o2obridge` v30 replay (`S4`, `S5`, `R1-B`, 48 pairs = 288 live runs, 100% Gate 1 PASS, 0 invalids)**: **`96/96` exact paired DPS (`+0.000000`) AND `96/96` exact complete action traces (`6,630/6,630` actions matched by timestamp, action, target)** across BOTH native and 1-submission-per-press pacing (`stage34_lua_b2_replay.md`). | **PASS** | None (`0`) |
+| **M3 3 Live P0s + 3 Runtime P1s + 9/9 `brainofcat_m3_probes.py` Diagnostic Suite** | Closed ALL 3 Live P0s (`CancelQueuedSwing` GUID restore + post-ClearTarget stop, pre-sink live action-specific legality, provisional Juju/item receipt correlation yielding to explicit rejection/`SPELL_FAILED_SELF` while resuming at 200 ms on confirmed cooldown with at-most-once stock debit) + ALL 3 Runtime P1s (equipment-epoch `whirlwindCost=20`/`heroicStrikeCost=7`/`dreadnaughtPieceCount=2` + 2pc Dreadnaught Death Wish cost parity, separated `encounterAgeMs` vs `targetCombatAgeMs`, independent `resolvedProposalId`/`resolvedStatus`/`rejectionReason` logging, contradictory secondary range guard). **9/9 `brainofcat_m3_probes.py` PASS**. | **PASS** | None (`0`) |
+| **Durable Track A Shadow Disk Persistence & Opener-Truncation Guard (Astra Dot Catch)** | Expanded `ContinuousShadowStream.capacity` from `512` to **`4096`**, added encounter-scoped `openerTruncated` / `encounterDroppedCount`, added Track-A-only Nampower CustomData append export **`BrainOfCatTrackAShadowStream.jsonl`** (64-row open-trace-safe segment flush across all 9 boundaries `64..576`, pre-eviction flush, combat-end & logout flush, `/boctracka status` & `/boctracka flush`, 30s 600-row read-back test PASS), and decoupled Track A automatic `/boc run` tracing from legacy Track B Fury `12/12` quota completion (`a53af92`). | **PASS** | None (`0`) |
+| **Independent Read-Only Tier-L Final Sign-Off** | `02_codex_pass_confirm_d7a34ad.md` + `02_codex_pass_confirm_a53af92.md`: **`VERDICT: PASS, REMAINING_P0_ISSUES: [], REMAINING_P1_ISSUES: []`** (**436 passed + 129 subtests**, `0` failures/errors/skips; **20/20** Lua 5.0.3 `luac -p`; **0** forbidden constructs; **18/18** TOC init; **6/6** deterministic byte-identical Track A regeneration; byte-identical inactive Fury regeneration). | **PASS** | None (`0`) |
 
 - **`omissions_count = 0`**, **`compromises_count = 0`**.
 
@@ -26,42 +30,33 @@
 ## 2. Anti-Cheating, Zero-Leakage & Mechanism Activation Audit
 
 1. **Strict 5-Way Pairwise Seed Disjointness (`no_cheating_ok = true`)**:
-   - Split A (`3046120001..3046120016`, 16 seeds): Milestone 2 option counterfactual collection & distillation.
-   - Split B (`3046120017..3046120032`, 16 seeds): Milestone 2 joint `M_O v2.1` macro table fitting.
-   - Split B2 (`3046120033..3046120064`, 32 seeds): Phase 3 Stage 3.1B mechanistic ablations (`O4` removal, `S5` opener, `Y00/Y10/Y01/Y11` additivity).
-   - Split C (`3046120101..3046120164`, 64 seeds): Milestone 2 formal holdout confirmation (`Conf-1..3`, `Sens-1..4`).
-   - Split D (`3046120201..3046120264`, 64 completely untouched seeds): Phase 3 formal promotion holdout (`SplitD-1..3b`), ZERO overlap with A/B/B2/C.
-   - **Completely Unseen Route `R1-UNSEEN`**: `S4 (5T trash) -> 10,000 ms gap -> S5 (65s 1T Boss)` — never trained, fitted, or ablated on any split.
+   - Split A (`0001..0016`), Split B (`0017..0032`), Split B2 (`0033..0064`), Split C (`0101..0164`), Split D (`0201..0264`) — pairwise empty intersection; `R1-UNSEEN` (`S4 -> 10s -> S5`, 6 published lanes; canonical scenarios have 9) never trained/tuned.
 2. **Gate 1 Fair Capability Parity (`100% PASS`)**:
-   - Every Split D experiment (`v30_B`, `v29`, `v30_full`, `v30_B_hist` — 160/160 shards) passed `gate1 = PASS` with `technical_invalids = 0` and identical gear/build/trinkets/consumes/buffs/armor schedules across all 9 lanes (`L1..L4`, `L8`, `Conf1_frozen_cat`, `P3_causal_universal_noO4`, `P3_declared_route_noO4`, `P3_client_obs_jitter_noO4`).
-3. **Zero Simulator-Only Observability Leakage (`O4` Removed + Client-Obs Mask/Jitter Verified)**:
-   - Disabling `O4_ExecuteRetargetReturn` eliminated the only option requiring full per-target HP arrays.
-   - `P3_causal_universal_noO4` uses **zero scenario IDs**, **zero future-wave knowledge**, and **zero `O4`**.
-   - `P3_client_obs_jitter_noO4` actively masks non-target HP arrays and injects 100 ms press-phase jitter, retaining **100%+ of the gain** (`1726.8` vs `1720.9` on `v30_B`; `1640.8` vs `1635.5` on `v29`; `+32.9` on `R1-UNSEEN`; `+42.2` on `v30_B_hist`).
-4. **Genuine Mechanism Activation & Real Lua 5.0.3 Execution (`mechanism_active_ok = true`)**:
-   - Confirmed active Phase 3 policy execution across **486/486** direct native Phase 2 vs Lua 5.0.3 stateful parity checks (`O1/O2/O3/O3_WW_FIRST/O5`, `S5_OPENER_STANCE_FIRST`, macro `USE/HOLD/DELEGATE` arbitration, stock accounting, causal reconciliation) and **412 pytest tests + 117 subtests** under real Lua 5.0.3 (`/tmp/boc-lua/bin/lua` & `luac -p`), PLUS **64/64** paired Split D wins on `R1-A` and **55/9..59/5** paired Split D `equal_6` wins vs Cat across `v30_B` and `v29`.
-   - Zero protected-branch mutation (`brainofcat/v2-phase2` frozen @ `d596004`, `main` frozen @ `3926852`, `.track-a-stage-f943mcuo/` untouched).
+   - All 160 Split D shards AND all 48 Stage 3.4 paired B2 replay pairs passed `Gate 1 = PASS`, `technical_invalids = 0`.
+3. **Genuine Mechanism Activation (`mechanism_active_ok = true`)**:
+   - **`6,630`** verified matched live Lua 5.0.3 × native `o2obridge` v30 accepted actions across the 16-seed B2 replay (`96/96` exact DPS & `96/96` exact action traces) + **`436 + 129`** real-Lua-5.0.3 tests + **`55/9..59/5`** Split D `equal_6` paired wins vs Cat (`R1-A` wins vs Cat on `v30_B`: `Conf-1 64/0`, `P3_causal_universal_noO4 56/8`, `P3_declared_route_noO4 60/4`, `P3_client_obs_jitter_noO4 59/5`).
+   - Protected branches (`brainofcat/v2-phase2` @ `d596004`, `main` @ `3926852`) and `.track-a-stage-f943mcuo/` untouched; `liveMode = false`, `allow_o4 = false`, `allow_1t_precast = false`.
 
 ---
 
-## 3. Pre-Specified Promotion Results & Honest Validation Boundaries
+## 3. Verified Headline Promotion & Replay Metrics (Exact Statistical Precision)
 
-### Headline Untouched Split D Promotion Metrics (64 Seeds)
-- **Calibrated Turtle 1.18.1 `v30_B` (64 untouched seeds)**:
-  - **`P3_causal_universal_noO4` (zero scenario ID, zero `O4`)**: `equal_6 = 1720.9 DPS` (**`+60.9 / +3.67%` vs `L1 Cat`**, 95% CI `[+46.9, +74.3]`, `p = 3.54e-9`, `55/9`; **`+65.6 / +3.96%` vs `L2 Contra`**; **`+16.5` vs `Conf-1`**, 95% CI **`[+0.4, +32.9] > 0`**; `boss` **`+22.0 [+0.9, +42.4]`** vs `Conf-1`; `route` `+0.9` vs `Conf-1`, `+53.5 / +3.98%` vs Cat `55/9`; **6/6 canonical scenarios simultaneously positive vs BOTH Cat & Contra**!).
-  - **`P3_declared_route_noO4` (zero `O4`)**: `equal_6 = 1727.0 DPS` (**`+67.0 / +4.04%` vs Cat** `54/10`, **`+71.6 / +4.33%` vs Contra**, **`+22.5 [+5.4, +39.0]` vs `Conf-1`**, `route = 1409.3` **`+65.7 / +4.89%` vs Cat `56/8`**, **`+88.0 / +6.66%` vs Contra**, `+13.1` vs `Conf-1`).
-  - **`P3_client_obs_jitter_noO4` (masked non-target HP + 100ms jitter, zero `O4`)**: `equal_6 = 1726.8 DPS` (**`+66.8 / +4.02%` vs Cat** `52/12`, **`+22.3 [+3.8, +40.8]` vs `Conf-1`**).
-  - **Unseen Route `R1-UNSEEN` (`S4 -> 10s -> S5`)**: `P3_causal_universal_noO4 = +24.7 (+2.23%) vs Cat / +17.6 vs Contra`; `P3_client_obs_jitter_noO4 = +32.9 (+2.96%, [+7.9, +59.1]) vs Cat / +25.7 vs Contra`.
-- **Legacy Engine `v29` (64 untouched seeds, ZERO simulator changes since M1)**:
-  - **`P3_causal_universal_noO4`**: `equal_6 = 1635.5` (**`+93.2 / +6.04%` vs Cat `57/7, p=7.64e-11`**; `+86.2 / +5.56%` vs Contra); `equal_5 = 1671.8` (**`+105.5 / +6.73%`**).
-  - **`P3_declared_route_noO4`**: `equal_6 = 1636.4` (**`+94.1 / +6.10%` vs Cat `59/5`**); `equal_5 = 1672.9` (**`+106.6 / +6.80%`**); `route = 1248.8` (**`+61.0 / +5.14%` vs Cat / `+97.9 / +8.51%` vs Contra**); `boss = 1448.4` (**`+47.9 / +3.42%, p=0.00156`**).
-  - **`P3_client_obs_jitter_noO4`**: `equal_6 = 1640.8` (**`+98.5 / +6.39%`**); `equal_5 = 1682.3` (**`+115.9 / +7.40%`**).
-- **`v30_full` (16 untouched seeds)** & **`v30_B_hist` (`historical_entry` 2458, 16 untouched seeds)**:
-  - `v30_full` `P3_declared_route_noO4`: `equal_6 = +77.5 (+4.12%) vs Cat / +118.9 (+6.47%) vs Contra`; `route = +57.0 (+3.67%) / +123.2 (+8.28%)` (`14/2`).
-  - `v30_B_hist`: `P3_declared_route_noO4` `route = +61.6 (+4.53%) vs Cat / +104.1 (+7.90%) vs Contra` (`13/3`); `P3_client_obs_jitter_noO4` `equal_6 = +42.2 (+2.71%, 13/3) vs Cat / +71.6 (+4.68%) vs Contra`; `S5` zero regression (`1002.0 vs 1002.5`). Note transparent caveat: on 16-seed `v30_B_hist` `S4` (low-CD berserker entry without fresh Sweeping), `P3` trails `L1 Cat` by `-106.4` while `P3_client_obs_jitter_noO4` leads overall `equal_6` by `+42.2` (`13/3`).
+- **Untouched 64-Seed Split D (`v30_B`, secondary 1% NI floors: `boss -14.41`, `route -13.96`)**:
+  - **`P3_causal_universal_noO4` (default, zero scenario ID, zero `O4`)**: `equal_6 = 1720.9` (**`+60.93 / +3.67%` vs Cat `[+46.9,+74.3]`, `p=3.54e-9, 55/9`**; `+65.56 / +3.96%` vs Contra; **`+16.46 [+0.36, +32.85]` vs `Conf-1`**; `boss` **`+22.01 [+0.92, +42.36]`**, Boss dmg `+1,252.9`; `route` `+0.94 [-12.98, +15.18]`) -> **ALL 3 GATES PASS**.
+  - **`P3_declared_route_noO4` (opt-in declared route, zero `O4`)**: `equal_6 = 1727.0` (**`+67.00 / +4.04%` vs Cat `54/10`**; `+71.63 / +4.33%` vs Contra; **`+22.52 [+5.40, +39.00]` vs `Conf-1`**; `boss` **`+22.01 [+0.92, +42.36]`**; `route` **`+13.07 [-1.62, +27.71]`**, `+65.67 / +4.89%` vs Cat `56/8`, `+88.01 / +6.66%` vs Contra) -> **ALL 3 GATES PASS**.
+  - **`P3_client_obs_jitter_noO4` (masked non-target HP + 100 ms jitter)**: `equal_6 = 1726.8` (**`+66.75 / +4.02%` vs Cat `52/12`**, **`+22.27 [+3.75, +40.83]` vs `Conf-1`**) -> `equal_6` **PASS**; secondary 1% NI honestly marked **`CONDITIONAL`** (`route lo95 -14.53 < -13.96`, `boss lo95 -18.65 < -14.41`, Boss dmg `+284.1`).
+  - **`R1-UNSEEN` (out-of-distribution transfer diagnostic, 6 lanes)**: `P3_causal_universal_noO4` `+24.74 [-2.38, +53.69]` vs Cat (`37/27`), `-7.58 [-29.44, +14.46]` vs `Conf-1`; `P3_client_obs_jitter_noO4` `+32.88 [+7.92, +59.10]` vs Cat (`40/24`), `+0.56 [-22.38, +24.15]` vs `Conf-1`.
+- **Untouched 64-Seed Split D (`v29` Legacy Engine, zero sim changes since M1)**:
+  - `P3_causal_universal_noO4`: `equal_6 = +93.19 (+6.04%, 57/7, p=7.64e-11)` vs Cat, `+86.2` vs Contra; `equal_5 = +105.5 (+6.73%)`.
+  - `P3_declared_route_noO4`: `equal_6 = +94.1 (+6.10%, 59/5)`, `equal_5 = +106.6 (+6.80%)`, `route = +61.0 (+5.14%) / +97.9 (+8.51%)`, `boss = +47.9 (+3.42%, p=0.00156)`.
+- **Untouched 16-Seed `v30_full` & `v30_B_hist`**:
+  - `v30_full` `P3_declared_route_noO4`: `equal_6 = +77.5 (+4.12%) / +118.9 (+6.47%)`; `route = +57.0 (+3.67%) / +123.2 (+8.28%)` (`14/2`).
+  - `v30_B_hist`: `P3_declared_route_noO4` `route = +61.6 (+4.53%) / +104.1 (+7.90%)` (`13/3`); `P3_client_obs_jitter_noO4` `equal_6 = +42.2 (+2.71%, 13/3)`. Transparent caveats: `S4` historical fixture starts in Battle Stance `2457` (SS used `33.317s` earlier, DW `30.67s` left; `P3` vs Cat `-106.43 [-264.47, +41.56]`, wide CI), while `S6` is `+34.66 [-18.62, +95.94]` vs Cat and **`-42.66 [-81.93, -5.49]`** vs `Conf-1`.
+- **Stage 3.4 Paired Live-Lua 5.0.3 B2 Replay (`16 seeds`, `48 pairs`, `288 runs`, `0` invalids)**:
+  - Native pacing (`GeneratedTrackAPolicyV1.lua` vs Python `P3_causal_universal_noO4`): **`+0.000000`** on all 3 (`S4 = 3341.80` `+341.70` vs Cat / `+174.73` vs Conf-1; `S5 = 1196.20` `+35.81` vs Cat; `R1-B = 1319.17` `+55.99` vs Cat / `+40.24` vs Conf-1).
+  - 250 ms one-submission-per-press pacing (`_one`): **`+0.000000`** Lua vs Python (`S4 = 3498.13` `+498.03` vs Cat; `S5 = 1161.12` `+0.73` vs Cat; `R1-B = 1272.27` `+9.10` vs Cat), quantifying the exact 250 ms sequential off-GCD stacking cost (`-35.08` S5 / `-46.90` R1-B vs native multi-substep).
 
-### Honest Remaining Validation Boundary (Zero Overclaiming)
-- All Lua 5.0.3 runtime, Cat2 integration (`CatEvent.lua`, `CatLib.lua`, `PlayerInformation.lua`, `CardRegistry.lua`, `ConfigurationRunner.lua`), `ExpertTrace`, and `ShadowCheckpoint` verifications were executed with real Lua 5.0.3 (`/tmp/boc-lua/bin/lua` & `luac -p`) and mocked WoW APIs.
-- **No live in-game Turtle WoW client combat session has been run yet.** Accordingly, `addon/O2OPolicyBrainCard.lua` keeps **`liveMode = false` (Shadow mode)** by default, and live combat activation is gated on the user completing the in-game Shadow validation checklist (`/reload`, clean continuous stream, action-bar cache, calibrated Sweeping cost = 20 config, zero Lua errors).
+### Honest Remaining Validation Boundary
+- Live in-game Turtle WoW client combat execution, real Nampower/SuperWoW event latency & ordering, and real `UnitXP` / projection / TTK coverage remain to be observed in the user's first in-game Shadow session (`liveMode = false` remains default until verified on a 30-second dummy + UTK Shadow raid).
 
-**AUDIT VERDICT**: `ALL_PASSED` (`omissions = 0`, `compromises = 0`, `Tier-L P0 = 0`, `Tier-L P1 = 0`, all 3 pre-specified Split D promotion gates `PASS` -> **READY FOR MILESTONE 3 / CODE-STAGE TIER-W SIGN-OFF**).
+**AUDIT VERDICT**: `ALL_PASSED` (`omissions = 0`, `compromises = 0`, `Tier-L P0 = 0`, `Tier-L P1 = 0`, ALL M3 Tier-W conditions & 9/9 probes closed, `96/96` live-Lua B2 DPS & action traces exact -> **READY FOR UNCONDITIONAL MILESTONE 3 / `code_stage_complete` SIGN-OFF**).

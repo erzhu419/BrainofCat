@@ -7,6 +7,14 @@
   "allow_o4": false,
   "o3_ww_first_tiebreak": true,
   "s5_opener_stance_first": true,
+  "macro_template": "UNIVERSAL_TRACK_A_V2",
+  "declared_route_template": "SAVE_LONG_FOR_BOSS",
+  "macro_windows_ms": {
+    "battle_opener": 1500,
+    "late_trash": 5000,
+    "boss_pack": 5000,
+    "s5_opener": 10000
+  },
   "macro_rules": [
     {
       "resource": "sweeping_strikes",
@@ -49,5 +57,5 @@
       "predicates": []
     }
   ],
-  "policy_hash": "04214f107beb21e9b45f1088ddca971aa0f4dd5666eade6e343adc53a509dcb5"
+  "policy_hash": "8846e94ab61311a5a80ecb12575fa1b6a78d64f6b272d3d037715ed1c1c46305"
 }

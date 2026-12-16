@@ -1,0 +1,100 @@
+{
+  "job_id": "5030a66a204e48b9",
+  "kind": "send",
+  "site": "chatgpt",
+  "tab_id": 1622398541,
+  "thread_url": "https://chatgpt.com/c/6b2121a6-7b1c-83e8-b61f-c458149e2081",
+  "client_id": "prof-mxohhf20-38qtzbp1",
+  "expected_model": "6.3 Astra Pro",
+  "select_effort": "max",
+  "model_label": "6.3 Astra Pro",
+  "turn_model_slug": null,
+  "thinking_sec": null,
+  "downgrade_notice": null,
+  "model_downgrade_suspected": false,
+  "model_downgrade_severity": null,
+  "model_downgrade_reason": null,
+  "refusal_suspected": false,
+  "refusal_kind": null,
+  "refusal_reason": null,
+  "tab_hidden_at_submit": true,
+  "stream_stalled": false,
+  "stream_stall_reason": null,
+  "auto_failover_used": false,
+  "failover_from_client_id": null,
+  "failover_from_site": null,
+  "fallback_site": null,
+  "alternate_profiles": [],
+  "failover_recommended": false,
+  "attachment_download_failed": false,
+  "failed_downloads": [],
+  "backup_link_requested": false,
+  "repo_context": null,
+  "repo_context_injected": false,
+  "thread_limit_reached": false,
+  "suggested_new_thread_url": "https://chatgpt.com/",
+  "target": {
+    "alias": "brainofcat-code-gpt",
+    "site": "chatgpt",
+    "tab_id": 1622398541,
+    "client_id": "prof-mxohhf20-38qtzbp1",
+    "thread_url": "https://chatgpt.com/c/6b2121a6-7b1c-83e8-b61f-c458149e2081",
+    "open_new_tab": false
+  },
+  "delivery_mode": "attach:file_input",
+  "attachment_paths": [
+    "/mnt/d/WOW/Interface/AddOns/BrainOfCat/workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/01_handoff.md",
+    "/mnt/d/WOW/Interface/AddOns/BrainOfCat/docs/results_phase3_splitD_64seed/phase3_splitD_report.md",
+    "/mnt/d/WOW/Interface/AddOns/BrainOfCat/workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/05_plan_fidelity_and_integrity_audit.md",
+    "/mnt/d/WOW/Interface/AddOns/BrainOfCat/workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/02_codex_pass_confirm_8967e9b.md"
+  ],
+  "downloaded_attachments": [
+    {
+      "name": "BrainOfCat_M3_Shadow_Review.md",
+      "path": "/mnt/d/WOW/Interface/AddOns/BrainOfCat/workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/attachments/BrainOfCat_M3_Shadow_Review.md",
+      "size_bytes": 13870,
+      "sha256": "91010b62edb62df4904f91b10946eb278d55aad909214146623450ea7fe25076",
+      "mime": "text/markdown"
+    },
+    {
+      "name": "brainofcat_m3_probes.py",
+      "path": "/mnt/d/WOW/Interface/AddOns/BrainOfCat/workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/attachments/brainofcat_m3_probes.py",
+      "size_bytes": 6410,
+      "sha256": "abb67f2f16f54d80fb5dff6cf98d77dbc546c8b6a31549a36152852a5e801230",
+      "mime": "text/x-python"
+    }
+  ],
+  "output_md": "/mnt/d/WOW/Interface/AddOns/BrainOfCat/workflow/03_diagnosis/batch_003_phase3-synthesis-lua-and-shadow/03_web_gpt_review.md",
+  "response_chars": 11258,
+  "response_sha256": "41aaf1d4f72b88245ec313036e3c2123d6dbc2e475c111cf25caf684fe8160af",
+  "duration_sec": 742.5,
+  "captured_at": "2026-12-16T08:10:09+0800",
+  "assistant_turns_count": 2,
+  "download_debug": [
+    {
+      "summary": {
+        "clicked": 2,
+        "directCount": 0,
+        "hookedCount": 2,
+        "interceptedCount": 0,
+        "sandboxLinksCount": 0,
+        "toastErrors": [],
+        "failedCount": 0
+      }
+    },
+    {
+      "source": "anchor_hook",
+      "url": "blob://https://chatgpt.com/1173bc82-fa29-4d51-a7f3-9f5fa3b0cca4",
+      "attempts": [
+        "tab(include):ok:13870B"
+      ]
+    },
+    {
+      "source": "anchor_hook",
+      "url": "blob://https://chatgpt.com/46595add-85f2-4c8a-a9e9-7a79402bc1a6",
+      "attempts": [
+        "tab(include):ok:6410B"
+      ]
+    }
+  ]
+}

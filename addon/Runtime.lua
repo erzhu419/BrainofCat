@@ -403,7 +403,7 @@ local function ProbeQueuedSwing()
     end
     if ambiguous then return "UNKNOWN", false end
     if currentQueue then return currentQueue, true end
-    if sawHeroicStrike and sawCleave then return "KEEP", true end
+    if sawHeroicStrike and sawCleave then return "NONE", true end
     return "UNKNOWN", false
 end
 brain.ProbeQueuedSwing = ProbeQueuedSwing
@@ -881,6 +881,7 @@ end
 
 local targetEpoch, equipmentEpoch = 0, 0
 local targetObserved, lastTargetGUID, combatStartedAt, targetAcquiredAt
+local encounterEpoch, waveStartedAt, observedWave = 0, nil, nil
 local recentLivingEnemies, lastScanAt, scanUncertaintyUntil = {}
 brain.slamEventGeneration = 0
 local slam = { state = "idle" }
@@ -904,6 +905,12 @@ local function ChangeEpoch(target)
     else
         slam = { state = "idle" }
     end
+end
+
+-- ClearTarget can precede PLAYER_TARGET_CHANGED or suppress it when the
+-- original GUID is restored in the same frame. Retire the snapshot now.
+function brain.InvalidateTarget()
+    ChangeEpoch(true)
 end
 
 local function ExpireSlam(now)
@@ -988,10 +995,19 @@ local function ObserveSlam(state)
 end
 brain.ObserveSlam = ObserveSlam
 
+local function AutoFlushTrackA(reason)
+    local stream = brain.ContinuousShadowStream
+    if type(WriteCustomFile) == "function"
+        and (stream.pendingFlushCount > 0 or table.getn(stream.confirmations) > 0) then
+        brain.FlushTrackAShadowStream(reason, false)
+    end
+end
+
 local observationFrame = CreateFrame("Frame")
 for _, name in ipairs({
     "PLAYER_TARGET_CHANGED", "UNIT_INVENTORY_CHANGED", "PLAYER_EQUIPMENT_CHANGED",
-    "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "UNIT_CASTEVENT",
+    "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT",
+    "UNIT_CASTEVENT",
     "SPELLCAST_START", "SPELLCAST_DELAYED", "SPELLCAST_STOP", "SPELLCAST_FAILED",
     "SPELLCAST_INTERRUPTED", "SPELL_CAST_EVENT", "SPELL_GO_SELF", "SPELL_FAILED_SELF",
 }) do
@@ -1011,9 +1027,18 @@ observationFrame:SetScript("OnEvent", function()
             if arg3 == "OFFHAND" then offhandEvent = true end
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
+        encounterEpoch = encounterEpoch + 1
         combatStartedAt = ObservationTime()
+        waveStartedAt, observedWave = combatStartedAt, nil
+        local stream = brain.ContinuousShadowStream
+        stream.encounterId, stream.encounterStartedAt = encounterEpoch, combatStartedAt
+        stream.encounterSeqStart = nil
+        stream.encounterDroppedCount, stream.openerTruncated = 0, false
+    elseif event == "PLAYER_LOGOUT" then
+        AutoFlushTrackA("player_logout")
     elseif event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
-        combatStartedAt = nil
+        if event == "PLAYER_REGEN_ENABLED" then AutoFlushTrackA("combat_end") end
+        combatStartedAt, waveStartedAt, observedWave = nil, nil, nil
         ResetMeleeScan()
         if event == "PLAYER_ENTERING_WORLD" then targetAcquiredAt = nil end
         slam = { state = "idle" }
@@ -1360,12 +1385,12 @@ local function InactiveEnemy(guid)
     return checked and (attackable == false or attackable == 0)
 end
 
-local function DistantEnemy(guid, missing)
+-- A large hitbox can put a secondary in melee beyond the scanner's radius.
+local function DistantEnemy(guid)
     local ok, distance = pcall(UnitXP, "distanceBetween", "player", guid)
-    if not ok or not Nonnegative(distance) or distance < 7 then return false end
-    if not missing then return true end
     local measured, melee = pcall(UnitXP, "distanceBetween", "player", guid, "meleeAutoAttack")
-    return measured and Nonnegative(melee) and melee > 0
+    return ok and Nonnegative(distance) and distance >= 7
+        and measured and Nonnegative(melee) and melee > 0
 end
 
 -- Cat2 counts a GUID on eviction, then omits it until the next 200 ms
@@ -1385,7 +1410,7 @@ local function SingleTargetScan(state, units, total, living)
                 accounted = accounted + 1
                 if other ~= guid then
                     recentLivingEnemies[other] = now
-                    single = single and DistantEnemy(other, false)
+                    if not DistantEnemy(other) then single = false end
                 end
             end
         end
@@ -1404,7 +1429,7 @@ local function SingleTargetScan(state, units, total, living)
             if seen == lastScanAt and now - seen <= 0.20 then missing = missing + 1 end
             if InactiveEnemy(other) then
                 recentLivingEnemies[other] = nil
-            elseif not DistantEnemy(other, true) then
+            elseif not DistantEnemy(other) then
                 uncertain = true
             end
         end
@@ -1467,8 +1492,10 @@ local observationSources = {
     offhandSwingRemaining = "offhand_clock", offhandSwing = "offhand_clock",
     queuedSwing = "GetActionText+IsCurrentAction", nearbyEnemies = "Cat2.ScanNearbyEnemies",
     slamCastState = "cast_events", slamRemainingMs = "cast_events",
-    combatAgeMs = "combat_entry+target_epoch", targetCombatAgeMs = "combat_entry+target_epoch",
-    sweepingCost = "policy_configuration", talentAllocation = "talent_summary",
+    encounterEpoch = "PLAYER_REGEN_DISABLED", encounterAgeMs = "combat_entry",
+    combatAgeMs = "combat_entry", waveAgeMs = "combat_entry+wave",
+    targetCombatAgeMs = "combat_entry+target_epoch", talentAllocation = "talent_summary",
+    brotherhoodPieceCount = "GetInventoryItemLink", dreadnaughtPieceCount = "GetInventoryItemLink",
     hasSweepingStrikes = "Cat2.GetSpellID", hasBloodthirst = "Cat2.GetSpellID",
     targetIsConfirmedBoss = "classification+level+boss_list",
     targetIsCatBossLike = "confirmed_boss+classification+name+absolute_hp", activeBossPresent = "visible_boss",
@@ -1480,7 +1507,7 @@ local function FieldMetadata(state, temporary, context, hpSource)
     for flag, value in pairs(state) do
         if string.sub(flag, -5) == "Known" then
             local key = string.sub(flag, 1, -6)
-            local source = observationSources[key]
+            local source = state[key .. "Source"] or observationSources[key]
             if key == "stance" and temporary.stance ~= nil then source = nil end
             if string.sub(key, -8) == "Cooldown" then source = "Cat2.GetSpellCooldown" end
             if key == "targetMaxHealth" then source = hpSource end
@@ -1501,39 +1528,119 @@ local function FieldMetadata(state, temporary, context, hpSource)
     state.fieldMeta = metadata
 end
 
+local function ObserveCombatClocks(state, context, temporary)
+    state.encounterEpoch, state.encounterEpochKnown = encounterEpoch, true
+    local age = FirstValue(context, temporary, "encounterAgeMs") or FirstValue(context, temporary, "combatAgeMs")
+    if state.inCombat and combatStartedAt then
+        age = Milliseconds(state.observedAt - combatStartedAt)
+    elseif state.inCombatKnown and not state.inCombat then
+        age = 0
+    end
+    state.encounterAgeMs, state.encounterAgeMsKnown = age, Nonnegative(age)
+    state.combatAgeMs, state.combatAgeMsKnown = age, state.encounterAgeMsKnown
+    local wave = state.waveId or state.waveIndex
+    if state.inCombat and wave ~= nil then
+        if observedWave ~= nil and observedWave ~= wave then waveStartedAt = state.observedAt end
+        observedWave = wave
+    end
+    local waveAge = FirstValue(context, temporary, "waveAgeMs")
+    if waveAge == nil and state.inCombat and waveStartedAt then
+        waveAge = Milliseconds(state.observedAt - waveStartedAt)
+    end
+    state.waveAgeMs = waveAge or age
+    state.waveAgeMsKnown = Nonnegative(state.waveAgeMs)
+    -- Only Cat's trinket gate depends on the acquisition time of this GUID.
+    state.targetAcquiredAt = targetAcquiredAt
+    local targetAge = FirstValue(context, temporary, "targetCombatAgeMs") or age
+    if state.inCombat and targetAcquiredAt then
+        local elapsed = Milliseconds(state.observedAt - targetAcquiredAt)
+        targetAge = math.min(elapsed, tonumber(targetAge) or elapsed, tonumber(age) or elapsed)
+    end
+    state.targetCombatAgeMs, state.targetCombatAgeMsKnown = targetAge, Nonnegative(targetAge)
+end
+
+-- Brotherhood membership is slot-specific, as in the historical build.
+local brotherhood = {[1]=47270, [2]=47275, [3]=47271, [5]=47272, [7]=47273, [8]=47274}
+local gear = {}
+local function ObserveSets(state)
+    if gear.epoch ~= equipmentEpoch or gear.api ~= GetInventoryItemLink then
+        local pieces, dread, known = 0, 0, type(GetInventoryItemLink) == "function"
+        if known then
+            for slot = 1, 19 do
+                local ok, link = pcall(GetInventoryItemLink, "player", slot)
+                if not ok then known = false
+                elseif link then
+                    local _, _, raw = string.find(tostring(link), "item:([0-9]+)")
+                    local id = tonumber(raw)
+                    if not id then known = false
+                    elseif brotherhood[slot] == id then pieces = pieces + 1
+                    elseif id >= 47261 and id <= 47269 then dread = dread + 1 end
+                end
+            end
+        end
+        gear = {epoch=known and equipmentEpoch, api=GetInventoryItemLink,
+            pieces=pieces, dread=dread, known=known}
+    end
+    state.brotherhoodPieceCount, state.brotherhoodPieceCountKnown = gear.pieces, gear.known
+    state.dreadnaughtPieceCount, state.dreadnaughtPieceCountKnown = gear.dread, gear.known
+end
+
+local function TalentRank(tab, index, maximum)
+    local ok, rank
+    if type(GetTalentInfo) == "function" then
+        local name, icon, tier, column
+        ok, name, icon, tier, column, rank = pcall(GetTalentInfo, tab, index)
+    elseif Cat2 and type(Cat2.IsTalentLearned) == "function" then
+        ok, rank = pcall(Cat2.IsTalentLearned, tab, index)
+    end
+    if ok and Nonnegative(rank) and rank <= maximum and rank == math.floor(rank) then return rank end
+end
+
+local function ObserveCosts(state, context, temporary)
+    ObserveSets(state)
+    local discount = state.brotherhoodPieceCount >= 3 and 5 or 0
+    local hsRank, executeRank = TalentRank(1, 1, 3), TalentRank(2, 13, 2)
+    local base = FirstValue(context, temporary, "baseHsCost")
+    local hsSource = "baseHsCost"
+    if not Nonnegative(base) or base < 12 or base > 15 then
+        base = 15 - (hsRank or (state.track == "track_a" and 3 or 0))
+        hsSource = hsRank and "Improved Heroic Strike" or "build_default"
+    end
+    local function price(key, value, source)
+        local explicit = FirstValue(context, temporary, key)
+        if explicit ~= nil then value, source = explicit, "Cat2.PlayerInformation" end
+        local known = Nonnegative(value) and value > 0 and FirstValue(context, temporary, key .. "Known") ~= false
+        state[key], state[key .. "Known"], state[key .. "Source"] = known and value or nil, known, source
+    end
+    price("whirlwindCost", 25 - discount, "base+Brotherhood")
+    price("heroicStrikeCost", base - discount, hsSource .. "+Brotherhood")
+    price("cleaveCost", 20, "base")
+    price("executeCost", 15 - (executeRank == 2 and 5 or executeRank == 1 and 2 or 0),
+        executeRank and "Improved Execute" or "base")
+    local cost = FirstValue(context, temporary, "sweepingCost")
+    local source = "Cat2.PlayerInformation"
+    if cost == nil then cost, source = brain.CalibratedSweepingStrikesCost, "calibrated" end
+    if cost == nil and type(BrainOfCatCharacterDB) == "table" then
+        cost, source = BrainOfCatCharacterDB.sweepingStrikesCost, "BrainOfCatCharacterDB"
+    end
+    local controller = BrainOfCat.TrackAPolicyBrain
+    if cost == nil and controller and controller.Policy then
+        cost, source = controller.Policy.sweeping_cost_default, "policy_configuration"
+    end
+    state.sweepingCostSource = source
+    state.sweepingCost = cost == 20 and 20 or 30
+    state.sweepingCostKnown = (cost == nil or cost == 0 or cost == 20 or cost == 30)
+        and FirstValue(context, temporary, "sweepingCostKnown") ~= false
+end
+
 local function ObserveWarrior(state, context, temporary)
     state.stance = ObserveStance(FirstValue(context, temporary, "stance"))
     state.stanceKnown = state.stance ~= nil
-    state.combatAgeMs = FirstValue(context, temporary, "combatAgeMs")
-    if state.inCombat and combatStartedAt then
-        state.combatAgeMs = Milliseconds(state.observedAt - combatStartedAt)
-    elseif state.inCombatKnown and not state.inCombat then
-        state.combatAgeMs = 0
-    end
-    -- Cat measures time in combat with this target. A GUID change without a
-    -- PLAYER_TARGET_CHANGED event also advances the epoch in BuildState.
-    state.targetAcquiredAt = targetAcquiredAt
-    if state.inCombat and targetAcquiredAt then
-        local age = Milliseconds(state.observedAt - targetAcquiredAt)
-        state.combatAgeMs = math.min(age, tonumber(state.combatAgeMs) or age)
-    end
-    state.combatAgeMsKnown = Nonnegative(state.combatAgeMs)
-    state.targetCombatAgeMs, state.targetCombatAgeMsKnown = state.combatAgeMs, state.combatAgeMsKnown
+    ObserveCombatClocks(state, context, temporary)
     state.sweepingStrikesCooldown, state.sweepingStrikesCooldownKnown = ProbeSpellCooldown(sweepingSpellNames)
     state.deathWishCooldown, state.deathWishCooldownKnown = ProbeSpellCooldown(deathWishSpellNames)
     state.recklessnessCooldown, state.recklessnessCooldownKnown = ProbeSpellCooldown(recklessnessSpellNames)
     state.berserkerRageCooldown, state.berserkerRageCooldownKnown = ProbeSpellCooldown(berserkerRageSpellNames)
-    local cost = FirstValue(context, temporary, "sweepingCost")
-    if cost == nil then cost = brain.CalibratedSweepingStrikesCost end
-    if cost == nil and type(BrainOfCatCharacterDB) == "table" then
-        cost = BrainOfCatCharacterDB.sweepingStrikesCost
-    end
-    local controller = BrainOfCat.TrackAPolicyBrain
-    if cost == nil and controller and controller.Policy then
-        cost = controller.Policy.sweeping_cost_default
-    end
-    state.sweepingCost = cost == 20 and 20 or 30
-    state.sweepingCostKnown = cost == nil or cost == 0 or cost == 20 or cost == 30
     local buffs = temporary.buff
     local known = type(buffs) == "table" and temporary.initialized ~= false
     state.sweepingActiveKnown, state.flurryActiveKnown, state.battleShoutActiveKnown = known, known, known
@@ -1559,6 +1666,7 @@ local function ObserveWarrior(state, context, temporary)
         and FirstValue(context, temporary, "offhandSwingKnown") == true
     local fingerprint = brain.GetTrackFingerprint(state, context)
     for key, value in pairs(fingerprint) do state[key] = value end
+    if state.classFile == "WARRIOR" then ObserveCosts(state, context, temporary) end
     state.offhandSwingRemainingKnown = state.offhandSwingKnown
     if state.offhandSwingKnown then state.offhandSwingRemaining = offhand end
 end
@@ -1592,7 +1700,10 @@ function brain.BuildState(context)
         ProbeSpellCooldown(whirlwindSpellNames)
     local mainHandSwingRemaining, mainHandSwingRemainingKnown =
         ProbeMainHandSwingRemaining(temporary.inCombat == true)
-    local queuedSwing, queuedSwingKnown = ProbeQueuedSwing()
+    local queuedSwing, queuedSwingKnown = brain.ProbeQueuedSwing()
+    -- Both frozen policy schemas encode an observed empty queue as KEEP.
+    -- This sentinel must never count as evidence of a successful cancel.
+    if queuedSwing == "NONE" then queuedSwing = "KEEP" end
     local targetLevel, targetLevelKnown =
         ProbeTargetLevel(temporary.targetExists and true or false, temporary.targetLevel)
 
@@ -1798,7 +1909,8 @@ end
 -- Recheck the source of the trace without refreshing it or changing its
 -- timestamps. Immunity and melee range depend on the track's retarget rules.
 local function LiveCoreWarriorInputs(state, context, temporary, now, required)
-    if temporary and (not temporary.targetExists or not temporary.targetCanAttack or temporary.targetIsDead) then
+    if temporary and (not temporary.targetExists or temporary.targetExists == 0
+        or not temporary.targetCanAttack or temporary.targetCanAttack == 0 or temporary.targetIsDead) then
         return false, "target_legality_changed"
     end
     if not temporary or temporary.powerType ~= 1
@@ -1831,12 +1943,13 @@ function brain.ValidateDecisionState(state, context)
     local targetChanged = temporary and state.targetGUID ~= temporary.targetGUID
     if state.targetGUID and type(UnitExists) == "function" then
         local exists, guid = UnitExists("target")
-        targetChanged = targetChanged or not exists or (guid and guid ~= state.targetGUID)
+        targetChanged = targetChanged or not exists or exists == 0 or (guid and guid ~= state.targetGUID)
     end
     local now = ObservationTime()
     state.nowMs = Milliseconds(now)
     if live.track ~= state.track then return false, live.track, "track_changed" end
-    if state.targetEpoch ~= targetEpoch or state.equipmentEpoch ~= equipmentEpoch or targetChanged then
+    if state.targetEpoch ~= targetEpoch or state.equipmentEpoch ~= equipmentEpoch or targetChanged
+        or state.encounterEpoch ~= encounterEpoch then
         return false, live.track, "epoch_changed"
     end
     if state.track == "track_b" then
@@ -1860,6 +1973,66 @@ function brain.ValidateDecisionState(state, context)
         end
     end
     return true, live.track
+end
+
+-- A recent trace can still be wrong by the time Cat2 reaches the client.
+-- Check the selected action again at each concrete sink, including queues.
+local liveRules = {
+    ["warrior.sweeping_strikes"] = {cost="sweepingCost", stance=2457},
+    ["warrior.whirlwind"] = {cost="whirlwindCost", stance=2458, gcd=true},
+    ["warrior.execute"] = {cost="executeCost", gcd=true, melee=true},
+    ["warrior.slam"] = {cost=15, gcd=true, melee=true},
+    ["warrior.cleave"] = {cost="cleaveCost", queue=true, melee=true},
+    ["warrior.heroic_strike"] = {cost="heroicStrikeCost", queue=true, melee=true},
+    ["warrior.death_wish"] = {cost=10, gcd=true},
+    ["warrior.recklessness"] = {stance=2458, gcd=true},
+    ["warrior.berserker_rage"] = {stance=2458, gcd=true},
+    ["warrior.battle_stance"] = {switch=2457},
+    ["warrior.berserker_stance"] = {switch=2458},
+    ["warrior.battle_shout"] = {cost=10, gcd=true},
+    ["warrior.overpower"] = {cost=5, stance=2457, gcd=true, melee=true},
+    ["warrior.hamstring"] = {cost=10, gcd=true, melee=true},
+    ["warrior.bloodthirst"] = {cost=30, gcd=true, melee=true},
+}
+
+function brain.ValidateLiveAction(state, context, key)
+    local valid, track, reason = brain.ValidateDecisionState(state, context)
+    if not valid then return false, track, reason end
+    if type(key) == "string" and string.sub(key, 1, 7) == "target:" then return true, track end
+    local info = context and context.playerInformation or Cat2.PlayerInformation
+    local player = info.temporary
+    local stance = ObserveStance(player.stance)
+    local melee = ProbeMeleeDistance(context, player)
+    local queue, known = brain.ProbeQueuedSwing()
+    local expected = state.queuedSwing == "KEEP" and "NONE" or state.queuedSwing
+    if not known or queue ~= expected then return false, track, "queue_changed" end
+    if not stance or player.stanceKnown == false then return false, track, "unknown_stance" end
+    if TargetPhysicalImmune(context, player) or not player.targetExists or not player.targetCanAttack
+        or player.targetIsDead then return false, track, "target_legality_changed" end
+    local rule = liveRules[key]
+    if not rule then return true, track end
+    if (rule.stance and stance ~= rule.stance) or stance == rule.switch then
+        return false, track, "invalid_stance"
+    end
+    if rule.gcd and player.gcd ~= 0 then return false, track, "gcd_active" end
+    if rule.melee and melee ~= 0 then return false, track, "melee_range_invalid" end
+    if rule.queue and queue ~= "NONE" then return false, track, "queue_occupied" end
+    if key == "warrior.execute" and (player.targetPercentHealth >= 20 or stance == 71) then
+        return false, track, "execute_unavailable"
+    end
+    local cost = rule.cost
+    -- Track A waives the Death Wish rage threshold with two Dreadnaught
+    -- pieces. ValidateDecisionState already checked the equipment epoch.
+    if key == "warrior.death_wish" and track == "track_a" and (state.dreadnaughtPieceCount or 0) >= 2 then
+        cost = 0
+    elseif type(cost) == "string" then
+        local prices = {track=track}
+        ObserveCosts(prices, context, player)
+        if not prices[cost .. "Known"] then return false, track, "unknown_cost" end
+        cost = prices[cost]
+    end
+    if cost and player.power < cost then return false, track, "insufficient_rage" end
+    return true, track
 end
 
 function brain.Propose(policyId, state, context)
@@ -1911,12 +2084,15 @@ local function ExecuteStage(context, stage, cardIds, attempts, capture)
 
         if registered then
             attempt.attempted = true
+            -- Track A supplies its exact action. Fury uses public Cat2 card IDs.
+            capture.action = capture.requestedAction or ("warrior." .. string.sub(cardId, 9))
             local succeeded, stoppedOrError = pcall(Cat2.ExecuteCardById, cardId, context)
             if not succeeded then
                 attempt.error = string.sub(tostring(stoppedOrError), 1, 300)
                 return false, attempt.error
             end
             attempt.stopped = not capture.rejectionReason and stoppedOrError == true
+                or capture.rejectionReason ~= nil and table.getn(capture.actions) > 0
             if attempt.stopped then
                 return true, nil
             end
@@ -1940,8 +2116,9 @@ end
 -- Brain live execution temporarily observes the concrete public WoW sinks
 -- used by Cat2 cards. The originals (including an enabled ExpertTrace wrapper)
 -- remain in the call chain and are restored before ExecuteProposal returns.
-local function BeginSinkCapture(decisionId, context, state)
+local function BeginSinkCapture(decisionId, context, state, requestedAction)
     local capture = {
+        requestedAction = requestedAction,
         decisionId = decisionId,
         nextSequence = 1,
         actions = {},
@@ -1951,7 +2128,7 @@ local function BeginSinkCapture(decisionId, context, state)
     -- card. Reject before recording a sink or invoking the original API.
     local function canSubmit()
         if capture.rejectionReason then return false end
-        local valid, track, reason = brain.ValidateDecisionState(state, context)
+        local valid, track, reason = brain.ValidateLiveAction(state, context, capture.action)
         if not valid then capture.rejectionReason = reason end
         return valid
     end
@@ -2002,9 +2179,25 @@ local function BeginSinkCapture(decisionId, context, state)
         capture.bindings.UseAction = { original = original, wrapper = wrapper }
         UseAction = wrapper
     end
+    if type(CastShapeshiftForm) == "function" then
+        local original = CastShapeshiftForm
+        local wrapper = function(index)
+            local rule = liveRules[capture.action]
+            if not rule or not rule.switch or rule.switch ~= stanceIds[index] then
+                capture.rejectionReason = "wrong_stance_action"
+                return false
+            end
+            if not canSubmit() then return false end
+            AppendCapturedSink(capture, "CastShapeshiftForm", {arg1 = index}, "stance")
+            return original(index)
+        end
+        capture.bindings.CastShapeshiftForm = {original = original, wrapper = wrapper}
+        CastShapeshiftForm = wrapper
+    end
     if type(SpellStopCasting) == "function" then
         local original = SpellStopCasting
         local wrapper = function()
+            if not canSubmit() then return false end
             AppendCapturedSink(capture, "SpellStopCasting", {}, "casting_control")
             return original()
         end
@@ -2057,9 +2250,9 @@ end
 
 -- A strict true from any called card stops the plan. Off-GCD actions run first,
 -- then next-swing queue management, then ordinary GCD proposals.
-function brain.ExecuteProposal(context, proposal, decisionId, state)
+function brain.ExecuteProposal(context, proposal, decisionId, state, requestedAction)
     local attempts = {}
-    local capture = BeginSinkCapture(decisionId, context, state)
+    local capture = BeginSinkCapture(decisionId, context, state, requestedAction)
     local stopped, executionError =
         ExecuteStage(context, "off_gcd", proposal.off_gcd, attempts, capture)
     if not stopped and not executionError then
@@ -2084,42 +2277,246 @@ end
 
 -- Session-local, independent of the SavedVariables checkpoint and smoke quotas.
 -- Keep unmaterialized substeps even when the legacy log coalesces key repeats.
+local defaultStreamCapacity = 4096
+local trackASegmentSize = 64
+local trackAFile = "BrainOfCatTrackAShadowStream.jsonl"
+-- A transient failure at wrap must not destroy the very row being flushed.
+-- Retain at most one extra segment outside the caller's ring for retry.
+local retryRows = {}
 brain.ContinuousShadowStream = {
-    capacity = 512, entries = {}, head = 1, count = 0, seq = 0, droppedRecordCount = 0,
+    capacity = defaultStreamCapacity, entries = {}, head = 1, count = 0, seq = 0, droppedRecordCount = 0,
+    encounterId = 0, encounterStartedAt = 0, encounterDroppedCount = 0, openerTruncated = false,
+    fileName = trackAFile, exportedCount = 0, lastExportedSeq = 0, pendingFlushCount = 0,
+    confirmations = {},
 }
+
+function brain.GetContinuousShadowStreamStatus()
+    local stream = brain.ContinuousShadowStream
+    return {
+        capacity = stream.capacity, count = stream.count, seq = stream.seq,
+        droppedRecordCount = stream.droppedRecordCount, encounterId = stream.encounterId,
+        encounterStartedAt = stream.encounterStartedAt, encounterSeqStart = stream.encounterSeqStart,
+        encounterDroppedCount = stream.encounterDroppedCount, openerTruncated = stream.openerTruncated,
+        fileName = trackAFile, exportedCount = stream.exportedCount, lastExportedSeq = stream.lastExportedSeq,
+        pendingFlushCount = stream.pendingFlushCount, lastExportError = stream.lastExportError,
+    }
+end
+
+local function StreamSlot(stream, seq)
+    local oldest = stream.seq - stream.count + 1
+    return 1 + math.mod(stream.head - 1 + (seq - oldest), stream.size)
+end
 
 function brain.ExportContinuousShadowStream()
     local stream = brain.ContinuousShadowStream
     local result = {}
-    for i = 1, stream.count do
-        local slot = 1 + math.mod(stream.head + i - 2, stream.size)
-        result[i] = CopyObservation(stream.entries[slot])
+    for seq = stream.seq - stream.count + 1, stream.seq do
+        table.insert(result, CopyObservation(stream.entries[StreamSlot(stream, seq)]))
     end
     return result
 end
 
-function brain.RecordContinuousShadowEvent(entry)
+-- The shared encoder tests numbers against both signs of math.huge, which
+-- stock Lua 5.0.3 lacks. Restore the host math table even on encoder errors.
+local function CallTrackAEncoder(fn, value)
+    local huge = math.huge
+    if huge == nil then math.huge = 1 / 0 end
+    local ok, result = pcall(fn, value)
+    if huge == nil then math.huge = nil end
+    return ok, result
+end
+
+local function AppendTrackA(kind, document)
+    document.schema = "brainofcat_track_a_shadow_stream/v1"
+    document.schemaVersion, document.kind, document.fileName = 1, kind, trackAFile
+    local ok, payload = CallTrackAEncoder(BrainOfCat.TimerCalibrationDebug.JsonEncode, document)
+    if not ok then return tostring(payload) end
+    if type(payload) ~= "string" or payload == "" then return "JsonEncode_empty" end
+    local written, result, reason = pcall(WriteCustomFile, trackAFile, payload .. "\n", "a")
+    if not written then return tostring(result) end
+    if result == false or (result == nil and reason) then
+        return tostring(reason or "WriteCustomFile_false")
+    end
+end
+
+local function AppendTrackARow(kind, row)
+    if row.track ~= "track_a" then return "track_a_required" end
+    return AppendTrackA(kind, {
+        sessionId = row.sessionId or runtimeSessionId or false, decisionId = row.decisionId or false,
+        seq = row.seq, encounterId = row.encounterId, encounterStartedAt = row.encounterStartedAt,
+        openerTruncated = row.openerTruncated, droppedRecordCount = row.droppedRecordCount,
+        encounterDroppedCount = row.encounterDroppedCount, row = row,
+    })
+end
+
+function brain.FlushTrackAShadowStream(reason, includeEventLog)
     local stream = brain.ContinuousShadowStream
-    local capacity = math.max(1, math.floor(tonumber(stream.capacity) or 512))
-    if stream.size ~= capacity then
-        local previous = brain.ExportContinuousShadowStream()
-        local remove = math.max(0, stream.count - capacity)
-        stream.droppedRecordCount = stream.droppedRecordCount + remove
-        stream.count, stream.head, stream.size = stream.count - remove, 1, capacity
-        stream.entries = {}
-        for i = 1, stream.count do stream.entries[i] = previous[i + remove] end
+    local function Failed(message)
+        stream.lastExportError = message
+        return false, message
     end
-    local slot = 1 + math.mod(stream.head + stream.count - 1, capacity)
-    if stream.count == capacity then
-        stream.head = 1 + math.mod(stream.head, capacity)
-        stream.droppedRecordCount = stream.droppedRecordCount + 1
+    if type(WriteCustomFile) ~= "function" then return Failed("WriteCustomFile_missing") end
+    local encoder = BrainOfCat.TimerCalibrationDebug
+    if type(encoder) ~= "table" or type(encoder.JsonEncode) ~= "function" then
+        return Failed("JsonEncode_missing")
+    end
+
+    -- Advance only after each successful append. A failed line, including a
+    -- confirmation or checkpoint, must never replay the successful prefix.
+    local segment = stream.deferredSegment
+    local prefixCount = segment and segment.count or 0
+    local exported, firstSeq, lastSeq = 0, segment and segment.firstSeq
+    local seq = math.max(stream.seq - stream.count, stream.lastExportedSeq) + 1
+    local current = BrainOfCat.ExpertTrace and BrainOfCat.ExpertTrace.currentEntry
+    while retryRows[1] or seq <= stream.seq do
+        local row = retryRows[1] or stream.entries[StreamSlot(stream, seq)]
+        -- A downstream card can still replace this slot. Keep the cursor before it.
+        if row.expertTraceOpen == true or (current and current.decisionId and current.decisionId == row.decisionId) then
+            if reason == "segment" or segment then
+                -- Finish the same checkpoint after the trace closes, using the final row.
+                stream.deferredSegment = {
+                    decisionId = row.decisionId, firstSeq = firstSeq, count = prefixCount + exported,
+                }
+                return true, exported
+            end
+            break
+        end
+        if row.track == "track_a" then
+            local err = AppendTrackARow("track_a_shadow_decision", row)
+            if err then return Failed(err) end
+            stream.lastExportedSeq = row.seq
+            stream.lastExportedSessionId = row.sessionId or runtimeSessionId or false
+            stream.exportedCount = stream.exportedCount + 1
+            stream.pendingFlushCount = stream.pendingFlushCount - 1
+            exported, firstSeq, lastSeq = exported + 1, firstSeq or row.seq, row.seq
+        end
+        if retryRows[1] then table.remove(retryRows, 1) else seq = seq + 1 end
+    end
+    stream.deferredSegment = nil
+    while table.getn(stream.confirmations) > 0 do
+        local row = stream.confirmations[1]
+        local err = AppendTrackARow("track_a_shadow_confirmed", row)
+        if err then return Failed(err) end
+        table.remove(stream.confirmations, 1)
+        if exported == 0 then firstSeq, lastSeq = firstSeq or row.seq, row.seq end
+    end
+    if firstSeq or (includeEventLog == true and stream.exportedCount > 0) then
+        local err = AppendTrackA("flush_checkpoint", {
+            sessionId = stream.lastExportedSessionId,
+            reason = reason or "manual", exportedThisFlush = prefixCount + exported, totalExported = stream.exportedCount,
+            firstSeq = firstSeq or stream.lastExportedSeq, lastSeq = lastSeq or stream.lastExportedSeq,
+            encounterId = stream.encounterId, encounterStartedAt = stream.encounterStartedAt,
+            openerTruncated = stream.openerTruncated, encounterDroppedCount = stream.encounterDroppedCount,
+            droppedRecordCount = stream.droppedRecordCount,
+        })
+        if err then return Failed(err) end
+    end
+    local logger = BrainOfCat.CalibrationLogger
+    -- The logger exposes a static profile export, but no event-ring flush.
+    if includeEventLog == true and type(logger) == "table" and type(logger.ExportStaticProfile) == "function" then
+        CallTrackAEncoder(logger.ExportStaticProfile, reason)
+    end
+    stream.lastExportError = nil
+    return true, exported
+end
+
+function brain.ReadTrackAShadowStream()
+    if type(ReadCustomFile) ~= "function" then return nil, "ReadCustomFile_missing" end
+    local ok, contents, reason = pcall(ReadCustomFile, trackAFile)
+    if not ok then return nil, tostring(contents) end
+    if type(contents) ~= "string" then return nil, tostring(reason or "ReadCustomFile_failed") end
+    return contents
+end
+
+SLASH_BOCTRACKA1 = "/boctracka"
+SlashCmdList = SlashCmdList or {}
+SlashCmdList["BOCTRACKA"] = function(message)
+    local stream = brain.ContinuousShadowStream
+    local text
+    if string.lower(message or "") == "flush" then
+        local before = stream.exportedCount
+        local ok, result = brain.FlushTrackAShadowStream("manual_slash", true)
+        text = "flushed=" .. tostring(stream.exportedCount - before)
+            .. " openerTruncated=" .. tostring(stream.openerTruncated)
+        if not ok then text = text .. " lastExportError=" .. tostring(result) end
     else
-        stream.count = stream.count + 1
+        text = "capacity=" .. tostring(stream.capacity) .. " rows=" .. tostring(stream.count)
+            .. " seq=" .. tostring(stream.seq) .. " droppedRecordCount=" .. tostring(stream.droppedRecordCount)
+            .. " openerTruncated=" .. tostring(stream.openerTruncated) .. " exportedCount=" .. tostring(stream.exportedCount)
+            .. " lastExportedSeq=" .. tostring(stream.lastExportedSeq) .. " fileName=" .. trackAFile
+            .. " lastExportError=" .. tostring(stream.lastExportError)
     end
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("BrainOfCat Track A " .. text) end
+end
+
+-- Keep the original row reachable for delayed outcomes while the causal
+-- record is alive, without putting the stream in SavedVariables.
+local continuousRows = setmetatable({}, {__mode = "k"})
+local confirmedDecisions = {}
+local function ConfirmTrackAShadow(record)
+    local row = continuousRows[record]
+    if not row or row.track ~= "track_a" or row.decisionId ~= record.decisionId
+        or not record.shadowSample.trackAExportEligible or confirmedDecisions[row.decisionId] then return end
+    local stream = brain.ContinuousShadowStream
+    if table.getn(stream.confirmations) >= defaultStreamCapacity then
+        stream.lastExportError = "confirmation_buffer_full"
+        return
+    end
+    confirmedDecisions[row.decisionId] = true
+    local confirmed = CopyObservation(row)
+    confirmed.expertActual = CopyObservation(record.expertActual)
+    confirmed.observedActualOutcome = CopyObservation(record.observedActualOutcome)
+    confirmed.shadowSample = CopyObservation(record.shadowSample)
+    table.insert(stream.confirmations, confirmed)
+end
+
+local function QueueTrackADecision(stream)
+    stream.pendingFlushCount = stream.pendingFlushCount + 1
+    if stream.pendingFlushCount >= trackASegmentSize then AutoFlushTrackA("segment") end
+end
+
+function brain.RecordContinuousShadowEvent(entry, record)
+    local stream = brain.ContinuousShadowStream
+    local capacity = math.max(1, math.floor(tonumber(stream.capacity) or defaultStreamCapacity))
+    -- Shrinking and ordinary wrap both evict from the oldest end. Only an
+    -- eviction from this encounter can truncate its opener.
+    while stream.count >= capacity do
+        local evicted = stream.entries[stream.head]
+        if evicted.track == "track_a" and evicted.seq > stream.lastExportedSeq then
+            AutoFlushTrackA("pre_eviction")
+            if evicted.seq > stream.lastExportedSeq then
+                if type(WriteCustomFile) == "function" and table.getn(retryRows) < trackASegmentSize then
+                    table.insert(retryRows, evicted)
+                else
+                    stream.pendingFlushCount = stream.pendingFlushCount - 1
+                end
+            end
+        end
+        if evicted.encounterId == stream.encounterId then
+            stream.encounterDroppedCount = stream.encounterDroppedCount + 1
+            stream.openerTruncated = true
+        end
+        stream.head = 1 + math.mod(stream.head, stream.size)
+        stream.count = stream.count - 1
+        stream.droppedRecordCount = stream.droppedRecordCount + 1
+    end
+    if stream.size ~= capacity then
+        local entries = {}
+        for seq = stream.seq - stream.count + 1, stream.seq do
+            table.insert(entries, stream.entries[StreamSlot(stream, seq)])
+        end
+        stream.entries, stream.head, stream.size = entries, 1, capacity
+    end
+    stream.count = stream.count + 1
     stream.seq = stream.seq + 1
+    stream.encounterSeqStart = stream.encounterSeqStart or stream.seq
     local row = CopyObservation(entry)
     row.seq, row.droppedRecordCount = stream.seq, stream.droppedRecordCount
-    stream.entries[slot] = row
+    row.encounterId, row.encounterStartedAt = stream.encounterId, stream.encounterStartedAt
+    row.encounterDroppedCount, row.openerTruncated = stream.encounterDroppedCount, stream.openerTruncated
+    stream.entries[StreamSlot(stream, row.seq)] = row
+    if record then continuousRows[record] = row end
+    if row.track == "track_a" then QueueTrackADecision(stream) end
     return row.seq
 end
 
@@ -2135,9 +2532,10 @@ local function RecordContinuousDecision(record, pairing, state, replay)
     end
     local first = record.proposal.off_gcd[1] or record.proposal.queue[1] or record.proposal.gcd[1]
     local queue = state.queuedSwing or "UNKNOWN"
-    local rejected = pairing.rejectionReason or record.error or pairing.proposalError
+    local rejected = record.rejectionReason or record.error or pairing.proposalError
     local submitted = pairing.submittedAction
-    if not submitted and record.expertActual.sinkActions[1] then
+    if not submitted and record.expertActual.sinkActions[1]
+        and not (record.mode == "live" and state.track == "track_a") then
         submitted = record.expertActual.sinkActions[1].args.arg1 or record.expertActual.sinkActions[1].api
     end
     local row = {
@@ -2145,6 +2543,8 @@ local function RecordContinuousDecision(record, pairing, state, replay)
         pullId = state.checkpointPullId or false, decisionId = record.decisionId,
         substep = pairing.substep or 1, proposalId = d.proposalId or false,
         invalidatedProposalId = pairing.invalidatedProposalId,
+        resolvedProposalId = record.resolvedProposalId, resolvedStatus = record.resolvedStatus,
+        resolvedReason = record.resolvedReason, submissionRejectionReason = record.submissionRejectionReason,
         policyId = record.policyId, policyHash = pairing.policyHash or "unknown",
         track = state.track or "unknown", observationTimestamp = record.capturedAt,
         knownMask = knownMask, observationAgeMs = math.floor(age * 1000 + 0.5),
@@ -2152,26 +2552,33 @@ local function RecordContinuousDecision(record, pairing, state, replay)
         macroMode = d.macroMode or "DELEGATE", optionVariant = d.optionVariant or false,
         resourceMask = d.resourceMask or {}, outcome = d.outcome or (first and "ACTION") or "NOOP",
         candidateAction = d.action or first or false, delegateReason = d.delegateReason or false,
-        submittedAction = submitted or false,
+        submittedAction = submitted,
         receipt = pairing.receipt or (rejected and "rejected") or (submitted and "pending") or "none",
         rejectionReason = rejected or false, queueBefore = queue,
         queueAfter = pairing.queueAfter or (submitted and "UNKNOWN") or queue,
         targetEpoch = state.targetEpoch or 0, equipmentEpoch = state.equipmentEpoch or 0,
         runtimeUs = pairing.runtimeUs or false, offhandTimingMissing = state.offhandTimingMissing,
     }
+    if record.mode == "shadow" and not submitted then row.submittedAction = false end
+    if record.expertTraceOpen then row.expertTraceOpen = true end
     if replay then
         -- An updated evaluation owns the original slot. Never advance the
         -- ring or resurrect a row already evicted during a nested trace.
-        local entries = brain.ContinuousShadowStream.entries
-        for slot, previous in pairs(entries) do
-            if previous.decisionId == record.decisionId then
-                row.seq, row.droppedRecordCount = previous.seq, previous.droppedRecordCount
-                entries[slot] = CopyObservation(row)
-                break
-            end
+        local stream = brain.ContinuousShadowStream
+        local previous = continuousRows[record]
+        if not previous or previous.seq <= stream.seq - stream.count then return end
+        row.seq, row.droppedRecordCount = previous.seq, previous.droppedRecordCount
+        row.encounterId, row.encounterStartedAt = previous.encounterId, previous.encounterStartedAt
+        row.encounterDroppedCount, row.openerTruncated = previous.encounterDroppedCount, previous.openerTruncated
+        local replacement = CopyObservation(row)
+        stream.entries[StreamSlot(stream, row.seq)] = replacement
+        continuousRows[record] = replacement
+        if row.seq > stream.lastExportedSeq and previous.track ~= row.track then
+            if previous.track == "track_a" then stream.pendingFlushCount = stream.pendingFlushCount - 1 end
+            if row.track == "track_a" then QueueTrackADecision(stream) end
         end
     else
-        brain.RecordContinuousShadowEvent(row)
+        brain.RecordContinuousShadowEvent(row, record)
     end
 end
 
@@ -2309,7 +2716,10 @@ function brain.RecordDecision(context, state, proposal, mode, attempts, stopped,
         delegateReason = pairing.decision and pairing.decision.delegateReason or false,
         submittedAction = pairing.submittedAction,
         receipt = pairing.receipt,
-        rejectionReason = pairing.rejectionReason,
+        resolvedProposalId = pairing.resolvedProposalId, resolvedStatus = pairing.resolvedStatus,
+        resolvedReason = pairing.resolvedReason,
+        rejectionReason = pairing.resolvedReason or pairing.rejectionReason,
+        submissionRejectionReason = pairing.decision and pairing.decision.action and pairing.rejectionReason,
         state = CopyState(state),
         proposal = CopyProposal(proposal),
         attempts = CopyAttempts(attempts),
@@ -2392,6 +2802,8 @@ function brain.RecordDecision(context, state, proposal, mode, attempts, stopped,
             -- fields that the replacement no longer has before copying it.
             existing.policyKind, existing.proposalId, existing.submittedAction = nil, nil, nil
             existing.receipt, existing.rejectionReason, existing.error = nil, nil, nil
+            existing.resolvedProposalId, existing.resolvedStatus = nil, nil
+            existing.resolvedReason, existing.submissionRejectionReason = nil, nil
         end
         for key, value in pairs(record) do existing[key] = value end
         existing.awaitingPolicy = nil
@@ -3397,6 +3809,7 @@ local function UpdateShadowSampleFromEvent(record, action, eventName, eventRecor
         and type(bridge.OnActualActionMaterialized) == "function" then
         bridge.OnActualActionMaterialized(record)
     end
+    ConfirmTrackAShadow(record)
     return true
 end
 
@@ -3415,6 +3828,12 @@ function brain.FinalizeExternalExpertDecision(decisionId)
     local sample = record.shadowSample
     record.expertTraceFinalizedAt = type(GetTime) == "function" and GetTime() or 0
     brain.RefreshObservedOutcomeStatus(record)
+    local row = continuousRows[record]
+    if row then row.expertTraceOpen = nil end
+    local segment = brain.ContinuousShadowStream.deferredSegment
+    if segment and segment.decisionId == decisionId then
+        AutoFlushTrackA("segment")
+    end
     if sample and sample.status == "invalidated" then return true end
     local outcome = record.observedActualOutcome
     local actionTotal = type(outcome) == "table"
